@@ -16697,11 +16697,11 @@
       "name": "muse-frame",
       "url": "https://github.com/KaneGong/muse-frame/tree/main/plugins/muse-frame",
       "description": {
-        "zh": "为人像拍摄编排可导入的镜头计划，为服装展示板、空手素体线稿和无人环境图起草提取提示词。使用者在 Muse Frame 0.7.0 工作台核对模型、确认生成，并将结果存入对应图库。",
-        "en": "Drafts importable portrait shot lists and tailored prompts for outfit boards, empty-handed pose drawings and empty environments. Users review the model, generate the image and save it to a local gallery in Muse Frame 0.7.0."
+        "zh": "从 DSH 侧栏打开 Muse Frame 摄影工作台，连接自己的绘图平台，上传照片制作服装展示板、空手姿态线稿或无人环境图。核对模型、确认生成并将结果保存到对应图库。",
+        "en": "Open the Muse Frame portrait studio in the DSH sidebar. Connect a provider, upload a portrait, review the model and save generated outfit, pose or environment references to their local galleries."
       },
       "category": "skill",
-      "install": "dsh plugin --profile web add github:KaneGong/muse-frame#ce809d3b0ef1cc9c0cdda192b2876c39f66a2fa5",
+      "install": "dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/download/dsh-v0.8.0/muse-frame-shot-planner-0.8.0.tgz",
       "icon": "https://github.com/KaneGong.png?size=96",
       "added": "2026-11-23"
     },
