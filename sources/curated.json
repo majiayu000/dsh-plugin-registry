@@ -16701,7 +16701,7 @@
         "en": "Open the Muse Frame portrait studio in the DSH sidebar. Connect a provider, upload a portrait, review the model and save generated outfit, pose or environment references to their local galleries."
       },
       "category": "skill",
-      "install": "dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/download/dsh-v0.8.0/muse-frame-shot-planner-0.8.0.tgz",
+      "install": "dsh plugin --profile web add github:KaneGong/muse-frame#774d208e84e3c1dc3f4ef587d07318a9b3701590",
       "icon": "https://github.com/KaneGong.png?size=96",
       "added": "2026-11-23"
     },
