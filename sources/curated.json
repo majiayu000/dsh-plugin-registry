@@ -16695,13 +16695,13 @@
     {
       "id": "KaneGong/muse-frame",
       "name": "muse-frame",
-      "url": "https://github.com/KaneGong/muse-frame",
+      "url": "https://github.com/KaneGong/muse-frame/tree/main/plugins/muse-frame",
       "description": {
-        "zh": "为摄影师规划 1–12 张人像系列：注册可由模型调用的 shot-planner 技能，输出有序镜头清单和 muse-frame.plan/v1 JSON，用户审阅后导入 Muse Frame 桌面工作室。插件只读取自带的技能文件，不联网、不需要凭据、不提交生图任务。AGPL-3.0，固定审核提交 7a19047。",
-        "en": "Plans a 1–12 shot portrait series for photographers: registers the model-invocable shot-planner skill, which returns an ordered shot list and a muse-frame.plan/v1 JSON plan for the user to review and import into the Muse Frame desktop studio. The plugin only reads its bundled skill file: no network calls, credentials or image jobs. AGPL-3.0, pinned to reviewed commit 7a19047."
+        "zh": "从 DSH 侧栏打开 Muse Frame 摄影工作台，连接自己的绘图平台，上传照片制作服装展示板、空手姿态线稿或无人环境图。核对模型、确认生成并将结果保存到对应图库。",
+        "en": "Open the Muse Frame portrait studio in the DSH sidebar. Connect a provider, upload a portrait, review the model and save generated outfit, pose or environment references to their local galleries."
       },
       "category": "skill",
-      "install": "dsh plugin --profile web add https://github.com/KaneGong/muse-frame/archive/7a19047e8c968ada024ff8c8ddc1bbf85ad1ea88.tar.gz",
+      "install": "dsh plugin --profile web add github:KaneGong/muse-frame#774d208e84e3c1dc3f4ef587d07318a9b3701590",
       "icon": "https://github.com/KaneGong.png?size=96",
       "added": "2026-11-23"
     },
