@@ -16730,6 +16730,19 @@
       "install": "dsh plugin --profile web add https://github.com/kbr19930409/kk-deep-factory/releases/download/v0.3.1/kk-deep-factory-0.3.1.tgz",
       "icon": "https://github.com/kbr19930409.png?size=96",
       "added": "2026-11-25"
+    },
+    {
+      "id": "5snbb/dsh-archived-delete",
+      "name": "dsh-archived-delete",
+      "url": "https://github.com/5snbb/dsh-archived-delete",
+      "description": {
+        "zh": "永久删除 DeepSeek Harness 已归档的对话，支持单条、多选和全部删除，删除前需要确认。只处理已归档会话，正在运行的会话会被拒绝。在本机 Web 服务上注册三个仅限回环地址、同源校验的接口，删除会话目录和投影缓存并移出工作区记录，不联网。固定 v1.0.0 Release 包，要求 DSH >=0.2.2-rc.5 <0.3.0 和 Node.js 22+。",
+        "en": "Permanently deletes archived DeepSeek Harness conversations, one at a time, by multi-select or all at once, after confirmation. Only archived sessions are touched and running sessions are refused. Registers three loopback-only, same-origin-checked routes on the local web server that remove the session directory and projection cache and detach the session from workspaces; no network calls. Pinned v1.0.0 Release package. Requires DSH >=0.2.2-rc.5 <0.3.0 and Node.js 22+."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add https://github.com/5snbb/dsh-archived-delete/releases/download/v1.0.0/dsh-archived-delete-1.0.0.tgz",
+      "icon": "https://github.com/5snbb.png?size=96",
+      "added": "2026-12-03"
     }
   ]
 }
