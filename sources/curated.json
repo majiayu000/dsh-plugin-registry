@@ -16743,6 +16743,162 @@
       "install": "dsh plugin --profile web add https://github.com/5snbb/dsh-archived-delete/releases/download/v1.0.0/dsh-archived-delete-1.0.0.tgz",
       "icon": "https://github.com/5snbb.png?size=96",
       "added": "2026-12-03"
+    },
+    {
+      "id": "PerryLink/dsh-claude-move",
+      "name": "dsh-claude-move",
+      "url": "https://github.com/PerryLink/dsh-claude-move",
+      "description": {
+        "zh": "把 Claude Code、Codex、OpenCode 和 Hermes 的会话、记忆、skill、指令和斜杠命令迁移到 DeepSeek Harness，作为可续聊的会话。只复制不改动原文件，迁移前需要确认。读取本机 ~/.claude、~/.codex 等目录，不联网。 固定 npm 0.4.23 版本。",
+        "en": "Migrates Claude Code, Codex, OpenCode and Hermes sessions, memories, skills, instructions and slash commands into DeepSeek Harness as resumable sessions. Copy-only with approval before writing; reads local ~/.claude, ~/.codex and similar folders; no network calls. Pinned npm 0.4.23."
+      },
+      "category": "session",
+      "install": "dsh plugin --profile web add dsh-claude-move@0.4.23",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-click",
+      "name": "dsh-click",
+      "url": "https://github.com/PerryLink/dsh-click",
+      "description": {
+        "zh": "原生桌面控制工具（Windows 优先）：截屏、读取无障碍树、点击、输入、滚动、按键和应用管理。会通过 PowerShell 操作本机桌面，OCR 调用本机 tesseract，不联网。可以操作你电脑上的任何窗口，请配合审批使用。 固定 npm 0.3.34 版本。",
+        "en": "Native desktop control (Windows first): screenshots, accessibility-tree reading, click, type, scroll, key and app tools. Drives the local desktop through PowerShell and runs local tesseract for OCR; no network calls. It can act on any window on the machine, so use it with approvals. Pinned npm 0.3.34."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add dsh-click@0.3.34",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-data-quality",
+      "name": "dsh-data-quality",
+      "url": "https://github.com/PerryLink/dsh-data-quality",
+      "description": {
+        "zh": "确定性的数据剖析、清洗和校验：data_profile、data_clean 等工具和 ctx.dataQuality 服务，在本机处理工作区里的数据文件，不联网。 固定 npm 0.3.30 版本。",
+        "en": "Deterministic data profiling, cleaning and verification: data_profile, data_clean and related tools plus a ctx.dataQuality service. Processes workspace data files locally; no network calls. Pinned npm 0.3.30."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add dsh-data-quality@0.3.30",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-defend",
+      "name": "dsh-defend",
+      "url": "https://github.com/PerryLink/dsh-defend",
+      "description": {
+        "zh": "提示词注入、越狱和密钥泄漏检测，按允许、询问、拦截三档处理工具调用。规则引擎和启发式在本机运行，不联网。 固定 npm 0.3.31 版本。",
+        "en": "Prompt-injection, jailbreak and secret-leak detection with allow, ask or block handling of tool calls. The pattern engine and heuristics run locally; no network calls. Pinned npm 0.3.31."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add dsh-defend@0.3.31",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-fund-research",
+      "name": "dsh-fund-research",
+      "url": "https://github.com/PerryLink/dsh-fund-research",
+      "description": {
+        "zh": "中国公募基金研究：从天天基金、东方财富的公开接口采集基金数据，确定性地计算经理画像、持仓穿透等指标并生成报告，结果写入工作区。会联网访问 eastmoney.com 的公开接口，不需要账号。 固定 npm 0.5.7 版本。",
+        "en": "Research for Chinese public mutual funds: collects fund data from Tiantian Fund / Eastmoney public endpoints, computes deterministic metrics such as manager profile and holdings look-through, and writes reports to the workspace. Calls eastmoney.com public endpoints; no account needed. Pinned npm 0.5.7."
+      },
+      "category": "workflow",
+      "install": "dsh plugin --profile web add dsh-fund-research@0.5.7",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-industry-research",
+      "name": "dsh-industry-research",
+      "url": "https://github.com/PerryLink/dsh-industry-research",
+      "description": {
+        "zh": "行业和公司研究：方法论 skill、产业链结构模型（industry_map），以及通过宿主的 ctx.web 跟踪公开的政策和新闻（industry_track），结果写入工作区。联网只走宿主提供的网页访问。 固定 npm 0.3.29 版本。",
+        "en": "Industry and company research: methodology skills, an industry-chain model (industry_map) and public policy/news tracking through the host's ctx.web (industry_track), with results written to the workspace. Network access goes only through the host's web capability. Pinned npm 0.3.29."
+      },
+      "category": "workflow",
+      "install": "dsh plugin --profile web add dsh-industry-research@0.3.29",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-library",
+      "name": "dsh-library",
+      "url": "https://github.com/PerryLink/dsh-library",
+      "description": {
+        "zh": "本地文档知识库：添加、删除、列出文档，语义加关键词的混合检索并附引用。向量可由本机命令生成，也可配置 OpenAI 兼容的 embedding 接口，此时文档片段会发送到你配置的服务。 固定 npm 0.3.4 版本。",
+        "en": "Local document knowledge base: add, remove and list documents, with hybrid semantic and keyword search and citations. Embeddings come from a local command or an optional OpenAI-compatible endpoint; with the endpoint, document chunks are sent to the service you configure. Pinned npm 0.3.4."
+      },
+      "category": "memory",
+      "install": "dsh plugin --profile web add dsh-library@0.3.4",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-local-ai",
+      "name": "dsh-local-ai",
+      "url": "https://github.com/PerryLink/dsh-local-ai",
+      "description": {
+        "zh": "接入本机 Ollama：发现、拉取、删除和查看本地模型，按任务类型或关键词把请求路由到本地模型，失败时回退到云端模型。只连接本机 Ollama，健康检查会调用本机 ollama 命令。 固定 npm 0.2.33 版本。",
+        "en": "Local Ollama integration: discover, pull, remove and inspect local models, and route requests to them by task type or keyword with automatic fallback to the cloud model. Talks to the local Ollama only; health checks run the local ollama binary. Pinned npm 0.2.33."
+      },
+      "category": "model",
+      "install": "dsh plugin --profile web add dsh-local-ai@0.2.33",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-observe",
+      "name": "dsh-observe",
+      "url": "https://github.com/PerryLink/dsh-observe",
+      "description": {
+        "zh": "OpenTelemetry 和 Langfuse 可观测性导出：轮次、步骤、工具和 LLM 的 span，token 与费用指标。默认关闭；开启后会把经过脱敏的提示词、回复和推理内容（这三项默认都会采集）发送到你配置的 OTLP 端点或 Langfuse（默认 Langfuse Cloud），开启前请确认合规要求。 固定 npm 0.2.31 版本。",
+        "en": "OpenTelemetry and Langfuse exporter: turn, step, tool and LLM spans plus token and cost metrics. Off by default; once enabled it sends sanitized prompts, completions and reasoning (all three captured by default) to the OTLP endpoint or Langfuse you configure (Langfuse Cloud by default), so check compliance before enabling. Pinned npm 0.2.31."
+      },
+      "category": "dev",
+      "install": "dsh plugin --profile web add dsh-observe@0.2.31",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-research-report",
+      "name": "dsh-research-report",
+      "url": "https://github.com/PerryLink/dsh-research-report",
+      "description": {
+        "zh": "可验证的研究报告：内容寻址的证据账本，把每条结论绑定到证据快照，报告封存后有版本、可防篡改。会联网解析 DOI 获取文献信息，结果写入工作区。 固定 npm 0.4.6 版本。",
+        "en": "Verifiable research reports: a content-addressed evidence ledger binding each claim to a snapshot, with versioned, sealed, tamper-evident reports. Resolves DOIs over the network for citation metadata; writes to the workspace. Pinned npm 0.4.6."
+      },
+      "category": "workflow",
+      "install": "dsh plugin --profile web add dsh-research-report@0.4.6",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-session-sync",
+      "name": "dsh-session-sync",
+      "url": "https://github.com/PerryLink/dsh-session-sync",
+      "description": {
+        "zh": "跨设备同步 DSH 会话：把会话目录镜像到独立的 git 工作区，用只追加的三方合并解决冲突，推送到你自己配置的 git 远端。默认以明文存放，请使用你信任的私有仓库。 固定 npm 0.3.7 版本。",
+        "en": "Cross-device sync of DSH sessions: mirrors the session store into a dedicated git worktree, resolves divergence with an append-only three-way merge, and pushes to a git remote you configure. Sessions are stored in plaintext by default, so use a private remote you trust. Pinned npm 0.3.7."
+      },
+      "category": "session",
+      "install": "dsh plugin --profile web add dsh-session-sync@0.3.7",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
+    },
+    {
+      "id": "PerryLink/dsh-talk",
+      "name": "dsh-talk",
+      "url": "https://github.com/PerryLink/dsh-talk",
+      "description": {
+        "zh": "语音对话：输入框麦克风按钮，语音识别可用浏览器 Web Speech、FunASR 服务或本机 whisper.cpp；speak 工具朗读回复，可用浏览器语音、edge-tts（联网）或本机 piper。选择联网引擎时，语音或文本会发送到对应服务。 固定 npm 0.3.32 版本。",
+        "en": "Voice loop: a composer microphone with speech-to-text via browser Web Speech, a FunASR server or local whisper.cpp, and a speak tool for replies via the browser voice, edge-tts (network) or local piper. Choosing a network engine sends audio or text to that service. Pinned npm 0.3.32."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add dsh-talk@0.3.32",
+      "icon": "https://github.com/PerryLink.png?size=96",
+      "added": "2026-12-05"
     }
   ]
 }
