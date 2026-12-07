@@ -41,3 +41,24 @@ npm run dev:cloudflare
 - Turnstile 必须经过服务端 Siteverify，且校验 action 和 hostname。
 - 服务端不信任浏览器预检，会独立读取仓库和 Manifest。
 - Issue 内容是公开信息，表单不会收集邮箱或其他私密联系方式。
+
+## 自动预检与收录 PR
+
+`.github/workflows/submission-intake.yml` 在提交 Issue 打开、编辑、重开或打上 `plugin-submission` 标签时运行。带这个标签、或标题以 `[Plugin submission]` 开头的 Issue 都算提交，因为模板提交的 Issue 曾经没有带上标签。维护者也可以在 Actions 里手动运行，填 Issue 编号，用来处理工作流上线前的提交。
+
+仓库需要在 **Settings → Actions → General** 里打开 “Allow GitHub Actions to create and approve pull requests”，否则开 PR 那一步会失败，Issue 下会留言说转人工审核。
+
+1. `scripts/intake-from-issue.mjs` 读取站内表单（`## 插件仓库`）或 GitHub 模板（`### Plugin repository`）里的仓库地址和简介。
+2. 在默认分支的当前提交上，用 `check:plugin` 的同一套代码检查 `package.json` 和每个 Patch 文件，同时检查仓库公开、未归档、不是 Fork，并记录许可证和 `dsh-plugin` Topic。
+3. 在 Issue 下发一条检查结果留言。之后每次重查都更新这同一条留言，不会叠加。
+4. 检查通过且仓库还不在 `sources/curated.json` 和 `sources/blocklist.json` 里时，在 `sources/curated.json` 末尾追加一条，在 `sources/overrides.json` 里按小写 `owner/repo` 标记 `origin: "issue"`，推到 `intake/issue-<编号>` 分支并开草稿 PR。PR 合并后关闭 Issue。
+5. 如果收录分支上已经有维护者的提交，之后的重查只更新留言，不再覆盖这个分支。
+
+收录 PR 是草稿，合并前要做的事：
+
+- 改写 `description.zh` 和 `description.en`。两者都先填了提交人的简介，要补上联网、子进程和文件访问的说明，写法参照 `docs/submissions-*.md`。
+- 确认分类。快照里的分类和按简介推断的分类不一致时，PR 说明会把两个都列出来。
+- `install` 用 `github:owner/repo`，同步时固定到它验证过的提交。要改成固定 npm 版本或 Release 包时，在合并前修改。
+- 用 `GITHUB_TOKEN` 开的 PR 不会自动触发 `Pull request checks`。改写简介后推上去的提交会触发它，也可以在 Actions 里对这个分支手动运行。
+
+Issue 内容一律当作不可信数据：只在脚本里解析，不进入 shell 命令。提交仓库里的任何代码都不会执行。格式检查不等于安全背书。
