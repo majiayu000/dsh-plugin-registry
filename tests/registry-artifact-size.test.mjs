@@ -3,8 +3,11 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { onRequest as serveSnapshot } from '../functions/data/plugins.json.js'
+import { handleLegacyPluginDetail } from '../functions/lib/legacy-plugin-detail.js'
+import { findRegistryEntry } from '../assets/repository-checker.js'
 import { pluginShardFilename } from '../assets/plugin-route.js'
-import { createDeploymentRegistry, generateSeoFiles, PAGES_MAX_FILE_BYTES, serializeRegistrySnapshot } from '../scripts/generate-seo.mjs'
+import { createDeploymentRegistry, generateSeoFiles, PAGES_MAX_FILE_BYTES } from '../scripts/generate-seo.mjs'
 
 async function fixture(t, source) {
   const root = await mkdtemp(join(tmpdir(), 'registry-artifact-'))
@@ -50,25 +53,74 @@ test('postbuild accepts an oversized formatted source when its complete compact 
   assert.equal(await readFile(options.registryPath, 'utf8'), source)
 })
 
-test('the compact registry limit accepts exactly 25 MiB and rejects one byte more', () => {
-  const overhead = Buffer.byteLength(JSON.stringify({ value: '' }))
-  const exact = { value: 'x'.repeat(PAGES_MAX_FILE_BYTES - overhead) }
-  assert.equal(Buffer.byteLength(serializeRegistrySnapshot(exact)), PAGES_MAX_FILE_BYTES)
-  assert.throws(() => serializeRegistrySnapshot({ value: exact.value + 'x' }), /after minification.*26214400 bytes/)
-})
+// Use the built files behind a static-only binding, not a mock that sends
+// ASSETS.fetch back through the Pages Function.
+function pages(distDir, request) {
+  async function fetch(input) {
+    const req = new Request(input)
+    const path = join(distDir, new URL(req.url).pathname)
+    let bytes
+    try { bytes = await readFile(path) } catch (err) {
+      if (err.code !== 'ENOENT') throw err
+      return new Response(null, { status: 404 })
+    }
+    const headers = { etag: '"fixture"', 'content-length': String(bytes.length), 'accept-ranges': 'bytes' }
+    if (req.headers.get('if-none-match') === headers.etag) return new Response(null, { status: 304, headers })
+    return new Response(req.method === 'HEAD' ? null : bytes, { headers })
+  }
+  return { env: { ASSETS: { fetch } }, request, next: () => fetch(request) }
+}
 
-test('postbuild counts UTF-8 bytes and rejects oversize before replacing outputs or the build marker', async t => {
-  const registry = { plugins: [], extra: '中'.repeat(Math.floor(PAGES_MAX_FILE_BYTES / 3)) }
+test('exact limit stays static; a UTF-8 projection one byte over still serves the same public JSON', async t => {
+  const plugin = {
+    id: 'Acme/Tool', name: 'Tool', owner: 'Acme', url: 'https://github.com/Acme/Tool',
+    description: { zh: '工具', en: 'Tool' }, category: 'tools', stars: 0, forks: 0, source: 'curated',
+    trustLevel: 'curated', verification: { manifest: 'not_checked', patch: 'not_checked', installation: 'not_tested' },
+    install: 'dsh plugin --profile web add github:Acme/Tool', icon: 'https://github.com/Acme.png',
+  }
+  // sources is published verbatim but isn't copied into the browse or detail assets.
+  const registry = { schemaVersion: 2, generatedAt: '2026-12-08T00:00:00Z', categories: {}, stats: {}, sources: { note: '' }, plugins: [plugin] }
+  const available = PAGES_MAX_FILE_BYTES - Buffer.byteLength(JSON.stringify(registry))
+  registry.sources.note = '中'.repeat(Math.floor(available / 3)) + 'x'.repeat(available % 3)
+  const exact = JSON.stringify(registry)
+  assert.equal(Buffer.byteLength(exact), PAGES_MAX_FILE_BYTES)
+  const options = await fixture(t, exact)
+  await generateSeoFiles(options)
+  const url = 'https://example.com/data/plugins.json'
+  const serve = (init) => serveSnapshot(pages(options.distDir, new Request(url, init)))
+  assert.equal(await (await serve()).text(), exact)
+
+  registry.sources.note += 'x'
+  plugin.topics = ['optional']
+  const expected = JSON.stringify(createDeploymentRegistry(registry))
+  assert.equal(Buffer.byteLength(expected), PAGES_MAX_FILE_BYTES + 1)
   const source = JSON.stringify(registry)
-  assert.ok(source.length < PAGES_MAX_FILE_BYTES)
-  assert.ok(Buffer.byteLength(source) > PAGES_MAX_FILE_BYTES)
-  const options = await fixture(t, source)
-  const markerPath = join(options.distDir, 'data/detail-build.json')
-  await writeFile(markerPath, '{"version":"previous"}')
-  await assert.rejects(generateSeoFiles(options), /data\/plugins.json.*after minification.*Cloudflare Pages/)
-  assert.equal(await readFile(markerPath, 'utf8'), '{"version":"previous"}')
-  assert.equal(await readFile(join(options.distDir, 'data/plugins.json'), 'utf8'), source)
+  await writeFile(options.registryPath, source)
+  await generateSeoFiles(options)
   assert.equal(await readFile(options.registryPath, 'utf8'), source)
+  await assert.rejects(stat(join(options.distDir, 'data/plugins.json')), { code: 'ENOENT' })
+  const response = await serve({ headers: { range: 'bytes=0-4' } })
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type'), /application\/json/)
+  assert.equal(response.headers.get('content-length'), null)
+  assert.equal(response.headers.get('content-encoding'), null)
+  const received = await response.text()
+  assert.equal(received, expected)
+  assert.equal(findRegistryEntry(JSON.parse(received), 'Acme/Tool').source, 'curated')
+  const head = await serve({ method: 'HEAD' })
+  assert.equal(head.status, 200)
+  assert.equal(head.body, null)
+  const conditional = await serve({ headers: { 'if-none-match': head.headers.get('etag') } })
+  assert.equal(conditional.status, 304)
+  assert.equal(conditional.body, null)
+  const redirect = await handleLegacyPluginDetail(pages(options.distDir, new Request('https://example.com/plugin-detail?plugin=acme%2Ftool')))
+  assert.equal(redirect.headers.get('location'), 'https://example.com/plugins/Acme/Tool/')
+  const packedPath = join(options.distDir, 'data/plugins-json-gzip.bin')
+  assert.ok((await stat(packedPath)).size < PAGES_MAX_FILE_BYTES)
+  await rm(packedPath)
+  const failure = await serve()
+  assert.equal(failure.status, 503)
+  assert.equal(failure.headers.get('cache-control'), 'no-store')
 })
 
 test('the deployment projection keeps the published schema contract and drops optional detail fields', () => {
