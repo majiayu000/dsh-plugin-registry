@@ -466,12 +466,16 @@ async function main() {
       repositoryTopics: { nodes: (repo.topics || []).map(name => ({ topic: { name } })) },
       avatarUrl: repo.owner?.avatar_url,
     }]))
-  // Only published evidence for the exact repository and directory is reusable.
-  const manifestCache = new Map()
-  for (const plugin of previous?.plugins || []) {
+  function previousTargetKey(plugin) {
     const directory = bundleDirectoryFromUrl(plugin.url)
     // A qualified listing ID identifies only a basename, not a verified directory.
-    if (!directory && String(plugin.id).includes('#')) continue
+    if (!directory && String(plugin.id).includes('#')) return null
+    return targetKey(repositoryKey(plugin), directory)
+  }
+  const manifestCache = new Map()
+  for (const plugin of previous?.plugins || []) {
+    const key = previousTargetKey(plugin)
+    if (!key) continue
     const cached = {
       pushedAt: plugin.pushedAt,
       shapeValid: plugin.verification?.manifest === 'shape_validated',
@@ -480,7 +484,18 @@ async function main() {
       profile: plugin.profile,
       packageName: plugin.packageName,
     }
-    manifestCache.set(targetKey(repositoryKey(plugin), directory), cached)
+    manifestCache.set(key, cached)
+  }
+  for (const plugin of previousAudit?.pendingReview || []) {
+    const key = previousTargetKey(plugin)
+    if (!key) continue
+    const patchMissing = String(plugin.reason || '').startsWith('dsh.bundle.patch does not resolve')
+    const patchInvalid = String(plugin.reason || '').startsWith('dsh.bundle.patch is not a valid')
+    manifestCache.set(key, {
+      pushedAt: plugin.pushedAt,
+      shapeValid: patchMissing || patchInvalid,
+      patchStatus: patchMissing ? 'missing' : (patchInvalid ? 'invalid' : undefined),
+    })
   }
 
   function pushedAtFor(fullName) {
