@@ -1,8 +1,9 @@
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { createHash, randomUUID } from 'node:crypto'
 import { join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
 import {
@@ -14,22 +15,11 @@ import {
 
 export { pluginRoute } from '../assets/plugin-route.js'
 
-// Cloudflare Pages applies its limit to each uncompressed uploaded file.
+// Cloudflare Pages limits each file as uploaded, independent of HTTP encoding.
 export const PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024
 
-export function serializeRegistrySnapshot(registry) {
-  const text = JSON.stringify(registry)
-  const bytes = Buffer.byteLength(text, 'utf8')
-  if (bytes > PAGES_MAX_FILE_BYTES) {
-    throw new Error(`data/plugins.json is ${bytes} bytes after minification; Cloudflare Pages allows at most ${PAGES_MAX_FILE_BYTES} bytes per file.`)
-  }
-  return text
-}
-
-// The published schema contract is the minimum every consumer of the deployed
-// data/plugins.json relies on: the legacy redirect and the repository checker
-// read id/source, and the public JSON API is validated against these required
-// fields. Richer browse and detail data ship separately in the content-addressed
+// The repository checker reads id/source, and public snapshot consumers rely
+// on every required field in the published schema. Richer browse and detail data ship separately in the content-addressed
 // browse snapshot and the 256 detail shards, both derived from the complete
 // canonical registry. Deriving the projection from the schema keeps it from
 // drifting away from the published contract.
@@ -142,22 +132,14 @@ export async function generateSeoFiles({
   ])
   homepage ||= packageDocument.homepage
   if (!homepage) throw new Error('package.json homepage is required to generate canonical plugin URLs.')
-  // Keep the canonical snapshot readable; only compact the deployment copy.
-  // Validate before writing any generated files or the final build marker.
-  let registryText
-  try {
-    registryText = serializeRegistrySnapshot(registry)
-  } catch {
-    // The complete snapshot can outgrow Cloudflare Pages' per-file ceiling as the
-    // registry grows. Fall back to the published schema contract so the build and
-    // every runtime consumer keep working instead of failing the scheduled sync.
-    // The complete registry still ships in the canonical git snapshot, the browse
-    // snapshot, and the detail shards derived from `registry` below. If even the
-    // contract projection cannot fit, serializeRegistrySnapshot throws again and
-    // no output or build marker is written (structural follow-up: paged search).
-    registryText = serializeRegistrySnapshot(createDeploymentRegistry(registry))
-    console.warn(`data/plugins.json exceeded ${PAGES_MAX_FILE_BYTES} bytes; deployed the ${Buffer.byteLength(registryText, 'utf8')}-byte schema-contract projection. Complete data remains in the canonical snapshot, browse snapshot, and detail shards.`)
+  // Only change the deployment representation; the committed snapshot stays complete.
+  let registryText = JSON.stringify(registry)
+  if (Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES) {
+    registryText = JSON.stringify(createDeploymentRegistry(registry))
   }
+  // Even the required fields can exceed the static file ceiling. Store their
+  // exact bytes compressed and stream JSON at the same public Pages route.
+  const packed = Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES ? gzipSync(registryText) : null
   // Vite copies the formatted native index verbatim. As with the registry
   // snapshot, keep the git copy readable and compact only the deployment copy.
   const indexPath = join(distDir, 'data', 'plugin-index.json')
@@ -169,7 +151,15 @@ export async function generateSeoFiles({
   const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
   const browseSnapshot = createBrowseSnapshot(registry)
   await mkdir(join(distDir, 'data'), { recursive: true })
-  await writeFile(join(distDir, 'data', 'plugins.json'), registryText)
+  const rawPath = join(distDir, 'data/plugins.json')
+  const packedPath = join(distDir, 'data/plugins-json-gzip.bin')
+  if (packed) {
+    await writeFile(packedPath, packed)
+    await rm(rawPath, { force: true }) // Vite copied the oversized formatted snapshot here.
+  } else {
+    await writeFile(rawPath, registryText)
+    await rm(packedPath, { force: true })
+  }
   if (indexText !== null) await writeFile(indexPath, indexText)
   await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
 
@@ -235,7 +225,7 @@ export async function generateSeoFiles({
   ])
   await assertPagesFileSizes(distDir)
   // Publish the cache version only after all files for this build are ready.
-  await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID() }))
+  await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID(), ...(packed && { registryGzip: true }) }))
   console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs, 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and sitemap.xml.`)
 }
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { pluginShardFilename } from '../assets/plugin-route.js'
 import { handleLegacyPluginDetail } from '../functions/lib/legacy-plugin-detail.js'
 
 const PLUGINS = [
@@ -18,7 +19,7 @@ function legacyContext(url, { plugins = PLUGINS, registryStatus = 200 } = {}) {
         ASSETS: {
           fetch(input) {
             assetRequests.push(String(input))
-            return new Response(JSON.stringify({ plugins }), {
+            return new Response(JSON.stringify({ documents: Object.fromEntries(plugins.map(plugin => [plugin.id.toLowerCase(), { plugin }])) }), {
               status: registryStatus,
               headers: { 'content-type': 'application/json' },
             })
@@ -42,7 +43,7 @@ test('legacy plugin detail redirects directly to the static canonical route', as
   assert.equal(response.status, 308)
   assert.equal(response.headers.get('location'), 'https://plugin.dshdesk.com/plugins/Nwflower/dsh-chat-import/')
   assert.equal(response.headers.get('cache-control'), 'public, max-age=3600')
-  assert.deepEqual(assetRequests, ['https://plugin.dshdesk.com/data/plugins.json'])
+  assert.deepEqual(assetRequests, [`https://plugin.dshdesk.com/data/plugin-shards/${pluginShardFilename(PLUGINS[0].id)}.json`])
   assert.equal(wasContinued(), false)
 })
 

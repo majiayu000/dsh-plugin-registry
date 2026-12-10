@@ -1,17 +1,17 @@
-import { findPluginById } from '../../assets/plugin-detail.js'
-import { pluginRouteFromId } from '../../assets/plugin-route.js'
+import { pluginRouteFromId, pluginShardFilename } from '../../assets/plugin-route.js'
 
 async function canonicalPluginId(context, requestedId) {
-  if (!context.env?.ASSETS?.fetch) throw new Error('Unable to load the plugin registry: ASSETS binding is unavailable.')
-  const registryUrl = new URL('/data/plugins.json', context.request.url)
-  const response = await context.env.ASSETS.fetch(registryUrl)
+  // ASSETS bypasses Functions. Read a single static shard for this casing lookup.
+  const url = new URL(`/data/plugin-shards/${pluginShardFilename(requestedId)}.json`, context.request.url)
+  const response = await context.env.ASSETS.fetch(url)
   if (!response.ok) throw new Error(`Unable to load the plugin registry: HTTP ${response.status}.`)
-
-  const registry = await response.json().catch(() => {
-    throw new Error('Unable to load the plugin registry: response is not valid JSON.')
-  })
-  if (!Array.isArray(registry?.plugins)) throw new Error('Unable to load the plugin registry: plugins must be an array.')
-  return findPluginById(registry.plugins, requestedId)?.id || requestedId
+  const { documents } = await response.json()
+  if (!documents || typeof documents !== 'object' || Array.isArray(documents)) throw new Error('Invalid plugin detail shard.')
+  const key = requestedId.trim().toLowerCase()
+  if (!Object.hasOwn(documents, key)) return requestedId
+  const id = documents[key]?.plugin?.id
+  if (typeof id !== 'string' || id.toLowerCase() !== key) throw new Error('Invalid canonical plugin id in shard.')
+  return id
 }
 
 export async function handleLegacyPluginDetail(context) {
