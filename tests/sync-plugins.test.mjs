@@ -115,7 +115,7 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
         const partial = scenario['partial' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'partial')
         const missing = scenario['missing' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'missing')
         const invalid = scenario['invalid' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'invalid')
-        const manifest = { name, dsh: { bundle: { patch: scenario.multiPatch && name === 'dsh-plugin-1' ? ['./bundle.yaml', './second.yaml'] : './bundle.yaml', profile: 'web' },
+        const manifest = { name: directory && scenario.childName ? scenario.childName : name, dsh: { bundle: { patch: scenario.multiPatch && name === 'dsh-plugin-1' ? ['./bundle.yaml', './second.yaml'] : './bundle.yaml', profile: 'web' },
           ...(scenario.bundle && name === 'dsh-plugin-2' && !directory ? { bundles: ['./bundles/sample'] } : {}),
           ...(scenario.curatedDirectory && name === 'dsh-plugin-0' && !directory ? { bundles: ['./' + scenario.curatedDirectory] } : {}),
         } }
@@ -136,7 +136,7 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
   const output = join(root, 'plugins.json')
   const audit = join(root, 'audit.json')
   return {
-    output, audit,
+    root, output, audit,
     async sync(scenario = {}) {
       await writeFile(join(root, 'scenario.json'), JSON.stringify({ count, bundle, curatedDirectory, unrelated, ...scenario }))
       await writeFile(join(root, 'requests.jsonl'), '')
@@ -324,6 +324,56 @@ for (const rejection of ['missingmanifest', 'invalidmanifest', 'missingpatch', '
     assert.equal(unchanged.document.plugins.length, 2)
   })
 }
+
+test('a stable curated listing moving into a bundle never borrows its root package identity', async t => {
+  const id = 'acme/dsh-plugin-0'
+  const directory = 'plugins/muse-frame'
+  const name = 'muse-frame-shot-planner'
+  const pin = 'a'.repeat(40)
+  const install = `github:${id}#${pin}`
+  const fixture = await syncFixture(t, { count: 1, curatedInstall: install })
+  const baseline = await fixture.sync()
+  const curatedFile = join(fixture.root, 'sources/curated.json')
+  const curated = JSON.parse(await readFile(curatedFile, 'utf8'))
+  curated.plugins[0].url += '/tree/main/' + directory
+  await writeFile(curatedFile, JSON.stringify(curated))
+
+  // No upstream push: only the curated target changed, not the listing ID.
+  const scenario = { childName: name, curatedDirectory: directory }
+  const moved = await fixture.sync(scenario)
+  assert.ok(moved.requests.some(r => r.kind === 'manifest' && r.key === id + '#' + directory))
+  assert.equal(moved.document.plugins[0].packageName, name)
+
+  // Older syncs could persist the wrong root evidence under the new child URL.
+  const legacy = baseline.document
+  legacy.stats.manifestValidationVersion = 2
+  legacy.plugins[0].url = curated.plugins[0].url
+  await writeFile(fixture.output, JSON.stringify(legacy))
+  const refreshed = await fixture.sync(scenario)
+  assert.ok(refreshed.requests.some(r => r.kind === 'patch' && r.key === id + '#' + directory))
+  const [listing] = refreshed.document.plugins
+  assert.equal(listing.id, id)
+  assert.equal(listing.install, 'dsh plugin --profile web add ' + install)
+  assert.equal(listing.packageName, name)
+  assert.equal(listing.verifiedCommit, pin)
+
+  // Discover gets one pinned child; the website keeps its original root command.
+  const { exportPluginIndex } = await import('../scripts/export-plugin-index.mjs')
+  const manifest = { name, version: '0.8.0', dsh: { bundle: { patch: './bundle.yaml' } } }
+  const { index, stats } = await exportPluginIndex({ snapshot: refreshed.document, token: 'fixture', fetchImpl: async (_, options) => {
+    const { query } = JSON.parse(options.body)
+    assert.ok(query.includes(`"${pin}:${directory}/package.json"`))
+    return { ok: true, json: async () => ({ data: { r0: {
+      commit: { oid: pin, committedDate: '2026-09-01T00:00:00Z' }, manifest: { text: JSON.stringify(manifest) },
+    } } }) }
+  } })
+  assert.equal(stats.exported, 1)
+  const [record] = index.plugins
+  assert.equal(record.name, name)
+  assert.equal(record.versions[0].version, '0.8.0')
+  assert.equal(record.versions[0].source.path, directory)
+  assert.equal(record.versions[0].source.commit, pin)
+})
 
 test('excess partial responses still fail without replacing the previous snapshot or audit', async t => {
   const fixture = await syncFixture(t, { count: 2 })

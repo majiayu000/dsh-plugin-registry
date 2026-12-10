@@ -41,9 +41,9 @@ const OVERRIDES = resolve('sources/overrides.json')
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 const USER_AGENT = 'harness-registry-sync'
 const MAX_UNAUTHENTICATED_CANDIDATES = 100
-// Bump when bundle path safety / manifest shape rules change so cached shapeValid
-// evidence from prior snapshots is force-revalidated even if pushedAt is unchanged.
-const MANIFEST_VALIDATION_VERSION = 2
+// v2 snapshots may already contain root evidence under a moved child URL.
+// Revalidate those snapshots even when there has not been another repository push.
+const MANIFEST_VALIDATION_VERSION = 3
 
 const headers = {
   accept: 'application/vnd.github+json',
@@ -466,8 +466,16 @@ async function main() {
       repositoryTopics: { nodes: (repo.topics || []).map(name => ({ topic: { name } })) },
       avatarUrl: repo.owner?.avatar_url,
     }]))
+  function previousTargetKey(plugin) {
+    const directory = bundleDirectoryFromUrl(plugin.url)
+    // A qualified listing ID identifies only a basename, not a verified directory.
+    if (!directory && String(plugin.id).includes('#')) return null
+    return targetKey(repositoryKey(plugin), directory)
+  }
   const manifestCache = new Map()
   for (const plugin of previous?.plugins || []) {
+    const key = previousTargetKey(plugin)
+    if (!key) continue
     const cached = {
       pushedAt: plugin.pushedAt,
       shapeValid: plugin.verification?.manifest === 'shape_validated',
@@ -476,13 +484,14 @@ async function main() {
       profile: plugin.profile,
       packageName: plugin.packageName,
     }
-    manifestCache.set(String(plugin.id).toLowerCase(), cached)
-    manifestCache.set(verificationCacheKey(repositoryKey(plugin), bundleDirectoryFromUrl(plugin.url)), cached)
+    manifestCache.set(key, cached)
   }
   for (const plugin of previousAudit?.pendingReview || []) {
+    const key = previousTargetKey(plugin)
+    if (!key) continue
     const patchMissing = String(plugin.reason || '').startsWith('dsh.bundle.patch does not resolve')
     const patchInvalid = String(plugin.reason || '').startsWith('dsh.bundle.patch is not a valid')
-    manifestCache.set(String(plugin.id).toLowerCase(), {
+    manifestCache.set(key, {
       pushedAt: plugin.pushedAt,
       shapeValid: patchMissing || patchInvalid,
       patchStatus: patchMissing ? 'missing' : (patchInvalid ? 'invalid' : undefined),
@@ -499,7 +508,6 @@ async function main() {
   const curatedTargets = curatedRegistry.plugins.filter(plugin => !nonPublicKeys.has(repositoryKey(plugin))).map(plugin => ({
     full_name: githubFullName(plugin),
     directory: bundleDirectoryFromUrl(plugin.url),
-    id: plugin.id,
   }))
   const initialTargetMap = new Map([...rootTargets, ...curatedTargets].map(target => [targetKey(target.full_name, target.directory), target]))
   const initialTargets = [...initialTargetMap.values()]
@@ -513,7 +521,7 @@ async function main() {
     // Root manifests also discover dsh.bundles, which the verification cache does not store.
     // Re-read them so an unchecked child bundle can recover without a repository push.
     if (!target.directory) return true
-    const cached = manifestCache.get(target.id?.toLowerCase()) || manifestCache.get(targetKey(target.full_name, target.directory))
+    const cached = manifestCache.get(targetKey(target.full_name, target.directory))
     const pushedAt = pushedAtFor(target.full_name)
     return cached?.pushedAt !== pushedAt || !cached?.shapeValid || cached.patchStatus !== 'exists'
   })
@@ -553,9 +561,9 @@ async function main() {
     throw new Error(`GitHub GraphQL returned partial data for ${graphqlRequests.partial}/${graphqlRequests.total} requests (limit ${maxPartialRatio}); refusing to publish a partially validated snapshot.`)
   }
 
-  function targetVerification(fullName, directory = '', id = '') {
+  function targetVerification(fullName, directory = '') {
     const key = targetKey(fullName, directory)
-    const cached = manifestCache.get(String(id).toLowerCase()) || manifestCache.get(key)
+    const cached = manifestCache.get(key)
     const pushedAt = pushedAtFor(fullName)
     const fetched = fetchedKeys.has(key)
     const check = fetched ? validateBundleManifest(manifests.get(key)) : null
@@ -591,14 +599,14 @@ async function main() {
     const key = repositoryKey(plugin)
     const directory = bundleDirectoryFromUrl(plugin.url)
     const evidence = TOKEN
-      ? targetVerification(githubFullName(plugin), directory, plugin.id)
+      ? targetVerification(githubFullName(plugin), directory)
       : { checked: false }
     const normalized = normalizeCurated(plugin, metadata.get(key), evidence)
     if (TOKEN && !hydratedRepositories.has(key)) normalized.listingEligible = false
     return normalized
   })
   const discoveredRoots = newCandidates.flatMap(repo => {
-    const evidence = targetVerification(repo.full_name, '', repo.full_name)
+    const evidence = targetVerification(repo.full_name)
     const root = !TOKEN || evidence.checked ? [normalizeDiscovered(repo, evidence.manifestShapeValid, evidence.patchExists, evidence.verifiedCommit, {
       profile: evidence.profile,
       packageName: evidence.packageName,
@@ -606,7 +614,7 @@ async function main() {
     const extras = extraTargets
       .filter(target => target.full_name.toLowerCase() === repo.full_name.toLowerCase())
       .flatMap(target => {
-        const extra = targetVerification(target.full_name, target.directory, `${target.full_name}#${target.directory}`)
+        const extra = targetVerification(target.full_name, target.directory)
         if (!extra.checked) return []
         return [normalizeDiscovered(repo, extra.manifestShapeValid, extra.patchExists, extra.verifiedCommit, {
           directory: target.directory,

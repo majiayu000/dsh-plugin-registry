@@ -65,7 +65,7 @@ test('sync aborts instead of silently accepting partial GraphQL results', async 
 
 test('sync invalidates manifest cache when validation rules change', async () => {
   const sync = await readFile('scripts/sync-plugins.mjs', 'utf8')
-  assert.match(sync, /MANIFEST_VALIDATION_VERSION = 2/)
+  assert.ok(Number(sync.match(/const MANIFEST_VALIDATION_VERSION = (\d+)/)?.[1]) >= 3, 'v2 evidence must be revalidated')
   assert.match(sync, /manifestValidationVersion/)
   assert.match(sync, /manifestCacheCompatible/)
   assert.match(sync, /invalidating cached shape evidence/)
