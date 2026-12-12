@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { githubSpecIsPinned, parseInstallCommand } from '../assets/install-command.js'
 
 test('schema v2 separates manifest, patch, and installation evidence', async () => {
   const schema = JSON.parse(await readFile('schema/registry.schema.json', 'utf8'))
@@ -26,8 +27,10 @@ test('published snapshot contains explicit evidence and no ambiguous booleans', 
       ? ['not_checked', 'shape_validated'].includes(plugin.verification.manifest)
       : plugin.verification.manifest === 'shape_validated')
     assert.ok(['not_checked', 'exists', 'missing', 'invalid'].includes(plugin.verification.patch))
-    if (plugin.verifiedCommit && /^github:/i.test(String(plugin.install).split(' add ').pop() || '')) {
-      assert.match(plugin.install, new RegExp(`#${plugin.verifiedCommit}$`))
+    const install = parseInstallCommand(plugin.install)
+    assert.ok(install, plugin.id)
+    if (plugin.verifiedCommit && /^github:/i.test(install.spec)) {
+      assert.ok(githubSpecIsPinned(install.spec, plugin.verifiedCommit, plugin.url), plugin.id)
     }
   }
 })
