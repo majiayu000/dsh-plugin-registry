@@ -171,3 +171,16 @@ test('the JSON schema accepts nested monorepo IDs without empty path segments', 
   const snapshot = JSON.parse(await readFile('public/data/plugins.json', 'utf8'))
   assert.deepEqual(snapshot.plugins.filter(plugin => !idPattern.test(plugin.id)).map(plugin => plugin.id), [])
 })
+
+test('a quoted Git child pin requires the verified commit and exact repository directory', () => {
+  const verifiedCommit = 'a'.repeat(40)
+  const url = 'https://github.com/acme/plugin/tree/main/packages/Child'
+  const spec = `github:acme/plugin#${verifiedCommit}&path:/packages/Child`
+  const command = arg => 'dsh plugin --profile web add ' + arg
+  const check = arg => validateRegistry(registry({ url, verifiedCommit, install: command(arg) }))
+  assert.deepEqual(check(`"${spec}"`).errors, [])
+  for (const invalid of [spec, `"${spec.replace('Child', 'child')}"`, `"${spec.replace('acme', 'other')}"`,
+    `"${spec.replace(verifiedCommit, 'b'.repeat(40))}"`, `"${spec}&path:/other"`]) {
+    assert.ok(check(invalid).errors.length > 0, invalid)
+  }
+})
