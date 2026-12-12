@@ -158,6 +158,11 @@ To regenerate the vendored curated catalog from the current snapshot:
 npm run export:curated
 ```
 
+If the snapshot replaces a vendored GitHub subdirectory with a commit pin at the same
+repository's root, export stops without writing. Refresh the snapshot with
+`npm run sync:plugins` first. For an intentional move to the root, update the
+install command in `sources/curated.json` before exporting.
+
 Do not commit tokens or generated credentials. See [CONTRIBUTING.md](CONTRIBUTING.md) for the change workflow.
 
 ### Project structure

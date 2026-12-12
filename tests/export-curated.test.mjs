@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
@@ -83,4 +83,37 @@ test('export starts a new vendored catalog when the file is missing', async () =
   await run(process.execPath, [join(repoRoot, 'scripts', 'export-curated.mjs'), snapshot], { cwd: root })
   const exported = JSON.parse(await readFile(vendored, 'utf8'))
   assert.deepEqual(exported.plugins.map(plugin => plugin.id), ['acme/live-plugin'])
+})
+
+test('export stops before a stale root pin can overwrite an explicit GitHub child', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'hr-export-child-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'sources'))
+  const snapshot = join(root, 'plugins.json')
+  const vendored = join(root, 'sources', 'curated.json')
+  const exportCatalog = () => run(process.execPath, [join(repoRoot, 'scripts', 'export-curated.mjs'), snapshot], { cwd: root })
+  const prefix = 'dsh plugin --profile web add '
+  const pin = 'github:Acme/live-plugin#' + 'a'.repeat(40)
+  const childPin = prefix + '"' + pin + '&path:/packages/child"'
+  const publish = install => writeFile(snapshot, JSON.stringify({ plugins: [{ ...livePlugin, install }] }))
+
+  for (const install of [prefix + 'github:acme/live-plugin#path:/packages/child', childPin]) {
+    const before = JSON.stringify({ plugins: [{ id: livePlugin.id.toUpperCase(), install }] })
+    await writeFile(vendored, before)
+    await publish(prefix + pin)
+    await assert.rejects(exportCatalog, error => /acme\/live-plugin.*sync:plugins/.test(error.stderr))
+    assert.equal(await readFile(vendored, 'utf8'), before)
+    await publish(childPin)
+    await exportCatalog()
+    assert.equal(JSON.parse(await readFile(vendored, 'utf8')).plugins[0].install, childPin)
+  }
+
+  // A deliberate move to a root, npm, another repo or another child is not an old same-repo pin.
+  for (const install of [livePlugin.install, prefix + '@acme/plugin', prefix + pin.replace('Acme', 'other'),
+    childPin.replace('packages/child', 'packages/moved')]) {
+    await writeFile(vendored, JSON.stringify({ plugins: [{ id: livePlugin.id, install: childPin }] }))
+    await publish(install)
+    await exportCatalog()
+    assert.equal(JSON.parse(await readFile(vendored, 'utf8')).plugins[0].install, install)
+  }
 })

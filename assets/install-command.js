@@ -24,6 +24,14 @@ export function parseInstallCommand(install) {
   return { profile: match[1], spec: argument }
 }
 
+// Older public snapshots replaced a child's explicit path with just its repo SHA.
+export function dropsGithubInstallDirectory(previous, next) {
+  const child = githubChild(parseInstallCommand(previous)?.spec)
+  if (!child) return false
+  const target = GITHUB_SPEC.exec(parseInstallCommand(next)?.spec)
+  return Boolean(target && COMMIT_SHA.test(target[2]) && target[1].toLowerCase() === child.repo.toLowerCase())
+}
+
 export function pinInstallSpec(spec, { verifiedCommit } = {}) {
   if (!COMMIT_SHA.test(String(verifiedCommit || ''))) return spec
   const github = String(spec || '').match(GITHUB_SPEC)
