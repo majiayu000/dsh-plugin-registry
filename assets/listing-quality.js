@@ -36,6 +36,23 @@ function repositoryOf(plugin) {
   return String(plugin.id || '').split('#')[0].toLowerCase()
 }
 
+// The compact browse snapshot omits URLs; validation checks the ID's repository
+// against GitHub. Count each repository once, not once per declared bundle.
+// There is no per-row star timestamp, so use the highest observation in this
+// snapshot if siblings disagree, independent of their order.
+export function totalRepositoryStars(plugins) {
+  const byRepository = new Map()
+  for (const plugin of plugins) {
+    if (!Number.isInteger(plugin.stars) || plugin.stars <= 0) continue
+    const key = repositoryOf(plugin)
+    if (!key) continue
+    byRepository.set(key, Math.max(byRepository.get(key) || 0, plugin.stars))
+  }
+  let total = 0
+  for (const stars of byRepository.values()) total += stars
+  return total
+}
+
 // 重复组内保留信号最强的一条：豁免条目 > Stars > 有 Release > Forks > id 字典序。
 function compareCanonical(a, b) {
   return Number(exempt(b)) - Number(exempt(a))

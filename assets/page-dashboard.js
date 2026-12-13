@@ -5,10 +5,11 @@ await import('/assets/i18n.js');
   if (document.documentElement.dataset.registryPrerendered === 'true') return;
   await import('/assets/plugins.js');
   try { await HR.startRegistryLoad(); } catch (error) { document.querySelector('main').innerHTML = '<div class="prow-empty">插件数据暂时无法加载。</div>'; return; }
+  const { totalRepositoryStars } = await import('/assets/listing-quality.js');
   var plugins = HR.PUBLISHED;
   var authors = {};
   plugins.forEach(function (plugin) { authors[plugin.owner] = true; });
-  document.getElementById('k-stars').textContent = plugins.reduce(function (sum, plugin) { return sum + plugin.stars; }, 0).toLocaleString();
+  document.getElementById('k-stars').textContent = totalRepositoryStars(plugins).toLocaleString();
   document.getElementById('k-count').textContent = plugins.length.toLocaleString();
   document.getElementById('k-author').textContent = Object.keys(authors).length.toLocaleString();
   document.getElementById('k-auto').textContent = plugins.filter(HR.manifestShapeValidated).length.toLocaleString();
