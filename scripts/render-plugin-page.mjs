@@ -70,8 +70,8 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
 
   const page = template
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(description)}" />`)
-    .replace('</head>', [
+    .replace(/<meta name="description" content="[^"]*" \/>/, () => `<meta name="description" content="${escapeHtml(description)}" />`)
+    .replace('</head>', () => [
       `<base href="${escapeHtml(basePath)}">`,
       `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
       '<meta property="og:type" content="website" />',
