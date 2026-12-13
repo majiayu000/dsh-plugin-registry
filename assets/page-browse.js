@@ -55,6 +55,14 @@ const { partitionListing } = await import('/assets/listing-quality.js');
     }
   }
 
+  function syncCategorySelection() {
+    document.querySelectorAll('#chips .chip').forEach(function (chip) {
+      var active = chip.dataset.cat === state.cat;
+      chip.classList.toggle('on', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+  }
+
   function populateFacets() {
     var pool = listingPool();
     var chips = document.getElementById('chips');
@@ -71,10 +79,7 @@ const { partitionListing } = await import('/assets/listing-quality.js');
       chips.appendChild(chip);
     });
     if (state.cat !== 'all' && !HR.registry.categories[state.cat]) state.cat = 'all';
-    chips.querySelectorAll('.chip').forEach(function (chip) {
-      var active = chip.dataset.cat === state.cat;
-      chip.classList.toggle('on', active); chip.setAttribute('aria-pressed', String(active));
-    });
+    syncCategorySelection();
 
     var languageSelect = document.getElementById('language');
     var languageCounts = pool.reduce(function (counts, plugin) {
@@ -197,7 +202,7 @@ const { partitionListing } = await import('/assets/listing-quality.js');
   document.getElementById('chips').addEventListener('click', function (event) {
     var chip = event.target.closest('.chip'); if (!chip) return;
     state.cat = chip.dataset.cat; state.limit = 60;
-    document.querySelectorAll('#chips .chip').forEach(function (candidate) { candidate.classList.toggle('on', candidate === chip); });
+    syncCategorySelection();
     refresh();
   });
   document.querySelector('.intent-row').addEventListener('click', function (event) {
