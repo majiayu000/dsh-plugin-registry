@@ -185,3 +185,13 @@ Do not commit tokens or generated credentials. See [CONTRIBUTING.md](CONTRIBUTIN
 ## License
 
 Harness Registry is available under the [MIT License](LICENSE).
+
+---
+
+## Related Tools from the Same Stack
+
+If you run coding agents every day, these companion tools are maintained in the same ecosystem:
+
+- **[Fibo](https://fibo.page/?utm_source=github&utm_medium=readme&utm_campaign=dsh-plugin-registry)** — Native macOS workbench for running parallel Claude Code & Codex sessions without losing context.
+- **[Remem](https://github.com/majiayu000/remem?utm_source=github&utm_medium=readme&utm_campaign=dsh-plugin-registry)** — Local-first encrypted persistent memory across Claude Code and Codex sessions.
+- **[ccstats](https://github.com/majiayu000/ccstats?utm_source=github&utm_medium=readme&utm_campaign=dsh-plugin-registry)** — Local-first CLI & desktop analytics for token usage and costs.
