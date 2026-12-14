@@ -21,3 +21,10 @@ test('every vendored curated entry resolves to a GitHub repository with install 
     assert.match(plugin.icon, /^https:\/\/(?:github\.com|avatars\.githubusercontent\.com)\//)
   }
 })
+
+test('vendored override keys match the lowercase IDs used by applyGovernance', async () => {
+  const overrides = JSON.parse(await readFile('sources/overrides.json', 'utf8'))
+  for (const key of Object.keys(overrides.plugins)) {
+    assert.equal(key, key.toLowerCase(), `Unreachable override key: ${key}`)
+  }
+})
