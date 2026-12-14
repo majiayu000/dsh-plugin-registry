@@ -19,7 +19,8 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   var list = document.getElementById('list');
   var note = document.getElementById('list-note');
   var clearBtn = document.getElementById('clear-filters');
-  var publishedIndex = [], pendingIndex = [], hydrated = false, pendingLoaded = false;
+  var publishedIndex = [], pendingIndex = [], hydrated = false;
+  var pendingLoad = null, refreshVersion = 0;
   var listing = { standard: [], lowSignal: [], reasons: new Map() };
 
   function isLowSignal(plugin) { return listing.reasons.has(String(plugin.id || '').toLowerCase()); }
@@ -111,12 +112,18 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
       publishedIndex = createPluginSearchIndex(HR.PUBLISHED, searchableText);
       listing = partitionListing(HR.PUBLISHED);
       renderSummary(); populateFacets(); hydrated = true;
-      document.documentElement.dataset.registryHydration = 'ready';
     }
-    if (includePending && !pendingLoaded) {
-      await HR.loadPending();
-      pendingIndex = createPluginSearchIndex(HR.PENDING || [], searchableText);
-      pendingLoaded = true;
+    if (includePending && state.manifest === 'not_validated') {
+      // Share one audit request across keystrokes. A rejected load must be retryable.
+      if (!pendingLoad) {
+        pendingLoad = HR.loadPending().then(function (plugins) {
+          pendingIndex = createPluginSearchIndex(plugins, searchableText);
+        }).catch(function (error) {
+          pendingLoad = null;
+          throw error;
+        });
+      }
+      await pendingLoad;
     }
   }
 
@@ -169,9 +176,15 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   }
 
   async function refresh() {
+    var version = ++refreshVersion;
     note.textContent = window.HRI18N.locale === 'en-US' ? 'Loading search index…' : '正在加载搜索索引…';
-    try { await hydrate(state.manifest === 'not_validated'); apply(); }
-    catch (error) {
+    try {
+      await hydrate(state.manifest === 'not_validated');
+      if (version !== refreshVersion) return;
+      apply();
+      document.documentElement.dataset.registryHydration = 'ready';
+    } catch (error) {
+      if (version !== refreshVersion) return;
       document.documentElement.dataset.registryHydration = 'failed';
       note.textContent = window.HRI18N.locale === 'en-US' ? 'Plugin search is temporarily unavailable.' : '插件搜索暂时无法加载，请稍后重试。';
     }
