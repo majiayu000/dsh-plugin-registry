@@ -28,6 +28,13 @@ test('a top-level YAML array is valid even without plugin id and name', () => {
   assert.equal(validateBundlePatch('- id: hello\n').valid, true)
 })
 
+test('Windows line endings preserve comment handling in bundle patches', () => {
+  assert.deepEqual(validateBundlePatch('# overlay\r\n[]\r\n'), { valid: true, names: [] })
+  assert.equal(validateBundlePatch('  # comment only\r\n\r\n').reason_code, 'patch_empty')
+  assert.equal(validateBundlePatch('# header\r\npatch: []\r\n').reason_code, 'patch_not_array')
+  assert.deepEqual(validateBundlePatch('# header\r\n- name: demo # example\r\n'), { valid: true, names: ['demo'] })
+})
+
 test('insert names are collected when present and never required to match package.json', () => {
   const text = `- insert:\n    - id: hello\n      name: other-plugin\n`
   const result = validateBundlePatch(text)
