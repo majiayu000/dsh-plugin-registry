@@ -5,7 +5,7 @@ await import('/assets/i18n.js');
 await import('/assets/plugins.js');
 const { createPluginSearchIndex, filterPluginSearchIndex } = await import('/assets/registry-search.js');
 const { rankPlugins } = await import('/assets/registry-ranking.js');
-const { partitionListing } = await import('/assets/listing-quality.js');
+const { partitionListing, totalRepositoryStars } = await import('/assets/listing-quality.js');
 
 (function () {
   'use strict';
@@ -43,7 +43,7 @@ const { partitionListing } = await import('/assets/listing-quality.js');
     var plugins = listing.standard;
     var authors = new Set(plugins.map(function (plugin) { return plugin.owner; }));
     setText('st-count', plugins.length);
-    setText('st-stars', plugins.reduce(function (sum, plugin) { return sum + (plugin.stars || 0); }, 0));
+    setText('st-stars', totalRepositoryStars(plugins));
     setText('st-author', authors.size);
     setText('st-auto', plugins.filter(HR.manifestShapeValidated).length);
     var caption = document.getElementById('st-scope');

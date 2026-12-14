@@ -111,3 +111,25 @@ test('plugin detail prerender contains the visible entity and crawlable links', 
   assert.match(page, /id="manifest-status">格式检查通过</)
   assert.match(page, /id="patch-status">文件已确认</)
 })
+
+test('GitHub Stars totals count each repository once without removing sibling plugins', () => {
+  const rows = [
+    { ...plugins[0], id: 'acme/Terminal#packages/cli', name: 'CLI', stars: 40 },
+    plugins[0],
+    { ...plugins[0], id: 'acme/terminal#web', name: 'Web' },
+    { ...plugins[1], id: 'beta/terminal', name: 'Other terminal', url: 'https://github.com/beta/terminal' },
+    { ...plugins[1], id: 'beta/extra', name: 'Extra', url: 'https://github.com/beta/extra', stars: 3 },
+  ]
+  // 42 + 10 + 3, not 40 + 42 + 42 + 10 + 3. Sibling order must not matter.
+  for (const entries of [rows, [...rows].reverse()]) {
+    const snapshot = { ...registry, plugins: entries }
+    const home = prerenderRegistryHome('<b id="st-stars"></b><b id="st-count"></b>', snapshot, 'browse.json', 'https://example.com/')
+    const dashboard = prerenderDashboard('<b id="k-stars"></b><b id="k-count"></b><tbody id="author-rows"></tbody>', snapshot)
+    assert.match(home, /id="st-stars">55</)
+    assert.match(home, /id="st-count">5</)
+    assert.match(dashboard, /id="k-stars">55</)
+    assert.match(dashboard, /id="k-count">5</)
+    // The author table explicitly sums plugin rows, not unique repositories.
+    assert.match(dashboard, /@acme<\/td><td class="r">3<\/td><td class="r">124</)
+  }
+})

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { pluginRoute } from '../assets/plugin-route.js'
 import { rankPlugins } from '../assets/registry-ranking.js'
 import { toBrowseDocument } from '../assets/browse-snapshot.js'
-import { partitionListing } from '../assets/listing-quality.js'
+import { partitionListing, totalRepositoryStars } from '../assets/listing-quality.js'
 
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'
 const FORK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2c0 3 2 4 6 4s6-1 6-4V7M12 13v4"/></svg>'
@@ -113,7 +113,7 @@ function staticRow(plugin, index, categories) {
 function registrySummary(registry, plugins = registry.plugins || []) {
   return {
     count: plugins.length,
-    stars: plugins.reduce((sum, plugin) => sum + (Number(plugin.stars) || 0), 0),
+    stars: totalRepositoryStars(plugins),
     authors: new Set(plugins.map(plugin => plugin.owner)).size,
     manifests: plugins.filter(plugin => plugin.verification?.manifest === 'shape_validated').length,
   }
