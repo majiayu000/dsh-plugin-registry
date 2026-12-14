@@ -2,7 +2,7 @@ const NAME_PATTERN = /(?:^|\n)[ \t]*-?[ \t]*name:[ \t]*['"]?([^'"\n#]+?)['"]?[ \
 
 function stripCommentsAndBlanks(text) {
   return String(text || '')
-    .split('\n')
+    .split(/\r?\n/)
     .map(line => line.replace(/(^|\s)#.*$/, '').trimEnd())
     .filter(line => line.trim())
 }
