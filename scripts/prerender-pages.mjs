@@ -20,7 +20,8 @@ function escapeRegExp(value) {
 function replaceContents(page, id, content) {
   const escapedId = escapeRegExp(id)
   const pattern = new RegExp(`(<([a-z][a-z0-9-]*)\\b[^>]*\\bid=["']${escapedId}["'][^>]*>)[\\s\\S]*?(<\\/\\2>)`, 'i')
-  return page.replace(pattern, `$1${content}$3`)
+  // Keep dollar amounts such as $20 literal rather than expanding capture groups.
+  return page.replace(pattern, (_match, start, _tag, end) => start + content + end)
 }
 
 function setAttribute(page, id, attribute, value) {
