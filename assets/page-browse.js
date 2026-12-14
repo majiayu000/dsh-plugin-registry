@@ -104,9 +104,14 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
 
   async function hydrate(includePending) {
     await HR.startRegistryLoad();
-    if ('caches' in window) {
-      var snapshotCache = await caches.open('harness-registry-snapshot-v1');
-      await snapshotCache.delete(new URL('data/registry-audit.json', document.baseURI).href);
+    if (!hydrated && 'caches' in window) {
+      try {
+        var snapshotCache = await caches.open('harness-registry-snapshot-v1');
+        await snapshotCache.delete(new URL('data/registry-audit.json', document.baseURI).href);
+      } catch (error) {
+        // Legacy audit cleanup is optional. Pending candidates use a fresh fetch.
+        document.documentElement.dataset.registryCache = error?.name || 'unavailable';
+      }
     }
     if (!hydrated) {
       publishedIndex = createPluginSearchIndex(HR.PUBLISHED, searchableText);
