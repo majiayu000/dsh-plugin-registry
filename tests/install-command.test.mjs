@@ -65,3 +65,20 @@ test('packageNameFromSpec keeps npm names and drops versions', () => {
   assert.equal(packageNameFromSpec('github:acme/plugin'), '')
   assert.equal(packageNameFromSpec(`github:acme/plugin#${COMMIT}`), '')
 })
+
+test('a verified GitHub subdirectory stays a single quoted argument across pinning passes', () => {
+  const spec = 'github:acme/suite#path:/packages/Child.A-1'
+  const expected = `github:acme/suite#${COMMIT}&path:/packages/Child.A-1`
+  const command = `dsh plugin --profile web add "${expected}"`
+  assert.equal(pinInstallSpec(spec, { verifiedCommit: COMMIT }), expected)
+  assert.equal(buildInstallCommand({ spec, verifiedCommit: COMMIT }), command)
+  assert.deepEqual(parseInstallCommand(command), { profile: 'web', spec: expected })
+  assert.equal(pinInstallCommand(command, { verifiedCommit: COMMIT }), command)
+  assert.equal(pinInstallCommand(command, { verifiedCommit: 'b'.repeat(40) }), command.replace(COMMIT, 'b'.repeat(40)))
+})
+
+test('invalid child selectors are not silently replaced by a root install', () => {
+  for (const directory of ['', 'red/../blue', 'foo//bar', 'one&path:/two', 'a%2Fb', 'a/./b']) {
+    assert.throws(() => pinInstallSpec('github:acme/suite#path:/' + directory, { verifiedCommit: COMMIT }), /directory/)
+  }
+})

@@ -60,7 +60,7 @@ function candidateOf(plugin) {
   const install = parseInstallCommand(plugin.install)
   if (plugin.profile !== 'web' || install?.profile !== 'web') return { reason: 'not_web' }
   if (!install.spec.startsWith('github:')) return { reason: 'not_github' }
-  if (!githubSpecIsPinned(install.spec, plugin.verifiedCommit)) return { reason: 'not_pinned' }
+  if (!githubSpecIsPinned(install.spec, plugin.verifiedCommit, plugin.url)) return { reason: 'not_pinned' }
   const repo = parseGithubRepositoryUrl(plugin.url)
   const fullName = install.spec.slice('github:'.length).split('#')[0]
   if (!repo || `${repo.owner}/${repo.repository}`.toLowerCase() !== fullName.toLowerCase()) return { reason: 'repository_mismatch' }

@@ -289,3 +289,17 @@ test('health gate treats curated source count separately from published curated'
     stats: { published: 90, curated: 18, curatedSource: 10, discoveryMode: 'complete' },
   }, previous).join(' '), /Curated source/)
 })
+
+test('verified sibling curated bundles keep distinct install targets through publication', () => {
+  const commit = 'a'.repeat(40)
+  const rows = ['notify', 'export'].map(name => toPublicPlugin(normalizeCurated({
+    name: 'suite#' + name,
+    url: 'https://github.com/acme/suite/tree/main/packages/' + name,
+    install: 'dsh plugin --profile web add github:acme/suite#path:/packages/' + name,
+  }, {}, { checked: true, manifestShapeValid: true, patchExists: true, verifiedCommit: commit })))
+  assert.equal(new Set(rows.map(row => row.install)).size, 2)
+  for (const row of rows) {
+    const path = bundleDirectoryFromUrl(row.url)
+    assert.equal(row.install, `dsh plugin --profile web add "github:acme/suite#${commit}&path:/${path}"`)
+  }
+})

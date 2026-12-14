@@ -164,6 +164,7 @@ export function normalizeCurated(plugin, metadata = {}, evidence = {}) {
   const patchExists = evidence.patchExists
   const listingEligible = !checked || isInstallableEvidence({ manifestShapeValid, patchExists })
   const parsedInstall = parseInstallCommand(plugin.install)
+  if (!parsedInstall && plugin.install?.includes('path:')) throw new TypeError('Invalid curated install directory')
   const repositoryName = String(identity.id).split('#')[0]
   const spec = parsedInstall?.spec || `github:${repositoryName}`
   const profile = parsedInstall?.profile || evidence.profile || 'web'

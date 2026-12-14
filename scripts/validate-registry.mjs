@@ -74,12 +74,12 @@ export function validateRegistry(registry) {
     const allowedPatchStatuses = plugin?.verification?.manifest === 'shape_validated' ? ['not_checked', 'exists', 'missing', 'invalid'] : ['not_checked']
     if (!allowedPatchStatuses.includes(plugin?.verification?.patch)) errors.push(`${label}.verification.patch is invalid.`)
     if (plugin?.verification?.installation !== 'not_tested') errors.push(`${label}.verification.installation must be not_tested.`)
-    if (!INSTALL_PATTERN.test(String(plugin?.install || ''))) errors.push(`${label}.install is invalid.`)
     const parsedInstall = parseInstallCommand(plugin?.install)
+    if (!parsedInstall || !INSTALL_PATTERN.test(String(plugin?.install || ''))) errors.push(`${label}.install is invalid.`)
     if (plugin?.profile !== undefined && !INSTALL_PROFILES.includes(plugin.profile)) errors.push(`${label}.profile is invalid.`)
     if (plugin?.profile && parsedInstall && plugin.profile !== parsedInstall.profile) errors.push(`${label}.profile must match the install command.`)
     if (plugin?.packageName !== undefined && (typeof plugin.packageName !== 'string' || !plugin.packageName.trim())) errors.push(`${label}.packageName must be a non-empty string.`)
-    if (plugin?.verifiedCommit && parsedInstall && /^github:/i.test(parsedInstall.spec) && !githubSpecIsPinned(parsedInstall.spec, plugin.verifiedCommit)) {
+    if (plugin?.verifiedCommit && parsedInstall && /^github:/i.test(parsedInstall.spec) && !githubSpecIsPinned(parsedInstall.spec, plugin.verifiedCommit, plugin.url)) {
       errors.push(`${label}.install must pin the github spec to verifiedCommit.`)
     }
     if (!plugin?.description?.zh && !plugin?.description?.en) warnings.push(`${label} has no description: ${plugin?.id}.`)

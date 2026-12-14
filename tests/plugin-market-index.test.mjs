@@ -267,3 +267,15 @@ test('failed refresh leaves the old artifact byte-for-byte intact; successful re
     assert.equal(parseMarketIndex(saved, 'https://example.org/index.json').plugins[0].versions[0].source.commit, SHA)
   } finally { await rm(root, { recursive: true, force: true }) }
 })
+
+test('explicit child install pins must agree with the directory used for Native export', async () => {
+  const child = plugin({
+    id: 'owner/bundle#child', url: 'https://github.com/owner/bundle/tree/main/packages/child',
+    install: `dsh plugin --profile web add "github:owner/bundle#${SHA}&path:/packages/child"`,
+  })
+  const { index } = await generate([child])
+  assert.equal(index.plugins[0].versions[0].source.path, 'packages/child')
+  const mismatch = await generate([{ ...child, install: child.install.replace('packages/child', 'packages/other') }])
+  assert.equal(mismatch.stats.skipped.not_pinned, 1)
+  assert.equal(mismatch.stats.fetched, 0)
+})

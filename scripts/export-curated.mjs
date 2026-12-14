@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { dropsGithubInstallDirectory } from '../assets/install-command.js'
 
 // Regenerates sources/curated.json from the published snapshot so the curated
 // catalog stays vendored in-repo (and reviewable in git) instead of depending
@@ -36,6 +37,13 @@ try {
 } catch (error) {
   if (error?.code !== 'ENOENT') throw error
   existing = { plugins: [] }
+}
+// Reject the entire stale export before touching any vendored entries.
+const previousInstalls = new Map((existing.plugins || []).map(entry => [String(entry?.id || '').toLowerCase(), entry?.install]))
+for (const plugin of plugins) {
+  if (dropsGithubInstallDirectory(previousInstalls.get(String(plugin.id).toLowerCase()), plugin.install)) {
+    throw new Error(`Refusing to drop the install directory for ${plugin.id}. Run npm run sync:plugins before exporting, or edit sources/curated.json first if the move to the root is intentional.`)
+  }
 }
 const exportedIds = new Set(plugins.map(plugin => String(plugin.id).toLowerCase()))
 const kept = (existing.plugins || []).filter(entry => !exportedIds.has(String(entry?.id || '').toLowerCase()))
