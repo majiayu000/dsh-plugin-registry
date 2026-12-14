@@ -139,3 +139,33 @@ test('github plugin check encodes the branch name before lookup', async () => {
   assert.equal(branchUrl.searchParams.get('ref'), null)
   assert.equal(calls.some(url => new URL(url).searchParams.get('ref') === 'deadbeef'), false)
 })
+
+test('github plugin check distinguishes failed requests from missing files at each read', async () => {
+  const resources = ['repository metadata', 'default branch', 'package.json', './first.yml', './second.yml']
+  const missing = ['repository_unavailable', 'ref_unpinned', 'package_missing', 'patch_file_missing', 'patch_file_missing']
+  for (const [index, resource] of resources.entries()) {
+    for (const [status, headers, code] of [
+      [401, {}, 'github_unauthorized'],
+      [403, {}, 'github_forbidden'],
+      [403, { 'x-ratelimit-remaining': '0' }, 'github_rate_limited'],
+      [403, { 'retry-after': '30' }, 'github_rate_limited'],
+      [404, {}, missing[index]],
+      [429, {}, 'github_rate_limited'],
+      [503, { 'retry-after': '30' }, 'github_request_failed'],
+    ]) {
+      const calls = []
+      const fixture = githubFetcher({ calls, packageBody: { dsh: { bundle: { patch: ['./first.yml', './second.yml'] } } } })
+      const result = await checkGitHubPlugin('acme/plugin', async url => {
+        if (calls.length !== index) return fixture(url)
+        calls.push(String(url))
+        return new Response('ignored response body', { status, headers })
+      })
+      assert.equal(result.ok, false)
+      assert.equal(calls.length, index + 1)
+      assert.equal(result.manifest.valid, index >= 3)
+      const failure = index >= 3 ? result.patch : result.manifest
+      assert.equal(failure.reason_code, code, `${resource}: ${status}`)
+      if (code !== 'ref_unpinned') assert.equal(failure.reason, `GitHub returned ${status} for ${resource}`)
+    }
+  }
+})

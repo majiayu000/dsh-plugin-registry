@@ -26,8 +26,19 @@ export async function checkLocalPlugin(directory) {
   return { ok: true, manifest, patch: { valid: true, names } }
 }
 
-function githubStatusResult(status) {
-  return { ok: false, manifest: { valid: false, reason_code: 'package_missing', reason: `GitHub returned ${status}` }, patch: null }
+function githubStatusResult({ status, headers }, resource, notFoundCode, manifest = null) {
+  let code = 'github_request_failed'
+  if (status === 404 && notFoundCode) code = notFoundCode
+  else if (status === 401) code = 'github_unauthorized'
+  else if (status === 429) code = 'github_rate_limited'
+  else if (status === 403) {
+    // A 403 alone does not establish that the caller was rate limited.
+    const limited = headers?.get?.('x-ratelimit-remaining') === '0' || headers?.get?.('retry-after')
+    code = limited ? 'github_rate_limited' : 'github_forbidden'
+  }
+
+  const failure = { valid: false, reason_code: code, reason: `GitHub returned ${status} for ${resource}` }
+  return manifest ? { ok: false, manifest, patch: failure } : { ok: false, manifest: failure, patch: null }
 }
 
 export async function checkGitHubPlugin(repository, fetcher = fetch) {
@@ -41,7 +52,7 @@ export async function checkGitHubPlugin(repository, fetcher = fetch) {
   }
   const encodedRepository = String(repository).split('/').map(encodeURIComponent).join('/')
   const repoResponse = await fetcher(`https://api.github.com/repos/${encodedRepository}`, { headers })
-  if (!repoResponse.ok) return githubStatusResult(repoResponse.status)
+  if (!repoResponse.ok) return githubStatusResult(repoResponse, 'repository metadata', 'repository_unavailable')
   const metadata = await repoResponse.json()
   const branch = metadata?.default_branch
   let sha = null
@@ -51,21 +62,21 @@ export async function checkGitHubPlugin(repository, fetcher = fetch) {
       const branchData = await branchResponse.json()
       sha = branchData?.commit?.sha
     } else if (branchResponse.status !== 404) {
-      return githubStatusResult(branchResponse.status)
+      return githubStatusResult(branchResponse, 'default branch')
     }
   }
   if (!isPinnedCommitSha(sha)) {
     return { ok: false, manifest: unpinnedRefCheck(), patch: unpinnedRefCheck() }
   }
   const packageResponse = await fetcher(githubContentsUrl(repository, 'package.json', sha), { headers: rawHeaders })
-  if (!packageResponse.ok) return githubStatusResult(packageResponse.status)
+  if (!packageResponse.ok) return githubStatusResult(packageResponse, 'package.json', 'package_missing')
   const manifest = validateBundleManifest(await packageResponse.text())
   if (!manifest.valid) return { ok: false, manifest, patch: null }
   const names = []
   for (const path of manifest.patch) {
     const patchResponse = await fetcher(githubContentsUrl(repository, path, sha), { headers: rawHeaders })
     if (!patchResponse.ok) {
-      return { ok: false, manifest, patch: { valid: false, reason_code: 'patch_file_missing', reason: `GitHub returned ${patchResponse.status}` } }
+      return githubStatusResult(patchResponse, path, 'patch_file_missing', manifest)
     }
     const patch = validateBundlePatch(await patchResponse.text())
     if (!patch.valid) return { ok: false, manifest, patch }
