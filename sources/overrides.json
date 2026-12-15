@@ -179,6 +179,18 @@
         "zh": "为图片、文档、压缩包、代码及其他文件提供路径附件 Dock，文件读取交由 Agent 的当前可用工具完成。版本 0ae4bd41 的仓库根目录和包信息中未见许可声明。",
         "en": "Adds a path-backed attachment dock for images, documents, archives, code, and other files, leaving file reading to the Agent's available tools. No license file or package license declaration was found at the repository root at 0ae4bd41."
       }
+    },
+    "ainaer/dsh-aihong-skin": {
+      "description": {
+        "zh": "DSH 哀鸿为桌面端和 Web 提供三套昼夜皮肤，可分别保存偏好。代码采用 PolyForm Noncommercial 1.0.0。林翩翩原创美术采用 CC BY-NC 4.0，苏怜烟和满穗素材另有非商业条款，详见 LICENSE-ASSETS.md。",
+        "en": "DSH aihong offers three day/night themes for Desktop and Web with separate preferences. Code uses PolyForm Noncommercial 1.0.0. Original Lin Pianpian artwork uses CC BY-NC 4.0. Su Lianyan and Man Sui assets have separate noncommercial terms in LICENSE-ASSETS.md."
+      }
+    },
+    "zhu101111/dsh-cyber-obsidian": {
+      "description": {
+        "zh": "Cyber Obsidian 是 DSH 0.3 系列的暗色主题，带有点击波纹、像素鲸和本地统计面板。面板读取会话目录名及文件元数据，可从可选的 .dshw-usage.json 显示用量与余额。需要 Node.js 24 或更高版本。",
+        "en": "Cyber Obsidian adds a dark theme, click ripples, a pixel whale and a local dashboard to DSH 0.3.x. It reads session directory names and file metadata and can show usage and balance from an optional .dshw-usage.json file. Requires Node.js 24 or later."
+      }
     }
   }
 }
