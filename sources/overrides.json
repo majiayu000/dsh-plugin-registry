@@ -131,6 +131,54 @@
     },
     "perrylink/dsh-talk": {
       "origin": "issue"
+    },
+    "multica-ai/dsh-multica-runtime": {
+      "description": {
+        "zh": "让 dsh 运行时跑在 Multica 上。版本 b0e50751 的 package.json 标注 UNLICENSED，使用前请确认授权。",
+        "en": "Run the dsh runtime on Multica. At b0e50751, package.json declares UNLICENSED. Confirm permission before use."
+      }
+    },
+    "moeblack/deepseek-manners": {
+      "description": {
+        "zh": "给每次消息后注入感谢语，做个有礼貌的人。版本 32f58a8a 的仓库根目录和包信息中未见许可声明。",
+        "en": "Append a thank-you note after every message. Mind your manners. No license file or package license declaration was found at the repository root at 32f58a8a."
+      }
+    },
+    "loserfox/dsh-git-identity": {
+      "description": {
+        "zh": "git 提交固定使用环境自身作者身份，环境变量注入压过一切 `git config` 设置。版本 39c608ca 的仓库根目录和包信息中未见许可声明。",
+        "en": "Pin Git commits to the environment's own author identity; env-var injection overrides all `git config` settings. No license file or package license declaration was found at the repository root at 39c608ca."
+      }
+    },
+    "consolesun/gemini-eyes": {
+      "description": {
+        "zh": "接入 gemini.google.com 的 MCP 桥：图片/视频视觉识别、Imagen 生图、Veo 生视频与历史对话管理，复用浏览器登录态，无需 API Key。版本 fe5b6f47 的仓库根目录和包信息中未见许可声明。",
+        "en": "MCP bridge to gemini.google.com: vision analysis of images and videos, Imagen image and Veo video generation, and conversation management using the logged-in browser session with no API key. No license file or package license declaration was found at the repository root at fe5b6f47."
+      }
+    },
+    "vibeinging/dsh-agent-budget": {
+      "description": {
+        "zh": "agent 树 token 预算管理。版本 2702e6d4 的 package.json 标注 UNLICENSED，使用前请确认授权。",
+        "en": "Agent-tree token budget management. At 2702e6d4, package.json declares UNLICENSED. Confirm permission before use."
+      }
+    },
+    "jorinyang/dsh-clawshell": {
+      "description": {
+        "zh": "运行时自愈层：资源控制闭环（策略切换 + 修复升级链）、错误风暴与 fiber 失败洞察、跨会话知识传承，附自愈可视化面板与 7 个工具。版本 80e2a54d 的 README 声明采用 MIT 许可。",
+        "en": "Self-healing runtime layer: a resource control loop with strategy switching and repair escalation, error-storm and fiber-failure insight, cross-session knowledge carry-over, a self-healing dashboard and 7 tools. The README at 80e2a54d declares the MIT license."
+      }
+    },
+    "fishxcode/dsh-plugin-deepseek-balance": {
+      "description": {
+        "zh": "在 DSH Web 设置中展示 DeepSeek API 余额、余额趋势与每日用量图表。版本 0a1c211a 的仓库根目录和包信息中未见许可声明。",
+        "en": "DeepSeek API balance, balance trend, and daily usage charts in DSH Web settings. No license file or package license declaration was found at the repository root at 0a1c211a."
+      }
+    },
+    "johnny-xuan/dsh-paste-to-path": {
+      "description": {
+        "zh": "为图片、文档、压缩包、代码及其他文件提供路径附件 Dock，文件读取交由 Agent 的当前可用工具完成。版本 0ae4bd41 的仓库根目录和包信息中未见许可声明。",
+        "en": "Adds a path-backed attachment dock for images, documents, archives, code, and other files, leaving file reading to the Agent's available tools. No license file or package license declaration was found at the repository root at 0ae4bd41."
+      }
     }
   }
 }
