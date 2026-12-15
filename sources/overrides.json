@@ -191,6 +191,24 @@
         "zh": "Cyber Obsidian 是 DSH 0.3 系列的暗色主题，带有点击波纹、像素鲸和本地统计面板。面板读取会话目录名及文件元数据，可从可选的 .dshw-usage.json 显示用量与余额。需要 Node.js 24 或更高版本。",
         "en": "Cyber Obsidian adds a dark theme, click ripples, a pixel whale and a local dashboard to DSH 0.3.x. It reads session directory names and file metadata and can show usage and balance from an optional .dshw-usage.json file. Requires Node.js 24 or later."
       }
+    },
+    "hikarisahen/dsh-winter-chat-theme": {
+      "description": {
+        "zh": "冬日冰雪主题提供动态飘雪、积雪和结霜输入框，支持减少动态效果。版本 02f4fc8a 的仓库根目录和包清单中未见许可声明。",
+        "en": "A winter theme with falling snow, snow accumulation, a frosted composer and reduced-motion support. No license file at the repository root or package license declaration was found at 02f4fc8a."
+      }
+    },
+    "leecyno1/newma-kanban-dsh": {
+      "description": {
+        "zh": "newma 看板在 DSH 侧栏按项目和进度展示会话与任务，支持从五列看板打开原会话。包名为 @handoff/session-sync。版本 337c5834 的仓库根目录和包清单中未见许可声明。",
+        "en": "Newma adds a five-column sidebar board for sessions and tasks by project and status. Open the original conversation from a card. Package name: @handoff/session-sync. No license file at the repository root or package license declaration was found at 337c5834."
+      }
+    },
+    "onefeedapi/dsh-onefeedapi": {
+      "description": {
+        "zh": "通过 npx 启动 @onefeedapi/mcp@0.1.1 查询公开社交数据。查看端点和价格免费，实时数据需提供 OneFeedAPI 密钥，可能按次收费。版本 15391130 的仓库根目录和包清单中未见许可声明。",
+        "en": "Starts @onefeedapi/mcp@0.1.1 via npx for public social data. Endpoint and price discovery are free. Live requests require a OneFeedAPI key and may incur per-call charges. No license file at the repository root or package license declaration was found at 15391130."
+      }
     }
   }
 }
