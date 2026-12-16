@@ -16905,11 +16905,11 @@
       "name": "dsh-answer-variants",
       "url": "https://github.com/ByeByeC/dsh-answer-variants",
       "description": {
-        "zh": "DeepSeek Harness 回答增强插件（预览版）：在不重新调用工具的前提下，对上一条回答进行精简、改写或切换风格，生成可自由切换并各自继续对话的独立版本；支持显式确认后重新执行。本地版本数据默认保存在 ~/.dsh/answer-variants（可通过 ANSWER_VARIANTS_DATA_DIR 配置）。固定 npm @byebyec/dsh-answer-variants@0.1.0-rc.10，要求 Node.js >=22.6 与 DSH 0.2.1-rc.5 / 0.2.2-rc.5。",
-        "en": "DeepSeek Harness answer-variants plugin (preview): shorten, rephrase or restyle the last answer without rerunning tools, opening switchable versions that each keep their own follow-up thread; separate rerun requires explicit confirmation. Stores version history locally under ~/.dsh/answer-variants (or ANSWER_VARIANTS_DATA_DIR). Pinned npm @byebyec/dsh-answer-variants@0.1.0-rc.10; requires Node.js >=22.6 and DSH 0.2.1-rc.5 or 0.2.2-rc.5."
+        "zh": "回答增强 · Answer Variants（预览版）：精简上一条回答或换个语气，改写时无需重新调用工具；可切换版本，在每个版本里分别续聊。重新执行原任务需要确认，可能再次调用工具。版本数据默认保存在本机 ~/.dsh/answer-variants（可通过 ANSWER_VARIANTS_DATA_DIR 配置）。固定 npm @byebyec/dsh-answer-variants@0.1.0-rc.11，要求 Node.js >=22.6 与 DSH 0.2.1-rc.5 / 0.2.2-rc.5。",
+        "en": "Answer Variants · 回答增强 (preview): shorten or restyle the last reply without rerunning tools. Switch between versions and continue each conversation separately. Rerunning the original task requires confirmation and may call tools again. Stores version data locally under ~/.dsh/answer-variants (or ANSWER_VARIANTS_DATA_DIR). Pinned npm @byebyec/dsh-answer-variants@0.1.0-rc.11; requires Node.js >=22.6 and DSH 0.2.1-rc.5 or 0.2.2-rc.5."
       },
       "category": "workflow",
-      "install": "dsh plugin --profile web add @byebyec/dsh-answer-variants@0.1.0-rc.10",
+      "install": "dsh plugin --profile web add @byebyec/dsh-answer-variants@0.1.0-rc.11",
       "icon": "https://github.com/ByeByeC.png?size=96",
       "added": "2026-12-14"
     }
