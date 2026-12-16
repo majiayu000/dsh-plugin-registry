@@ -117,3 +117,33 @@ test('export stops before a stale root pin can overwrite an explicit GitHub chil
     assert.equal(JSON.parse(await readFile(vendored, 'utf8')).plugins[0].install, install)
   }
 })
+
+test('export rejects ambiguous case-insensitive IDs without changing the vendored file', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-export-conflict-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'sources'))
+  const snapshot = join(root, 'plugins.json')
+  const vendored = join(root, 'sources', 'curated.json')
+  const exportCatalog = () => run(process.execPath, [join(repoRoot, 'scripts', 'export-curated.mjs'), snapshot], { cwd: root })
+  const publish = plugins => writeFile(snapshot, JSON.stringify({ generatedAt: '2026-08-16T00:00:00.000Z', plugins }))
+  const archived = { ...livePlugin, id: 'acme/archived-plugin' }
+
+  const before = JSON.stringify({ updated: '2026-01-01T00:00:00.000Z', plugins: [archived] })
+  await writeFile(vendored, before)
+  await publish([livePlugin, { ...livePlugin, id: 'ACME/LIVE-PLUGIN' }])
+  await assert.rejects(exportCatalog, /duplicate curated ID: ACME\/LIVE-PLUGIN/)
+  assert.equal(await readFile(vendored, 'utf8'), before)
+
+  const duplicateHistory = JSON.stringify({ plugins: [archived, { ...archived, id: 'ACME/ARCHIVED-PLUGIN' }] })
+  await writeFile(vendored, duplicateHistory)
+  await publish([livePlugin])
+  await assert.rejects(exportCatalog, /duplicate curated ID: ACME\/ARCHIVED-PLUGIN/)
+  assert.equal(await readFile(vendored, 'utf8'), duplicateHistory)
+
+  await writeFile(vendored, before)
+  const siblings = ['acme/live-plugin#one', 'ACME/LIVE-PLUGIN#two'].map(id => ({ ...livePlugin, id }))
+  await publish(siblings)
+  await exportCatalog()
+  const exported = JSON.parse(await readFile(vendored, 'utf8'))
+  assert.deepEqual(exported.plugins.map(plugin => plugin.id), [...siblings.map(plugin => plugin.id), archived.id])
+})
