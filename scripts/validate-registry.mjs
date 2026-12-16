@@ -13,11 +13,21 @@ export function validateRegistry(registry) {
   const warnings = []
   const ids = new Set()
   const repositoryIds = new Map()
-  const categories = new Set(Object.keys(registry?.categories || {}))
+  const categories = new Set()
 
   if (registry?.schemaVersion !== 2) errors.push('schemaVersion must be 2.')
   if (!registry?.generatedAt || Number.isNaN(Date.parse(registry.generatedAt))) errors.push('generatedAt must be a valid ISO date.')
-  if (!registry?.categories || typeof registry.categories !== 'object' || Array.isArray(registry.categories)) errors.push('categories must be an object.')
+  if (!registry?.categories || typeof registry.categories !== 'object' || Array.isArray(registry.categories)) {
+    errors.push('categories must be an object.')
+  } else {
+    for (const [key, labels] of Object.entries(registry.categories)) {
+      categories.add(key)
+      if (!labels || typeof labels !== 'object' || Array.isArray(labels)
+        || !['zh', 'en'].every(language => typeof labels[language] === 'string' && labels[language].length > 0)) {
+        errors.push(`categories[${JSON.stringify(key)}] must provide non-empty zh and en strings.`)
+      }
+    }
+  }
   if (!registry?.stats || typeof registry.stats !== 'object' || Array.isArray(registry.stats)) errors.push('stats must be an object.')
   if (!registry?.sources || typeof registry.sources !== 'object' || Array.isArray(registry.sources)) errors.push('sources must be an object.')
   if (!Array.isArray(registry?.plugins)) return { errors: [...errors, 'plugins must be an array.'], warnings }

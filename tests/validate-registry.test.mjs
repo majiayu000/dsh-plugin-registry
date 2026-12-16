@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import test from 'node:test'
 import { INSTALL_PATTERN, validateRegistry } from '../scripts/validate-registry.mjs'
+
+const run = promisify(execFile)
 
 function registry(plugin = {}) {
   return {
@@ -183,4 +191,29 @@ test('a quoted Git child pin requires the verified commit and exact repository d
     `"${spec.replace(verifiedCommit, 'b'.repeat(40))}"`, `"${spec}&path:/other"`]) {
     assert.ok(check(invalid).errors.length > 0, invalid)
   }
+})
+
+test('public validator rejects missing or empty bilingual category labels', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-category-contract-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const input = join(root, 'snapshot.json')
+  const validator = new URL('../scripts/validate-registry.mjs', import.meta.url)
+  const validate = () => run(process.execPath, [fileURLToPath(validator), input])
+
+  for (const labels of [null, 'Tools', [], { zh: '工具' }, { zh: '', en: 'Tools' }, { zh: '工具', en: 42 }]) {
+    const document = registry()
+    document.categories.tools = labels
+    await writeFile(input, JSON.stringify(document))
+    await assert.rejects(validate, error => {
+      assert.equal(error.code, 1)
+      assert.match(error.stderr, /categories\["tools"\] must provide non-empty zh and en strings/)
+      return true
+    })
+  }
+
+  const document = registry()
+  document.categories.tools.fr = 'Outils'
+  await writeFile(input, JSON.stringify(document))
+  const valid = await validate()
+  assert.match(valid.stdout, /Registry contract valid: 1 plugins, 0 warnings/)
 })
