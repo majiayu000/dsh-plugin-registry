@@ -48,6 +48,10 @@ npm run validate:registry
 npm test
 ```
 
+Run `npm run check:ranking` to check the published snapshot offline. The first
+result must have the highest score, even if several entries tie and the snapshot
+lists them in a different order. An empty snapshot fails this check.
+
 Backfill GitHub primary-language metadata without rerunning full discovery:
 
 ```bash
