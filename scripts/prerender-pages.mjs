@@ -194,7 +194,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
   page = replaceContents(page, 'language', languages.join(''))
   page = replaceContents(page, 'list-note', `${summary.count.toLocaleString()} 个结果`)
   page = replaceContents(page, 'list', visible.map((plugin, index) => staticRow(plugin, index, registry.categories)).join(''))
-  page = page.replace('</head>', `<script type="application/ld+json">${itemList}</script>\n</head>`)
+  page = page.replace('</head>', () => `<script type="application/ld+json">${itemList}</script>\n</head>`)
   return page
 }
 
