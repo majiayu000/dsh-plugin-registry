@@ -76,6 +76,13 @@ test('homepage prerender exposes meaningful content before JavaScript runs', () 
   assert.match(page, /"@type":"ItemList"/)
 })
 
+test('prerender replaces only its own root attributes', () => {
+  const kept = `lang="zh-CN" data-note='A > B data-registry-src="in text"' data-registry-src-alt="keep"`
+  const template = `<html ${kept} DATA-REGISTRY-SRC='old' data-registry-src="older" data-generated-at=old></html>`
+  const page = prerenderRegistryHome(template, registry, 'data/current.json', 'https://example.com/')
+  assert.equal(page, `<html ${kept} data-registry-prerendered="true" data-registry-src="data/current.json" data-generated-at="${registry.generatedAt}"></html>`)
+})
+
 test('dashboard prerender replaces every loading placeholder', () => {
   const template = `<!doctype html><html lang="zh-CN"><head></head><body>
     <span class="freshness" data-freshness hidden></span>
