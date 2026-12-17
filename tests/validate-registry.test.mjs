@@ -57,6 +57,34 @@ test('legacy verified and installable booleans are rejected as ambiguous', () =>
   assert.match(result.errors.join(' '), /ambiguous verified or installable fields/)
 })
 
+test('reported snapshot counts must agree with the published rows', () => {
+  const document = registry()
+  document.plugins.push({
+    ...document.plugins[0], id: 'acme/plugin#tools', source: 'curated', trustLevel: 'curated',
+    verification: { manifest: 'not_checked', patch: 'not_checked', installation: 'not_tested' },
+  })
+  const counts = { published: 2, curated: 1, automaticallyDiscovered: 1, patchFilesConfirmed: 1 }
+  document.stats = { ...counts, curatedSource: 12, pendingReview: 34 }
+  assert.deepEqual(validateRegistry(document).errors, [])
+  for (const [field, count] of Object.entries(counts)) {
+    document.stats = { [field]: count + 1 }
+    assert.deepEqual(validateRegistry(document).errors, [
+      `stats.${field} must match the published plugin rows (expected ${count}).`,
+    ])
+  }
+})
+
+test('partial or empty snapshot totals do not require source or review counts', () => {
+  const document = registry()
+  document.stats = { published: 1 }
+  assert.deepEqual(validateRegistry(document).errors, [])
+  document.plugins = []
+  document.stats = { published: 0, curated: 0, curatedSource: 1 }
+  assert.deepEqual(validateRegistry(document).errors, [])
+  document.stats.published = '0'
+  assert.equal(validateRegistry(document).errors.length, 1)
+})
+
 test('contract rejects invalid repository update timestamps', () => {
   const result = validateRegistry(registry({ pushedAt: 'recently' }))
   assert.match(result.errors.join(' '), /pushedAt must be a valid ISO date or null/)
@@ -167,9 +195,14 @@ test('the JSON schema accepts nested monorepo IDs without empty path segments', 
   }
   for (const id of ['acme', '/plugin', 'acme/', 'acme/plugin/extra', 'acme/plugin#', 'acme/plugin#/bundle', 'acme/plugin#packages/', 'acme/plugin#packages//bundle', 'acme/plugin#packages/bundle#extra']) {
     assert.equal(idPattern.test(id), false, id)
+    assert.match(validateRegistry(registry({ id })).errors.join(' '), /plugins\[0\]\.id /, id)
   }
   const snapshot = JSON.parse(await readFile('public/data/plugins.json', 'utf8'))
   assert.deepEqual(snapshot.plugins.filter(plugin => !idPattern.test(plugin.id)).map(plugin => plugin.id), [])
+})
+
+test('plugin IDs must be strings, not arrays coercible to a repository name', () => {
+  assert.match(validateRegistry(registry({ id: ['acme/plugin'] })).errors.join(' '), /plugins\[0\]\.id /)
 })
 
 test('a quoted Git child pin requires the verified commit and exact repository directory', () => {
