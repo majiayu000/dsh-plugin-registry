@@ -4,7 +4,7 @@ import { hasDshCandidateContext } from './candidate-relevance.js'
 import { pluginRoute } from './plugin-route.js'
 import { computeRankingScore } from './registry-ranking.js'
 import { trackPluginEvent } from './track.js'
-import { fromBrowseDocument } from './browse-snapshot.js'
+import { loadBrowseDocument, fromBrowseDocument } from './browse-snapshot.js'
 import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
 
 (function () {
@@ -457,9 +457,8 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     options = options || {};
     var browseUrl = options.url || (document.documentElement.dataset && document.documentElement.dataset.registrySrc) || '';
     if (browseUrl) {
-      var browseResponse = await fetch(browseUrl, { cache: 'force-cache' });
-      if (!browseResponse.ok) throw new Error('Browse snapshot HTTP ' + browseResponse.status);
-      return applyRegistry(fromBrowseDocument(await browseResponse.json()), { pendingReview: [] });
+      var browse = await loadBrowseDocument(new URL(browseUrl, document.baseURI));
+      return applyRegistry(fromBrowseDocument(browse), { pendingReview: [] });
     }
     var version = await currentSnapshotVersion();
     if (version) {
