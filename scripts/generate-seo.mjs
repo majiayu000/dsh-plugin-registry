@@ -39,9 +39,8 @@ export function createDeploymentRegistry(registry) {
 }
 
 // wrangler aborts the whole upload when any single file is over the limit, and by
-// then the scheduled sync has already pushed its snapshot commit. Only
-// data/plugins.json has a projection to fall back to; the native index, browse
-// snapshot, shards and sitemap grow with the registry too.
+// then a scheduled sync may already have pushed its snapshot commit. Scan all
+// output files even when a snapshot uses a compact or partitioned representation.
 async function assertPagesFileSizes(distDir) {
   const oversized = []
   for (const entry of await readdir(distDir, { recursive: true, withFileTypes: true })) {
@@ -149,7 +148,7 @@ export async function generateSeoFiles({
   })
   const indexText = indexSource === null ? null : JSON.stringify(JSON.parse(indexSource))
   const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
-  const browseSnapshot = createBrowseSnapshot(registry)
+  const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
   await mkdir(join(distDir, 'data'), { recursive: true })
   const rawPath = join(distDir, 'data/plugins.json')
   const packedPath = join(distDir, 'data/plugins-json-gzip.bin')
@@ -161,6 +160,9 @@ export async function generateSeoFiles({
     await rm(packedPath, { force: true })
   }
   if (indexText !== null) await writeFile(indexPath, indexText)
+  for (const part of browseSnapshot.parts || []) {
+    await writeFile(join(distDir, 'data', part.filename), part.text)
+  }
   await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
 
   const peersByCategory = new Map()
