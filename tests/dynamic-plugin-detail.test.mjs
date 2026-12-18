@@ -4,7 +4,7 @@ import { handlePluginDetail } from '../functions/lib/plugin-detail.js'
 
 const plugin = { id: 'Acme/repo#包/core', name: 'Test Plugin', owner: 'Acme', url: 'https://github.com/Acme/repo', stars: 1, install: 'dsh plugin add test', description: { en: '</script><script>alert(1)</script>' } }
 const document = { schemaVersion: 1, generatedAt: '2026-09-08T00:00:00Z', categories: {}, plugin, related: [] }
-const template = '<html><head><title>Plugin</title></head><body><h1 id="plugin-name"></h1></body></html>'
+const template = '<html><head><title>Plugin</title><meta name="description" content="Generic" /></head><body><h1 id="plugin-name"></h1></body></html>'
 function fixture(path = '/plugins/Acme/repo/%E5%8C%85/core/', { method = 'GET', missing = false, assetStatus = 200 } = {}) {
   const build = { version: 'deployment-a' }
   const record = structuredClone(document)
@@ -45,6 +45,28 @@ test('dynamic HTML reads build metadata and skips shard and template reads on ca
   const warm = await handlePluginDetail(f.context, 'html', f.cache)
   assert.equal(await warm.text(), html)
   assert.equal(f.fetched.length, 4)
+})
+
+test('detail metadata keeps the 180-unit budget without splitting a character', async () => {
+  for (const [description, expected] of [
+    ['字'.repeat(179) + '🌍尾', '字'.repeat(179)],
+    ['a'.repeat(178) + '🌍!', 'a'.repeat(178) + '🌍'],
+    ['a'.repeat(179) + 'e\u0301!', 'a'.repeat(179)],
+    ['a'.repeat(177) + '👩‍💻!', 'a'.repeat(177)],
+    ['  short\n  summary  ', 'short summary'],
+  ]) {
+    const f = fixture()
+    f.record.plugin.description = { zh: description, en: 'Fallback' }
+    const html = await (await handlePluginDetail(f.context, 'html', f.cache)).text()
+    for (const field of ['description', 'og:description', 'twitter:description']) {
+      assert.ok(html.includes('"' + field + '" content="' + expected + '"'))
+    }
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph']
+    assert.equal(graph[0].description, expected)
+    assert.equal(graph[1].description, expected)
+    const embedded = JSON.parse(html.match(/<script id="plugin-data" type="application\/json">(.*?)<\/script>/)[1])
+    assert.equal(embedded.plugin.description.zh, description)
+  }
 })
 
 test('JSON uses the same record, supports HEAD, and does not fetch the page template', async () => {

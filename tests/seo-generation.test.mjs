@@ -94,9 +94,19 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
   assert.match(publish, /rel="canonical" href="https:\/\/example.com\/registry\/publish"/)
   assert.match(publish, /property="og:title" content="Publish"/)
   assert.doesNotMatch(publish, /property="og:description"/)
+  const updated = JSON.parse(await readFile(registryPath, 'utf8'))
+  updated.generatedAt = '2026-08-17T00:00:00.000Z'
+  await writeFile(registryPath, JSON.stringify(updated))
   await generateSeoFiles({ distDir, registryPath, homepage: 'https://example.com/registry/' })
   const nextBuild = JSON.parse(await readFile(join(distDir, 'data/detail-build.json'), 'utf8'))
   assert.notEqual(nextBuild.version, build.version)
+  const rebuilt = await readFile(join(distDir, 'index.html'), 'utf8')
+  const sources = [...rebuilt.matchAll(/ data-registry-src="([^"]+)"/g)]
+  assert.equal(sources.length, 1)
+  assert.ok(!home.includes(sources[0][1]))
+  assert.equal(JSON.parse(await readFile(join(distDir, sources[0][1]), 'utf8')).generatedAt, updated.generatedAt)
+  assert.deepEqual(rebuilt.match(/ data-generated-at="[^"]*"/g), [' data-generated-at="' + updated.generatedAt + '"'])
+  assert.deepEqual(rebuilt.match(/ data-registry-prerendered="[^"]*"/g), [' data-registry-prerendered="true"'])
 })
 
 test('renderStaticPage rejects pages without a title', () => {

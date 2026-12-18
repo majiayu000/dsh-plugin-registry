@@ -5,6 +5,19 @@ function localizedDescription(plugin) {
   return plugin.description?.zh || plugin.description?.en || `${plugin.name} — DeepSeek Harness community plugin.`
 }
 
+const graphemes = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter('en', { granularity: 'grapheme' })
+  : null
+
+function descriptionSummary(plugin) {
+  const text = localizedDescription(plugin).replace(/\s+/g, ' ').trim()
+  const limit = 180
+  if (text.length <= limit) return text
+  // Retain the UTF-16 budget, backing up to the start of a crossing grapheme.
+  if (graphemes) return text.slice(0, graphemes.segment(text).containing(limit).index)
+  return text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, '')
+}
+
 function deploymentBasePath(template, homepage) {
   const asset = template.match(/(?:src|href)="([^"?]*\/assets\/)/)?.[1]
   if (asset?.startsWith('/')) return asset.slice(0, asset.indexOf('/assets/') + 1)
@@ -15,7 +28,7 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
   const route = pluginRoute(plugin)
   const canonical = new URL(route, homepage).href
   const title = `${plugin.name} — DeepSeek Harness Plugin Registry`
-  const description = localizedDescription(plugin).replace(/\s+/g, ' ').trim().slice(0, 180)
+  const description = descriptionSummary(plugin)
   const image = plugin.icon || new URL('assets/dsh-registry-logo.svg', homepage).href
   const basePath = deploymentBasePath(template, homepage)
   const structuredData = JSON.stringify({
