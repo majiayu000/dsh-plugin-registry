@@ -69,7 +69,7 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
   }).replace(/</g, '\\u003c')
 
   const page = template
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, () => `<meta name="description" content="${escapeHtml(description)}" />`)
     .replace('</head>', () => [
       `<base href="${escapeHtml(basePath)}">`,
@@ -89,7 +89,7 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
       `<script type="application/ld+json">${structuredData}</script>`,
       '</head>',
     ].join('\n'))
-    .replace('<body>', `<body data-plugin-id="${escapeHtml(plugin.id)}">`)
+    .replace('<body>', () => `<body data-plugin-id="${escapeHtml(plugin.id)}">`)
   const data = JSON.stringify({ schemaVersion: 1, generatedAt, categories, plugin, related }).replace(/</g, '\\u003c')
   return prerenderPluginDetail(page, plugin, related, categories)
     .replace('</body>', () => `<script id="plugin-data" type="application/json">${data}</script>\n</body>`)
