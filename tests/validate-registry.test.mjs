@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import test from 'node:test'
 import { INSTALL_PATTERN, validateRegistry } from '../scripts/validate-registry.mjs'
+
+const run = promisify(execFile)
 
 function registry(plugin = {}) {
   return {
@@ -55,6 +63,34 @@ test('missing descriptions are reported without removing listed plugins', () => 
 test('legacy verified and installable booleans are rejected as ambiguous', () => {
   const result = validateRegistry(registry({ verified: true, installable: true }))
   assert.match(result.errors.join(' '), /ambiguous verified or installable fields/)
+})
+
+test('reported snapshot counts must agree with the published rows', () => {
+  const document = registry()
+  document.plugins.push({
+    ...document.plugins[0], id: 'acme/plugin#tools', source: 'curated', trustLevel: 'curated',
+    verification: { manifest: 'not_checked', patch: 'not_checked', installation: 'not_tested' },
+  })
+  const counts = { published: 2, curated: 1, automaticallyDiscovered: 1, patchFilesConfirmed: 1 }
+  document.stats = { ...counts, curatedSource: 12, pendingReview: 34 }
+  assert.deepEqual(validateRegistry(document).errors, [])
+  for (const [field, count] of Object.entries(counts)) {
+    document.stats = { [field]: count + 1 }
+    assert.deepEqual(validateRegistry(document).errors, [
+      `stats.${field} must match the published plugin rows (expected ${count}).`,
+    ])
+  }
+})
+
+test('partial or empty snapshot totals do not require source or review counts', () => {
+  const document = registry()
+  document.stats = { published: 1 }
+  assert.deepEqual(validateRegistry(document).errors, [])
+  document.plugins = []
+  document.stats = { published: 0, curated: 0, curatedSource: 1 }
+  assert.deepEqual(validateRegistry(document).errors, [])
+  document.stats.published = '0'
+  assert.equal(validateRegistry(document).errors.length, 1)
 })
 
 test('contract rejects invalid repository update timestamps', () => {
@@ -167,9 +203,14 @@ test('the JSON schema accepts nested monorepo IDs without empty path segments', 
   }
   for (const id of ['acme', '/plugin', 'acme/', 'acme/plugin/extra', 'acme/plugin#', 'acme/plugin#/bundle', 'acme/plugin#packages/', 'acme/plugin#packages//bundle', 'acme/plugin#packages/bundle#extra']) {
     assert.equal(idPattern.test(id), false, id)
+    assert.match(validateRegistry(registry({ id })).errors.join(' '), /plugins\[0\]\.id /, id)
   }
   const snapshot = JSON.parse(await readFile('public/data/plugins.json', 'utf8'))
   assert.deepEqual(snapshot.plugins.filter(plugin => !idPattern.test(plugin.id)).map(plugin => plugin.id), [])
+})
+
+test('plugin IDs must be strings, not arrays coercible to a repository name', () => {
+  assert.match(validateRegistry(registry({ id: ['acme/plugin'] })).errors.join(' '), /plugins\[0\]\.id /)
 })
 
 test('a quoted Git child pin requires the verified commit and exact repository directory', () => {
@@ -183,4 +224,29 @@ test('a quoted Git child pin requires the verified commit and exact repository d
     `"${spec.replace(verifiedCommit, 'b'.repeat(40))}"`, `"${spec}&path:/other"`]) {
     assert.ok(check(invalid).errors.length > 0, invalid)
   }
+})
+
+test('public validator rejects missing or empty bilingual category labels', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-category-contract-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const input = join(root, 'snapshot.json')
+  const validator = new URL('../scripts/validate-registry.mjs', import.meta.url)
+  const validate = () => run(process.execPath, [fileURLToPath(validator), input])
+
+  for (const labels of [null, 'Tools', [], { zh: '工具' }, { zh: '', en: 'Tools' }, { zh: '工具', en: 42 }]) {
+    const document = registry()
+    document.categories.tools = labels
+    await writeFile(input, JSON.stringify(document))
+    await assert.rejects(validate, error => {
+      assert.equal(error.code, 1)
+      assert.match(error.stderr, /categories\["tools"\] must provide non-empty zh and en strings/)
+      return true
+    })
+  }
+
+  const document = registry()
+  document.categories.tools.fr = 'Outils'
+  await writeFile(input, JSON.stringify(document))
+  const valid = await validate()
+  assert.match(valid.stdout, /Registry contract valid: 1 plugins, 0 warnings/)
 })

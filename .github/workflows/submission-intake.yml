@@ -1,0 +1,90 @@
+name: Plugin submission intake
+
+# Checks a plugin submission issue, posts the result on the issue, and, when the
+# plugin passes, opens a draft pull request that adds it to sources/curated.json
+# with origin "issue". Issues count as submissions when they carry the
+# plugin-submission label or the issue template's title, since template issues
+# have arrived without the label. The issue text is untrusted:
+# scripts/intake-from-issue.mjs reads it through the API and it never reaches a
+# shell command. Nothing from the submitted repository runs; its package.json and
+# patch files are read as text.
+
+on:
+  issues:
+    types: [opened, edited, labeled, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Submission issue number
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: plugin-intake-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+jobs:
+  intake:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.state == 'open' &&
+       (contains(github.event.issue.labels.*.name, 'plugin-submission') ||
+        startsWith(github.event.issue.title, '[Plugin submission]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the submission
+        id: check
+        run: |
+          set +e
+          node scripts/intake-from-issue.mjs check --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" \
+            --report-out "$RUNNER_TEMP/report.md" --body-out "$RUNNER_TEMP/pr.md"
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ "$rc" = 0 ] || [ "$rc" = 3 ]
+
+      - name: Open or refresh the draft pull request
+        if: steps.check.outputs.rc == '0'
+        run: |
+          branch="intake/issue-$ISSUE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add sources/curated.json sources/overrides.json
+          git commit -s -m "chore(registry): intake plugin from #$ISSUE"
+          git push --force origin "$branch"
+          title="chore(registry): intake plugin from #$ISSUE"
+          pr=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr.md"
+          else
+            pr=$(gh pr create --draft --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md")
+          fi
+          printf '\n收录 PR / Pull request: %s\n' "$pr" >> "$RUNNER_TEMP/report.md"
+
+      - name: Post the result on the issue
+        if: steps.check.outputs.rc == '0' || steps.check.outputs.rc == '3'
+        run: |
+          node scripts/intake-from-issue.mjs comment --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" \
+            --body-file "$RUNNER_TEMP/report.md"
+
+      - name: Report a failed intake run
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "自动预检没有跑完，维护者会人工审核。/ The automated check did not finish, so a maintainer will review this by hand. Run log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

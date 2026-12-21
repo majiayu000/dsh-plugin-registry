@@ -69,20 +69,20 @@ export async function checkGitHubPlugin(repository, fetcher = fetch) {
     return { ok: false, manifest: unpinnedRefCheck(), patch: unpinnedRefCheck() }
   }
   const packageResponse = await fetcher(githubContentsUrl(repository, 'package.json', sha), { headers: rawHeaders })
-  if (!packageResponse.ok) return githubStatusResult(packageResponse, 'package.json', 'package_missing')
+  if (!packageResponse.ok) return { ...githubStatusResult(packageResponse, 'package.json', 'package_missing'), commit: sha }
   const manifest = validateBundleManifest(await packageResponse.text())
-  if (!manifest.valid) return { ok: false, manifest, patch: null }
+  if (!manifest.valid) return { ok: false, manifest, patch: null, commit: sha }
   const names = []
   for (const path of manifest.patch) {
     const patchResponse = await fetcher(githubContentsUrl(repository, path, sha), { headers: rawHeaders })
     if (!patchResponse.ok) {
-      return githubStatusResult(patchResponse, path, 'patch_file_missing', manifest)
+      return { ...githubStatusResult(patchResponse, path, 'patch_file_missing', manifest), commit: sha }
     }
     const patch = validateBundlePatch(await patchResponse.text())
-    if (!patch.valid) return { ok: false, manifest, patch }
+    if (!patch.valid) return { ok: false, manifest, patch, commit: sha }
     names.push(...patch.names)
   }
-  return { ok: true, manifest, patch: { valid: true, names } }
+  return { ok: true, manifest, patch: { valid: true, names }, commit: sha }
 }
 
 async function main() {

@@ -37,6 +37,7 @@ GitHub 确认改名后的仓库为同一公开仓库，且精选与自动发现�
 
 - 在 `sources/blocklist.json` 中按 `owner/repo` 排除恶意仓库、误收录、教程或重复项目，并记录原因。
 - 在 `sources/overrides.json` 中按小写 `owner/repo` 修正 `name`、`description`、`category`、`icon`、`install`、`special` 或展示用的 `recommendationSource` 标记。底层来源、可信等级和仓库身份不能被覆盖。
+- `npm run backfill:categories` 仅回填分类。已发布条目优先使用小写完整 ID 对应的修正记录；若没有该记录，再查仓库级记录。选中的记录未指定分类时仍按规则推断。待审核条目不应用人工分类修正。
 
 ## 写入门禁
 

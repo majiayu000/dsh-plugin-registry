@@ -47,9 +47,16 @@ for (const plugin of plugins) {
 }
 const exportedIds = new Set(plugins.map(plugin => String(plugin.id).toLowerCase()))
 const kept = (existing.plugins || []).filter(entry => !exportedIds.has(String(entry?.id || '').toLowerCase()))
+const merged = [...plugins, ...kept]
+const seenIds = new Set()
+for (const entry of merged) {
+  const key = String(entry?.id || '').toLowerCase()
+  if (seenIds.has(key)) throw new Error(`Refusing to export duplicate curated ID: ${entry.id}.`)
+  seenIds.add(key)
+}
 if (kept.length) {
   console.warn(`Kept ${kept.length} vendored entries absent from the snapshot (likely unpublished, archived, or quarantined): ${kept.map(entry => entry.id).join(', ')}`)
 }
 
-await writeFile(OUTPUT, `${JSON.stringify({ updated: registry.generatedAt, plugins: [...plugins, ...kept] }, null, 2)}\n`)
+await writeFile(OUTPUT, `${JSON.stringify({ updated: registry.generatedAt, plugins: merged }, null, 2)}\n`)
 console.log(`Vendored ${plugins.length} curated plugins into ${OUTPUT}${kept.length ? ` (${kept.length} existing entries preserved)` : ''}.`)

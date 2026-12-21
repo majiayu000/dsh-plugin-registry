@@ -11,7 +11,8 @@ const plugins = registry.plugins
 const now = Date.now()
 
 const byStars = [...plugins].sort((a, b) => b.stars - a.stars || a.id.localeCompare(b.id))
-const byScore = [...plugins].sort((a, b) => computeRankingScore(b, { now }).score - computeRankingScore(a, { now }).score)
+const scores = plugins.map(plugin => computeRankingScore(plugin, { now }).score)
+const highestScore = scores.reduce((max, score) => Math.max(max, score), -Infinity)
 const ranked = rankPlugins(plugins, { now })
 const rankOf = id => ranked.findIndex(p => p.id === id) + 1
 const starRankOf = id => byStars.findIndex(p => p.id === id) + 1
@@ -30,8 +31,10 @@ check(ranked.length === plugins.length, `完整性：输出 ${ranked.length} 条
 const idSignature = list => [...list.map(p => p.id)].sort().join('|')
 check(idSignature(ranked) === idSignature(plugins), '完整性：输出 id 集合与输入完全一致')
 
-check(ranked[0].id === byScore[0].id,
-  `分数序主导：第 1 名是全场最高分 ${byScore[0].id}（score ${computeRankingScore(byScore[0], { now }).score.toFixed(3)}），实际第 1 名 ${ranked[0].id}`)
+// 同分时实际排序按 ID 决胜，不能把快照中先出现的条目当作唯一正确的榜首。
+const leader = ranked[0]
+check(leader && computeRankingScore(leader, { now }).score === highestScore,
+  leader ? `分数序主导：第 1 名 ${leader.id} 应达到全场最高分 ${highestScore.toFixed(3)}` : '分数序主导：没有可检查的插件')
 
 const head = ranked.slice(0, RANKING_CONFIG.diversity.window)
 const seats = new Map()
@@ -46,7 +49,7 @@ for (let i = 2; i < ranked.length && i < 100; i += 1) {
 }
 check(triples === 0, `无 3 连：前 100 名同 owner 连续 3 席出现 ${triples} 次`)
 
-check(plugins.every(p => Number.isFinite(computeRankingScore(p, { now }).score)), '数值健康：所有插件分数均为有限数')
+check(scores.every(Number.isFinite), '数值健康：所有插件分数均为有限数')
 
 /* ---- 对照报告（只观察，不断言） ---- */
 const describe = (p, i) =>
