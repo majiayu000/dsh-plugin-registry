@@ -1,10 +1,20 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { inferCategory, mergeRegistryCategories } from './registry-core.mjs'
+import { inferCategory, mergeRegistryCategories, repositoryKey } from './registry-core.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const OUTPUT = resolve(process.env.DSH_REGISTRY_OUTPUT || 'public/data/plugins.json')
 const AUDIT_OUTPUT = resolve(process.env.DSH_REGISTRY_AUDIT_OUTPUT || 'public/data/registry-audit.json')
+
+async function loadOverrides() {
+  try {
+    const document = JSON.parse(await readFile(resolve('sources/overrides.json'), 'utf8'))
+    return document.plugins || {}
+  } catch (error) {
+    if (error?.code === 'ENOENT') return {}
+    throw error
+  }
+}
 
 function classify(plugin) {
   return {
@@ -25,8 +35,14 @@ function categoryCounts(entries) {
 const registry = JSON.parse(await readFile(OUTPUT, 'utf8'))
 const audit = JSON.parse(await readFile(AUDIT_OUTPUT, 'utf8'))
 
+const overrides = await loadOverrides()
 registry.categories = mergeRegistryCategories(registry.categories)
-registry.plugins = registry.plugins.map(classify)
+registry.plugins = registry.plugins.map(plugin => {
+  // Match applyGovernance: an entry override takes precedence over a repository override.
+  // This backfill only changes categories, not other fields from the override.
+  const patch = overrides[String(plugin.id || '').toLowerCase()] || overrides[repositoryKey(plugin)]
+  return patch?.category === undefined ? classify(plugin) : { ...plugin, category: patch.category }
+})
 audit.pendingReview = (audit.pendingReview || []).map(classify)
 
 const validation = validateRegistry(registry)

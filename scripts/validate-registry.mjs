@@ -5,6 +5,7 @@ import { INSTALL_PROFILES, githubSpecIsPinned, parseInstallCommand } from '../as
 import { parseGithubRepositoryUrl, repoKey } from './registry-core.mjs'
 
 export const INSTALL_PATTERN = /^dsh plugin --profile (web|tui|headless) add ([^\s]+)$/
+const PLUGIN_ID_PATTERN = /^[^/]+\/[^/#]+(?:#[^/#]+(?:\/[^/#]+)*)?$/
 const ICON_PATTERN = /^https:\/\/(?:github\.com|avatars\.githubusercontent\.com)\//
 const VERIFIED_COMMIT_PATTERN = /^[0-9a-f]{40}$/
 
@@ -13,16 +14,32 @@ export function validateRegistry(registry) {
   const warnings = []
   const ids = new Set()
   const repositoryIds = new Map()
-  const categories = new Set(Object.keys(registry?.categories || {}))
+  const categories = new Set()
 
   if (registry?.schemaVersion !== 2) errors.push('schemaVersion must be 2.')
   if (!registry?.generatedAt || Number.isNaN(Date.parse(registry.generatedAt))) errors.push('generatedAt must be a valid ISO date.')
-  if (!registry?.categories || typeof registry.categories !== 'object' || Array.isArray(registry.categories)) errors.push('categories must be an object.')
+  if (!registry?.categories || typeof registry.categories !== 'object' || Array.isArray(registry.categories)) {
+    errors.push('categories must be an object.')
+  } else {
+    for (const [key, labels] of Object.entries(registry.categories)) {
+      categories.add(key)
+      if (!labels || typeof labels !== 'object' || Array.isArray(labels)
+        || !['zh', 'en'].every(language => typeof labels[language] === 'string' && labels[language].length > 0)) {
+        errors.push(`categories[${JSON.stringify(key)}] must provide non-empty zh and en strings.`)
+      }
+    }
+  }
   if (!registry?.stats || typeof registry.stats !== 'object' || Array.isArray(registry.stats)) errors.push('stats must be an object.')
   if (!registry?.sources || typeof registry.sources !== 'object' || Array.isArray(registry.sources)) errors.push('sources must be an object.')
   if (!Array.isArray(registry?.plugins)) return { errors: [...errors, 'plugins must be an array.'], warnings }
 
+  // Count published rows only: source and review totals can legitimately differ.
+  const counts = { published: registry.plugins.length, curated: 0, automaticallyDiscovered: 0, patchFilesConfirmed: 0 }
   registry.plugins.forEach((plugin, index) => {
+    if (plugin?.source === 'curated') counts.curated++
+    if (plugin?.source === 'discovered') counts.automaticallyDiscovered++
+    if (plugin?.verification?.patch === 'exists') counts.patchFilesConfirmed++
+
     const label = `plugins[${index}]`
     if (!String(plugin?.name || '').trim()) errors.push(`${label}.name is required.`)
     if (!String(plugin?.owner || '').trim()) errors.push(`${label}.owner is required.`)
@@ -30,7 +47,9 @@ export function validateRegistry(registry) {
     const repositoryUrl = parseGithubRepositoryUrl(plugin?.url)
     const key = repositoryUrl ? repoKey(repositoryUrl.owner, repositoryUrl.repository) : ''
     const idRepository = String(plugin?.id || '').split('#')[0].toLowerCase()
-    if (!plugin?.id || idRepository !== key) errors.push(`${label}.id must match the GitHub repository URL (${plugin?.id} vs ${plugin?.url}).`)
+    if (typeof plugin?.id !== 'string' || !PLUGIN_ID_PATTERN.test(plugin.id)) {
+      errors.push(`${label}.id must be an owner/repository with an optional non-empty #bundle path.`)
+    } else if (idRepository !== key) errors.push(`${label}.id must match the GitHub repository URL (${plugin?.id} vs ${plugin?.url}).`)
     if (repositoryUrl && String(plugin?.owner).toLowerCase() !== repositoryUrl.owner.toLowerCase()) errors.push(`${label}.owner must match the GitHub repository URL.`)
     if (ids.has(String(plugin?.id).toLowerCase())) errors.push(`${label}.id is duplicated: ${plugin.id}.`)
     ids.add(String(plugin?.id).toLowerCase())
@@ -84,6 +103,12 @@ export function validateRegistry(registry) {
     }
     if (!plugin?.description?.zh && !plugin?.description?.en) warnings.push(`${label} has no description: ${plugin?.id}.`)
   })
+
+  for (const [field, count] of Object.entries(counts)) {
+    if (Object.hasOwn(registry.stats ?? {}, field) && registry.stats[field] !== count) {
+      errors.push(`stats.${field} must match the published plugin rows (expected ${count}).`)
+    }
+  }
 
   return { errors, warnings }
 }
