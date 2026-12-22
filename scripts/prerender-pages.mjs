@@ -37,11 +37,15 @@ function setAttribute(page, id, attribute, value) {
 }
 
 function addHtmlAttributes(page, attributes) {
-  return page.replace(/<html\b([^>]*)>/i, (match, existing) => {
+  return page.replace(/<html\b((?:"[^"]*"|'[^']*'|[^'">])*)>/i, (match, existing) => {
+    // HTML keeps the first duplicate. On a second build, don't let an old
+    // snapshot URL win. Match whole attributes so quoted text stays intact.
+    const kept = existing.replace(/\s+([^\s=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|\S+))?/g,
+      (raw, name) => Object.hasOwn(attributes, name.toLowerCase()) ? '' : raw)
     const additions = Object.entries(attributes)
       .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
       .join('')
-    return `<html${existing}${additions}>`
+    return `<html${kept}${additions}>`
   })
 }
 
