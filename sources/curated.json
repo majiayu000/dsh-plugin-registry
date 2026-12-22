@@ -16912,6 +16912,19 @@
       "install": "dsh plugin --profile web add @byebyec/dsh-answer-variants@0.1.0-rc.11",
       "icon": "https://github.com/ByeByeC.png?size=96",
       "added": "2026-12-14"
+    },
+    {
+      "id": "IPADS-SAI/openskydive",
+      "name": "openskydive",
+      "url": "https://github.com/IPADS-SAI/openskydive",
+      "description": {
+        "zh": "macOS 悬浮助手：用快捷键唤起输入窗，让 DSH 操作你授权的应用，并显示虚拟光标，支持打断和点击纠错。在当前 Profile 中停用官方 macOS Computer Use 提供方并换成自带实现，默认选中「电脑操作模式」。运行随包附带的两个原生程序（ad-hoc 签名，未公证），需要辅助功能和录屏权限；屏幕内容按你的 DSH 模型配置发送给模型。仅支持 Apple 芯片、macOS 14+、Node.js 24.9+ 和 DSH 0.3.0-rc.2，固定 v0.1.6 提交 e91e859。",
+        "en": "Floating macOS assistant: open the command bar with a shortcut and let DSH operate apps you authorize, with a virtual cursor, interruption and click correction. Replaces the stock macOS Computer Use provider in the profile and selects its computer preset by default. Runs two bundled native programs (ad-hoc signed, not notarized) and needs Accessibility and Screen Recording permission; screen content goes to the model configured in DSH. Requires Apple silicon, macOS 14+, Node.js 24.9+ and DSH 0.3.0-rc.2; pinned to v0.1.6 commit e91e859."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add https://github.com/IPADS-SAI/openskydive/archive/e91e859e18a2d9a70f8b62eebeace7e47c9086e4.tar.gz",
+      "icon": "https://github.com/IPADS-SAI.png?size=96",
+      "added": "2026-12-23"
     }
   ]
 }
