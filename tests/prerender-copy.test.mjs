@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { renderStaticPage } from '../scripts/generate-seo.mjs'
 import { prerenderRegistryHome } from '../scripts/prerender-pages.mjs'
 import { renderPluginPage } from '../scripts/render-plugin-page.mjs'
 
@@ -29,4 +30,26 @@ test('detail metadata and structured descriptions preserve literal dollar sequen
   const graph = JSON.parse(data)['@graph']
   assert.equal(graph.find(node => node['@type'] === 'WebPage').description, text)
   assert.equal(graph.find(node => node['@type'] === 'SoftwareApplication').description, text)
+})
+
+test('math delimiters in listing names and bundle IDs survive page insertion', () => {
+  const name = '公式 $$x+y$$ & Tools'
+  const entry = { ...plugin, name, id: 'acme/usage#math-$$' }
+  const home = prerenderRegistryHome(template, { plugins: [entry] }, 'browse.json', homepage)
+  const list = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+  assert.equal(list.itemListElement[0].name, name)
+
+  const detail = renderPluginPage(template, entry, homepage)
+  assert.ok(detail.includes('<title>公式 $$x+y$$ &amp; Tools — DeepSeek Harness Plugin Registry</title>'))
+  assert.ok(detail.includes('<body data-plugin-id="acme/usage#math-$$">'))
+  assert.ok(detail.includes('href="https://example.com/plugins/acme/usage/math-%24%24/"'))
+})
+
+test('static page metadata keeps the title and description math delimiters', () => {
+  const page = renderStaticPage('<html><head><title>$$x$$</title><meta name="description" content="公式 $$y$$" /></head></html>', '', homepage)
+  assert.ok(page.includes('property="og:title" content="$$x$$"'))
+  assert.ok(page.includes('name="twitter:description" content="公式 $$y$$"'))
+  const data = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+  assert.equal(data.name, '$$x$$')
+  assert.equal(data.description, '公式 $$y$$')
 })

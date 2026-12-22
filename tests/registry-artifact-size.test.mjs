@@ -149,6 +149,19 @@ test('the deployment projection keeps the published schema contract and drops op
   assert.equal(registry.plugins[0].verifiedCommit, 'a'.repeat(40))
 })
 
+test('deployment projection reads each required field once in schema order', () => {
+  let reads = 0
+  const plugin = {
+    forks: 0, name: '中文', owner: undefined,
+    get id() { reads++; return 'acme/tool' },
+    get topics() { assert.fail('optional data should not be read') },
+  }
+  const { plugins } = createDeploymentRegistry({ plugins: [plugin] })
+  assert.equal(reads, 1)
+  assert.deepEqual(Object.keys(plugins[0]), ['id', 'name', 'forks'])
+  assert.equal(JSON.stringify(plugins), '[{"id":"acme/tool","name":"中文","forks":0}]')
+})
+
 test('postbuild projects an oversized registry to the schema contract instead of failing the sync', async t => {
   const contract = {
     id: 'acme/tool', name: 'Tool', owner: 'acme', url: 'https://github.com/acme/tool',
