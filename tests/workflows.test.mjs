@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
@@ -82,4 +83,42 @@ test('sync CI commits the version file and rebases before pushing', async () => 
   assert.match(workflow, /git rebase --abort/)
   // rebase 成功后 dist/（gitignore）仍是 rebase 前产物，必须重建再 push/deploy
   assert.match(workflow, /if ! git rebase origin\/main[\s\S]*npm run build[\s\S]*git push/)
+})
+
+test('registry snapshot push only recovers when the remote ref confirms the exact commit', { skip: process.platform === 'win32' }, async () => {
+  const workflow = await readFile('.github/workflows/sync-plugins.yml', 'utf8')
+  const start = workflow.indexOf('          intended=$(git rev-parse --verify HEAD)')
+  const end = workflow.indexOf('          echo "changed=true" >> "$GITHUB_OUTPUT"', start)
+  assert.ok(start >= 0 && end > start)
+  const block = workflow.slice(start, end).replace(/^ {10}/gm, '')
+  const oid = 'a'.repeat(40)
+  const ref = oid + '\trefs/heads/main'
+  const stub = [
+    'git() {',
+    '  case "$*" in',
+    '    "rev-parse --verify HEAD") printf "%s\\n" "$INTENDED_OID" ;;',
+    '    "push origin HEAD:refs/heads/main") return "$PUSH_STATUS" ;;',
+    '    "ls-remote --exit-code --refs origin refs/heads/main")',
+    '      printf "%s\\n" "$REMOTE_LINE"; return "$REMOTE_STATUS" ;;',
+    '    *) return 97 ;;',
+    '  esac',
+    '}',
+  ].join('\n')
+  for (const [label, push, read, line, success] of [
+    ['normal push does not need a lookup', 0, 128, '', true],
+    ['lost receipt with exact ref', 1, 0, ref, true],
+    ['remote unchanged', 1, 0, 'b'.repeat(40) + '\trefs/heads/main', false],
+    ['wrong ref', 1, 0, oid + '\trefs/heads/other', false],
+    ['extra remote line', 1, 0, ref + '\n' + ref, false],
+    ['remote unavailable despite matching output', 1, 128, ref, false],
+    ['ref missing', 1, 2, '', false],
+  ]) {
+    const run = spawnSync('bash', ['-e', '-c', stub + '\n' + block + '\nprintf "deploy gate passed\\n"\n'], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, INTENDED_OID: oid, PUSH_STATUS: String(push), REMOTE_STATUS: String(read), REMOTE_LINE: line },
+    })
+    assert.ifError(run.error)
+    assert.equal(run.status, success ? 0 : 1, label + ': ' + run.stderr)
+    assert.equal(run.stdout.includes('deploy gate passed'), success, label)
+  }
 })
