@@ -37,11 +37,15 @@ function setAttribute(page, id, attribute, value) {
 }
 
 function addHtmlAttributes(page, attributes) {
-  return page.replace(/<html\b([^>]*)>/i, (match, existing) => {
+  return page.replace(/<html\b((?:"[^"]*"|'[^']*'|[^'">])*)>/i, (match, existing) => {
+    // HTML keeps the first duplicate. On a second build, don't let an old
+    // snapshot URL win. Match whole attributes so quoted text stays intact.
+    const kept = existing.replace(/\s+([^\s=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|\S+))?/g,
+      (raw, name) => Object.hasOwn(attributes, name.toLowerCase()) ? '' : raw)
     const additions = Object.entries(attributes)
       .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
       .join('')
-    return `<html${existing}${additions}>`
+    return `<html${kept}${additions}>`
   })
 }
 
@@ -228,7 +232,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
   page = replaceContents(page, 'language', languages.join(''))
   page = replaceContents(page, 'list-note', `${summary.count.toLocaleString()} 个结果`)
   page = replaceContents(page, 'list', visible.map((plugin, index) => staticRow(plugin, index, registry.categories)).join(''))
-  page = page.replace('</head>', `<script type="application/ld+json">${itemList}</script>\n</head>`)
+  page = page.replace('</head>', () => `<script type="application/ld+json">${itemList}</script>\n</head>`)
   return page
 }
 

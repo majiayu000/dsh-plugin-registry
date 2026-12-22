@@ -30,11 +30,15 @@ const CONTRACT_PLUGIN_FIELDS = JSON.parse(
 export function createDeploymentRegistry(registry) {
   return {
     ...registry,
-    plugins: (registry.plugins || []).map(plugin => Object.fromEntries(
-      CONTRACT_PLUGIN_FIELDS
-        .filter(field => plugin[field] !== undefined)
-        .map(field => [field, plugin[field]]),
-    )),
+    plugins: (registry.plugins || []).map(plugin => {
+      // Project in schema order without allocating a filtered list and pairs for each row.
+      const projected = {}
+      for (const field of CONTRACT_PLUGIN_FIELDS) {
+        const value = plugin[field]
+        if (value !== undefined) projected[field] = value
+      }
+      return projected
+    }),
   }
 }
 
@@ -117,7 +121,7 @@ export function renderStaticPage(page, path, homepage) {
       isPartOf: { '@type': 'WebSite', name: 'DeepSeek Harness Plugin Registry', url: homepage },
     }).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean)
-  return page.replace('</head>', tags.join('\n') + '\n</head>')
+  return page.replace('</head>', () => tags.join('\n') + '\n</head>')
 }
 
 export async function generateSeoFiles({
