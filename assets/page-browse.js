@@ -20,14 +20,16 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   var note = document.getElementById('list-note');
   var clearBtn = document.getElementById('clear-filters');
   var publishedIndex = [], pendingIndex = [], hydrated = false;
-  var pendingLoad = null, refreshVersion = 0;
+  var pendingLoad = null, refreshVersion = 0, facetsKey = null;
   var listing = { standard: [], lowSignal: [], reasons: new Map() };
 
   function isLowSignal(plugin) { return listing.reasons.has(String(plugin.id || '').toLowerCase()); }
 
   function listingPool() {
-    if (state.listing === 'all') return HR.PUBLISHED;
-    return state.listing === 'low_signal' ? listing.lowSignal : listing.standard;
+    if (state.listing === 'low_signal') return listing.lowSignal;
+    var published = state.listing === 'all' ? HR.PUBLISHED : listing.standard;
+    // Candidate language/category options must exist before filtering the audit view.
+    return state.manifest === 'not_validated' ? published.concat(HR.PENDING) : published;
   }
 
   function searchableText(plugin) {
@@ -116,7 +118,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     if (!hydrated) {
       publishedIndex = createPluginSearchIndex(HR.PUBLISHED, searchableText);
       listing = partitionListing(HR.PUBLISHED);
-      renderSummary(); populateFacets(); hydrated = true;
+      renderSummary(); hydrated = true;
     }
     if (includePending && state.manifest === 'not_validated') {
       // Share one audit request across keystrokes. A rejected load must be retryable.
@@ -150,6 +152,13 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   }
 
   function apply() {
+    // Wait for the latest refresh to hydrate pending candidates before validating
+    // linked filters. Rebuild facets only when their pool changes, not per keystroke.
+    var nextFacetsKey = state.listing + ':' + state.manifest;
+    if (facetsKey !== nextFacetsKey) {
+      populateFacets();
+      facetsKey = state.listing + ':' + state.manifest;
+    }
     var searchIndex = state.manifest === 'not_validated' ? publishedIndex.concat(pendingIndex) : publishedIndex;
     var rows = filterPluginSearchIndex(searchIndex, { category: state.cat, source: state.source, manifest: state.manifest, query: state.q });
     if (state.language !== 'all') rows = rows.filter(function (plugin) { return plugin.language === state.language; });
@@ -202,7 +211,6 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   function setListing(value) {
     state.listing = value; state.limit = 60;
     document.getElementById('listing').value = value;
-    if (hydrated) populateFacets();
     refresh();
   }
   document.getElementById('listing').addEventListener('change', function (event) { setListing(event.target.value); });
@@ -210,10 +218,8 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   document.getElementById('language').addEventListener('change', function (event) { state.language = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('sort').addEventListener('change', function (event) { state.sort = event.target.value; state.limit = 60; refresh(); });
   clearBtn.addEventListener('click', function () {
-    var listingChanged = state.listing !== 'standard';
     state.source = 'all'; state.manifest = 'all'; state.language = 'all'; state.listing = 'standard'; state.limit = 60;
     ['source', 'manifest', 'language', 'listing'].forEach(function (id) { document.getElementById(id).value = state[id]; });
-    if (listingChanged && hydrated) populateFacets();
     refresh();
   });
   document.getElementById('load-more').addEventListener('click', function () { state.limit += 60; refresh(); });
