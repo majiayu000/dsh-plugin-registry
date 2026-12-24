@@ -119,6 +119,7 @@ export function queryIndex(index, options = {}) {
     if (!categories.has(key)) categories.set(key, localizedCategory(index.categories, key, locale))
     const categoryText = categories.get(key)
     return terms.every(term => (entry[C.idLower] ?? entry[C.id]).includes(term)
+      || entry[C.name].includes(term)
       || (entry[C.ownerLower] ?? entry[C.owner]).includes(term)
       || entry[C.topics].includes(term)
       || entry[C.extra].includes(term)

@@ -5,7 +5,7 @@ export function createPluginSearchIndex(plugins, searchableText) {
     return {
       plugin,
       score: computeRankingScore(plugin).score,
-      text: String(searchableText(plugin)).toLowerCase(),
+      text: (String(searchableText(plugin)) + ' ' + String(plugin.name || '')).toLowerCase(),
       id: String(plugin.id || '').toLowerCase(),
       name: String(plugin.name || '').toLowerCase(),
       owner: String(plugin.owner || '').toLowerCase(),

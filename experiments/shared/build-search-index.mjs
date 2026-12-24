@@ -52,7 +52,7 @@ export function buildSearchDocument(registry, audit = {}) {
     const entry = entries[position]
     const category = registry.categories?.[entry[C.category]]
     const text = [entry[C.idLower] ?? entry[C.id], entry[C.ownerLower] ?? entry[C.owner],
-      entry[C.description], entry[C.topics], entry[C.extra], entry[C.category], ...Object.values(category || {})].join(' ').toLowerCase()
+      entry[C.name], entry[C.description], entry[C.topics], entry[C.extra], entry[C.category], ...Object.values(category || {})].join(' ').toLowerCase()
     const grams = new Set()
     for (let start = 0; start < text.length; start++) {
       for (let width = 1; width <= 2 && start + width <= text.length; width++) {
