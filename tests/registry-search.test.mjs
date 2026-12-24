@@ -53,3 +53,12 @@ test('default order ranks published plugins by stars and keeps GitHub candidates
 
   assert.deepEqual([candidate, curated, verified, recommended].sort(compareDefaultPluginOrder), [curated, verified, recommended, candidate])
 })
+
+test('display names are searchable even when absent from repository metadata', () => {
+  const named = { id: 'acme/dsh-bundle', name: 'Notebook Canvas', owner: 'acme', source: 'curated' }
+  const other = { id: 'other/canvas', name: 'Canvas Helper', owner: 'other', source: 'curated' }
+  const index = createPluginSearchIndex([named, other], plugin => plugin.id + ' ' + plugin.owner)
+  assert.deepEqual(filterPluginSearchIndex(index, { query: 'NOTEBOOK canvas' }), [named])
+  assert.deepEqual(filterPluginSearchIndex(index, { query: 'acme notebook' }), [named])
+  assert.deepEqual(filterPluginSearchIndex(index, { query: 'canvas absent' }), [])
+})

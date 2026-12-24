@@ -87,7 +87,7 @@ test('query documents contain fixed scores and separate install-free cards', () 
   assert.throws(() => buildSearchDocument({ ...registry, generatedAt: null }, audit), /generatedAt/)
 })
 
-test('localized descriptions and category fallbacks match without making name an extra filter field', () => {
+test('localized descriptions, category fallbacks and display names match browser filtering', () => {
   const registry = fixture()
   const { index } = buildSearchDocument(registry, audit)
   for (const locale of ['en', 'zh', 'en-US']) {
@@ -95,7 +95,8 @@ test('localized descriptions and category fallbacks match without making name an
       assert.deepEqual(all(index, { q, locale }), reference(registry, audit, { q, locale }), `${locale}: ${q}`)
     }
   }
-  assert.deepEqual(all(index, { q: 'hidden-name-only' }), [])
+  assert.deepEqual(all(index, { q: 'hidden-name-only' }), ['different/ordinary'])
+  assert.deepEqual(all(index, { q: 'different hidden-name-only' }), ['different/ordinary'])
   assert.ok(!all(index, { q: 'exclusive', locale: 'zh' }).includes('same/dsh-memory-extra'))
   assert.ok(all(index, { q: 'exclusive', locale: 'en' }).includes('same/dsh-memory-extra'))
 })

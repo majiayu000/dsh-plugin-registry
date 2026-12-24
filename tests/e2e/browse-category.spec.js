@@ -50,3 +50,13 @@ test('an empty directory keeps the linked category selected until All is activat
   await expectSelection(page, 'all')
   await expect(page.locator('#list .prow-empty')).toBeVisible()
 })
+
+test('a linked display-name query finds curated plugins with different repository names', async ({ page }) => {
+  await openDirectory(page, '/?q=Notebook+Canvas', [
+    { id: 'acme/dsh-bundle', name: 'Notebook Canvas', owner: 'acme', category: 'tools', source: 'curated' },
+    { id: 'other/canvas', name: 'Canvas Helper', owner: 'other', category: 'tools', source: 'curated' },
+  ])
+  await expect(page.locator('#list .prow-name a')).toHaveText('Notebook Canvas')
+  await page.locator('#q').fill('acme notebook')
+  await expect(page.locator('#list .prow-name a')).toHaveText('Notebook Canvas')
+})

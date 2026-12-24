@@ -89,7 +89,7 @@ export function buildProjection(registry, audit, previousIdentities = new Map())
       const offset = locale === 'zh' ? 0 : 2
       const [start, length] = entry[C.descriptionRanges].slice(offset, offset + 2)
       const category = registry.categories[entry[C.category]]
-      return [entry[C.idLower] ?? entry[C.id], entry[C.description].slice(start, start + length),
+      return [entry[C.idLower] ?? entry[C.id], entry[C.name], entry[C.description].slice(start, start + length),
         entry[C.ownerLower] ?? entry[C.owner], category ? category[locale] || category.zh || category.en || entry[C.category] : entry[C.category],
         entry[C.extra], entry[C.topics]].join(' ').toLowerCase()
     }
