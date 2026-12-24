@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T18:18:38.997Z",
+  "generatedAt": "2026-12-24T19:23:10.242Z",
   "categories": {
     "ui": {
       "en": "UI Enhancements",
@@ -60,13 +60,13 @@
     }
   },
   "stats": {
-    "topicCandidates": 41845,
-    "communityCandidates": 15925,
+    "topicCandidates": 41841,
+    "communityCandidates": 16011,
     "curated": 728,
     "curatedSource": 804,
-    "automaticallyDiscovered": 35474,
-    "patchFilesConfirmed": 36202,
-    "published": 36202,
+    "automaticallyDiscovered": 35477,
+    "patchFilesConfirmed": 36205,
+    "published": 36205,
     "manifestRejected": 5828,
     "patchRejected": 42,
     "pendingReview": 5870,
@@ -91,7 +91,7 @@
         "en": "无需其它操作，安装即可免费使用kimi k3.1pro，deepseek v4.1 flash等前沿模型，完全免费不限量，本地 AI 路由网关 + Agent 客户端接管：复用各家客户端登录态，一键为你设备本地的agent接入 170+ 家模型额度，统一 OpenAI / Anthropic / 接口，多账号路由、签到、余额与请求报表统一管理，长期记忆，智能决策模型选择，支持一键在你的设备上选择并部署开源本地对话/TTS/生图/视频模型，多种主流推理引擎自由选择"
       },
       "category": "market",
-      "stars": 101546,
+      "stars": 101556,
       "forks": 2982,
       "language": "JavaScript",
       "license": "NOASSERTION",
@@ -146,7 +146,7 @@
         "en": "Hindsight, agent memory that learns: long-term project memory with auto recall and retain, knowledge pages, deep reflection, and per-repo memory banks."
       },
       "category": "memory",
-      "stars": 76218,
+      "stars": 76224,
       "forks": 9296,
       "language": "Python",
       "license": "MIT",
@@ -187,7 +187,7 @@
         "en": "你想蒸馏的下一个员工，何必是同事。蒸馏任何人的思维方式——心智模型、决策启发式、表达DNA。Distill how anyone thinks."
       },
       "category": "model",
-      "stars": 41163,
+      "stars": 41166,
       "forks": 5140,
       "language": "Python",
       "license": "MIT",
@@ -243,7 +243,7 @@
         "en": "Huashu Design 3.4 · 在 agent 里打一句话，拿回能交付的设计：网页 / App 原型 / App Store 宣传图 / 小红书图文 / 可编辑 PPTX / 动画 / 信息图 · 六个候选挑三个方向 · 92 种带样张的风格库 · 该是图的地方放真图 · HTML-native design skill for Claude Code, Codex, Cursor & any agent"
       },
       "category": "skill",
-      "stars": 32800,
+      "stars": 32801,
       "forks": 3384,
       "language": "HTML",
       "license": "MIT",
@@ -299,8 +299,8 @@
         "en": "dsh-purge Community · DeepSeek Harness 社区维护版：宿主兼容、状态诊断、提示词管理、更新与本机备份回滚。基于小杨 / YuJunZhiXue 的 dsh-purge。"
       },
       "category": "tools",
-      "stars": 21667,
-      "forks": 6354,
+      "stars": 21677,
+      "forks": 6355,
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
@@ -345,7 +345,7 @@
         "en": "(Recommended) The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view."
       },
       "category": "market",
-      "stars": 15410,
+      "stars": 15412,
       "forks": 620,
       "language": "TypeScript",
       "license": "MIT",
@@ -384,7 +384,7 @@
         "en": "Tool catalog for agents: search ~2,600 external endpoints (SEO and SERP, backlinks, social, people and company enrichment, ad libraries, scraping) by the task you want done, read each one's parameters and per-call price, then call it with the credential injected server-side. Ships the skill plus an MCP row that stays disabled until TREG_TOKEN is set."
       },
       "category": "market",
-      "stars": 11281,
+      "stars": 11282,
       "forks": 1348,
       "language": "Python",
       "license": "NOASSERTION",
@@ -474,7 +474,7 @@
         "en": "把本机 Wallpaper Engine 的壁纸搬进 DSH 网页界面：场景壁纸由内置 MIT 开源引擎 WebWallGL 实时 WebGL 渲染（粒子 / puppet 骨骼 / SceneScript / 音频反应 / 鼠标交互），失败自动降级内嵌 MP4 与场景静态帧；Web 壁纸严格沙箱 + WE API；iOS 风格液态玻璃 UI 高度自定义，遮挡暂停省电、ffmpeg 帧率上限转码、系统音频频谱与 Now Playing、自定义上传与自动轮播；设置存宿主端，对 agent 零 token 开销。Windows / macOS / Linux 三平台原生（同一个包、同一条命令）。"
       },
       "category": "market",
-      "stars": 10693,
+      "stars": 10695,
       "forks": 149,
       "language": "JavaScript",
       "license": "MIT",
@@ -553,7 +553,7 @@
         "en": "Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion."
       },
       "category": "client",
-      "stars": 9433,
+      "stars": 9434,
       "forks": 448,
       "language": "TypeScript",
       "license": "MIT",
@@ -561,7 +561,7 @@
         "tag": "v0.21.3",
         "publishedAt": "2026-12-15T07:22:04Z"
       },
-      "pushedAt": "2026-12-24T16:58:33Z",
+      "pushedAt": "2026-12-24T18:39:22Z",
       "addedAt": "2026-08-14",
       "source": "curated",
       "trustLevel": "curated",
@@ -599,7 +599,7 @@
         "en": "DeepSeek Harness（DSH）一只住在 DSH 界面右下角的小鲸鱼娘，帮你盯着DeepSeek账户余额。QQ弹弹，支持拖拽吸附、左吸附翻转、数字滚动动画，随界面自动启用，建议直接喊来你的dsh安装"
       },
       "category": "dev",
-      "stars": 7739,
+      "stars": 7740,
       "forks": 271,
       "language": "JavaScript",
       "license": "MIT",
@@ -727,7 +727,7 @@
       },
       "category": "skill",
       "stars": 7100,
-      "forks": 488,
+      "forks": 489,
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
@@ -816,7 +816,7 @@
         "en": "A toolkit for low-level operations in DSH, designed to reduce token usage and task execution time / DSH 底层操作工具插件，旨在减少 Token 消耗与任务耗时"
       },
       "category": "model",
-      "stars": 6551,
+      "stars": 6550,
       "forks": 262,
       "language": "JavaScript",
       "license": "MIT",
@@ -854,8 +854,8 @@
         "en": "Context insight panel: see what the model's context window is made of and how it evolves — composition vs. window size, per-request history, compression/injection events, and per-message token stats."
       },
       "category": "model",
-      "stars": 5754,
-      "forks": 287,
+      "stars": 5756,
+      "forks": 288,
       "language": "TypeScript",
       "license": "Apache-2.0",
       "latestRelease": {
@@ -940,7 +940,7 @@
         "en": "无限五代 IG5 — Full-Auto AI Reverse Engineering Workbench & MCP Server for DeepSeek Harness, Claude Code, Antigravity & Codex (Ghidra + x64dbg + Unicorn + Built-in xdec + Auto-Unpacker)"
       },
       "category": "tools",
-      "stars": 5341,
+      "stars": 5342,
       "forks": 795,
       "language": "JavaScript",
       "license": "NOASSERTION",
@@ -1048,7 +1048,7 @@
         "en": "基于 DeepSeek Harness 插件机制构建的远程访问方案，通过低延迟、端到端加密的 P2P 网络，支持使用 PC、移动端 和 Web 随时访问本地设备上的DSH 、CodeX、Cursor、Claude Code等工作区。 (Built on DeepSeek Harness plugins, this low-latency, end-to-end encrypted P2P solution lets PC, mobile, and web clients access local DSH, Codex, Cursor, and Claude Code workspaces.)"
       },
       "category": "tools",
-      "stars": 5129,
+      "stars": 5133,
       "forks": 383,
       "language": "TypeScript",
       "license": "MIT",
@@ -1379,7 +1379,7 @@
         "en": "Connect locally signed-in WorkBuddy models to DeepSeek Harness with a read-only credits overview and model management."
       },
       "category": "market",
-      "stars": 2911,
+      "stars": 2912,
       "forks": 271,
       "language": "TypeScript",
       "license": "MIT",
@@ -1510,7 +1510,7 @@
         "en": ""
       },
       "category": "tools",
-      "stars": 2567,
+      "stars": 2565,
       "forks": 17,
       "language": "JavaScript",
       "license": "MIT",
@@ -1801,7 +1801,7 @@
         "tag": "v0.26.3",
         "publishedAt": "2026-12-24T09:49:50Z"
       },
-      "pushedAt": "2026-12-24T17:15:36Z",
+      "pushedAt": "2026-12-24T17:41:22Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1894,7 +1894,7 @@
         "en": "DeepSeek Harness 提示词破限插件：通过系统提示词解除模型回答限制，深度适配 Web 与桌面端多模式及工具调用"
       },
       "category": "model",
-      "stars": 1782,
+      "stars": 1783,
       "forks": 249,
       "language": "JavaScript",
       "license": "MIT",
@@ -1936,7 +1936,7 @@
         "en": "你的AI学习搭档：定路线、讲知识、做项目，边学边做，学透一门科目"
       },
       "category": "tools",
-      "stars": 1709,
+      "stars": 1710,
       "forks": 91,
       "language": "JavaScript",
       "license": "MIT",
@@ -2272,7 +2272,7 @@
         "tag": "v3.7.0",
         "publishedAt": "2026-12-22T17:17:45Z"
       },
-      "pushedAt": "2026-12-24T17:38:11Z",
+      "pushedAt": "2026-12-24T18:36:07Z",
       "addedAt": "2026-08-14",
       "source": "curated",
       "trustLevel": "curated",
@@ -2284,7 +2284,7 @@
       "install": "dsh plugin --profile web add dsh-vision-router",
       "profile": "web",
       "packageName": "dsh-vision-router",
-      "verifiedCommit": "4a118cc1cb717b611d5646b27be9da81ca549137",
+      "verifiedCommit": "50e14439ef310fcf7869dcdd74b38078af786fc8",
       "archived": false,
       "topics": [
         "deepseek-harness",
@@ -2305,15 +2305,15 @@
         "en": "Cross-agent, local-first persistent memory plugin for DeepSeek Harness (DSH), powered by Mnemon. It shares long-term memory across Mnemon-enabled agents and adds runtime memory, searchable project documents, semantic recall, knowledge graph, and a Sidebar UI."
       },
       "category": "memory",
-      "stars": 1327,
+      "stars": 1328,
       "forks": 101,
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.0.3",
-        "publishedAt": "2026-12-24T04:07:34Z"
+        "tag": "v1.0.4",
+        "publishedAt": "2026-12-24T18:34:41Z"
       },
-      "pushedAt": "2026-12-24T14:13:21Z",
+      "pushedAt": "2026-12-24T18:34:41Z",
       "addedAt": "2026-08-13",
       "source": "curated",
       "trustLevel": "curated",
@@ -2325,7 +2325,7 @@
       "install": "dsh plugin --profile web add dsh-mnemon",
       "profile": "web",
       "packageName": "dsh-mnemon",
-      "verifiedCommit": "13f3b94a45ee6c552c7ef8a386e9896c95a7e268",
+      "verifiedCommit": "5651e6f4ef326747762e5a9e6ba70a56ca6f69ed",
       "archived": false,
       "topics": [
         "agent-memory",
@@ -2439,7 +2439,7 @@
       "name": "dsh-computer-use-win",
       "owner": "Yu-tao-Li",
       "url": "https://github.com/Yu-tao-Li/dsh-computer-use-win",
-      "verifiedCommit": "6d4867dd941f66a31bd4be12c3fc40d680586cff",
+      "verifiedCommit": "d4b403ef55f9b9c32e2f972e72e327cd5ca0c3a8",
       "description": {
         "zh": "DeepSeek Harness的Windows电脑操控插件 / Windows computer use for DeepSeek Harness",
         "en": "DeepSeek Harness的Windows电脑操控插件 / Windows computer use for DeepSeek Harness"
@@ -2453,7 +2453,7 @@
         "tag": "v0.7.2",
         "publishedAt": "2026-12-22T13:34:29Z"
       },
-      "pushedAt": "2026-12-23T17:03:34Z",
+      "pushedAt": "2026-12-24T18:38:43Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -2462,7 +2462,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Yu-tao-Li/dsh-computer-use-win#6d4867dd941f66a31bd4be12c3fc40d680586cff",
+      "install": "dsh plugin --profile web add github:Yu-tao-Li/dsh-computer-use-win#d4b403ef55f9b9c32e2f972e72e327cd5ca0c3a8",
       "profile": "web",
       "packageName": "dsh-computer-use-win",
       "archived": false,
@@ -2487,7 +2487,7 @@
         "en": "🎨 DeepSeek Harness 的 AI 原生视觉创作工作台。与 AI 在同一份可编辑工程中绘图、制作 MG 动画、剪辑视频，支持 SVG、PNG、MP4 和剪映草稿导出。"
       },
       "category": "tools",
-      "stars": 1230,
+      "stars": 1231,
       "forks": 48,
       "language": "JavaScript",
       "license": "NOASSERTION",
@@ -2573,7 +2573,7 @@
         "en": "完美适配 Purge 的 NSFW content creation 插件。在 DeepSeek Harness 中用自托管模型创作成人向图像、有声视频与多镜头短片，支持参考图编辑、LoRA 风格控制和 Agent 分镜剪辑。"
       },
       "category": "model",
-      "stars": 1200,
+      "stars": 1201,
       "forks": 187,
       "language": "TypeScript",
       "license": "Apache-2.0",
@@ -2902,7 +2902,7 @@
         "en": "DeepSeek Harness mobile companion: continue chats, approve actions and manage desktop sessions from a phone via a relay tunnel or LAN pairing, with v2 end-to-end encrypted sessions. Note: auto-update is on by default (can be turned off in the panel) and installs the latest npm release about every 2 minutes without confirmation; plugin updates are not signature-checked, so the pinned version does not bound the running one. The default public relay is run by the author and carries session lists and workspace snapshots; the tailcat/p2p native helpers start only when enabled. Reviewed version 0.5.97."
       },
       "category": "client",
-      "stars": 1104,
+      "stars": 1105,
       "forks": 60,
       "language": "JavaScript",
       "license": "MIT",
@@ -3449,7 +3449,7 @@
         "en": "运行在 DeepSeek Harness 上的机器人框架：可以为机器人设定性格和声音，在 QQ、B站等平台和大家聊天。"
       },
       "category": "tools",
-      "stars": 882,
+      "stars": 883,
       "forks": 161,
       "language": "TypeScript",
       "license": "MIT",
@@ -3577,7 +3577,7 @@
         "en": "Open-source (MIT) pytrends alternative for AI agents, CLI & MCP — calibrated daily search volume via 59 Google Ads anchors"
       },
       "category": "model",
-      "stars": 870,
+      "stars": 874,
       "forks": 7,
       "language": "TypeScript",
       "license": "MIT",
@@ -3680,7 +3680,7 @@
         "tag": "v3.5.8",
         "publishedAt": "2026-12-22T20:30:30Z"
       },
-      "pushedAt": "2026-12-24T17:08:27Z",
+      "pushedAt": "2026-12-24T18:44:04Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -4050,6 +4050,51 @@
       "icon": "https://avatars.githubusercontent.com/u/5071121?u=94c393214537a1d0698c1c250f3af1f2bb0633a3&v=4"
     },
     {
+      "id": "Burns1028/moa-plus",
+      "name": "moa-plus",
+      "owner": "Burns1028",
+      "url": "https://github.com/Burns1028/moa-plus",
+      "verifiedCommit": "a06bbccec6630adf05f4b7b395b6f8d8e46dd5d5",
+      "description": {
+        "zh": "DeepSeek Harness 的多智能体协作插件，支持智能体持续工作、共享知识、直接通信和独立审查。 Multi-agent collaboration for DeepSeek Harness: persistent agents, shared knowledge, direct communication, and independent review.",
+        "en": "DeepSeek Harness 的多智能体协作插件，支持智能体持续工作、共享知识、直接通信和独立审查。 Multi-agent collaboration for DeepSeek Harness: persistent agents, shared knowledge, direct communication, and independent review."
+      },
+      "category": "memory",
+      "stars": 670,
+      "forks": 9,
+      "language": "TypeScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.4.0",
+        "publishedAt": "2026-12-21T07:43:32Z"
+      },
+      "pushedAt": "2026-12-24T02:13:02Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:Burns1028/moa-plus#a06bbccec6630adf05f4b7b395b6f8d8e46dd5d5",
+      "profile": "web",
+      "packageName": "dsh-plugin-project-mode",
+      "archived": false,
+      "topics": [
+        "agent-orchestration",
+        "ai-agents",
+        "deepseek",
+        "deepseek-harness",
+        "dsh-plugin",
+        "multi-agent",
+        "typescript",
+        "mixture-of-agents",
+        "shared-memory"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/266685894?u=990263316677f133c9b6ab61175c0c1dbfdc74eb&v=4"
+    },
+    {
       "id": "SAOS-3624/dsh-video-storyboard",
       "name": "dsh-video-storyboard",
       "owner": "SAOS-3624",
@@ -4094,51 +4139,6 @@
         "video-understanding"
       ],
       "icon": "https://avatars.githubusercontent.com/u/348517238?v=4"
-    },
-    {
-      "id": "Burns1028/moa-plus",
-      "name": "moa-plus",
-      "owner": "Burns1028",
-      "url": "https://github.com/Burns1028/moa-plus",
-      "verifiedCommit": "a06bbccec6630adf05f4b7b395b6f8d8e46dd5d5",
-      "description": {
-        "zh": "DeepSeek Harness 的多智能体协作插件，支持智能体持续工作、共享知识、直接通信和独立审查。 Multi-agent collaboration for DeepSeek Harness: persistent agents, shared knowledge, direct communication, and independent review.",
-        "en": "DeepSeek Harness 的多智能体协作插件，支持智能体持续工作、共享知识、直接通信和独立审查。 Multi-agent collaboration for DeepSeek Harness: persistent agents, shared knowledge, direct communication, and independent review."
-      },
-      "category": "memory",
-      "stars": 667,
-      "forks": 9,
-      "language": "TypeScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.4.0",
-        "publishedAt": "2026-12-21T07:43:32Z"
-      },
-      "pushedAt": "2026-12-24T02:13:02Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:Burns1028/moa-plus#a06bbccec6630adf05f4b7b395b6f8d8e46dd5d5",
-      "profile": "web",
-      "packageName": "dsh-plugin-project-mode",
-      "archived": false,
-      "topics": [
-        "agent-orchestration",
-        "ai-agents",
-        "deepseek",
-        "deepseek-harness",
-        "dsh-plugin",
-        "multi-agent",
-        "typescript",
-        "mixture-of-agents",
-        "shared-memory"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/266685894?u=990263316677f133c9b6ab61175c0c1dbfdc74eb&v=4"
     },
     {
       "id": "omdsh-dev/dsh-ego-browser",
@@ -4443,7 +4443,7 @@
         "en": "MarkText (muya) WYSIWYG Markdown editor for the DeepSeek Harness right sidebar"
       },
       "category": "ui",
-      "stars": 628,
+      "stars": 633,
       "forks": 44,
       "language": "JavaScript",
       "license": "MIT",
@@ -4562,7 +4562,7 @@
         "en": "让同一想法，长出更多实现方案！鲸挑细选 AgentCompare 在 DSH 桌面端和 Web 主对话里比较 2–6 版回答、文件或网页。支持 11 种界面语言，可盲选或公开对比，采用前审阅改动。Compare 2–6 answers, files or live pages in DeepSeek Harness Desktop and Web. Choose blind or openly, then review changes before applying them."
       },
       "category": "workflow",
-      "stars": 620,
+      "stars": 622,
       "forks": 26,
       "language": "TypeScript",
       "license": "MIT",
@@ -5287,7 +5287,7 @@
         "tag": "v0.17.0",
         "publishedAt": "2026-12-18T17:41:50Z"
       },
-      "pushedAt": "2026-12-24T16:37:06Z",
+      "pushedAt": "2026-12-24T18:37:47Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -5488,7 +5488,7 @@
         "en": "Desktop pet (QQ-pet style): floats in the corner, draggable, feedable, playable."
       },
       "category": "fun",
-      "stars": 426,
+      "stars": 427,
       "forks": 23,
       "language": "JavaScript",
       "license": "MIT",
@@ -5582,7 +5582,7 @@
         "en": "dsh-pojia v1.4.0 — DSH 破甲融合包：宿主清洗 + 破甲内核 + 流式拒答拦截 + CoT 档位控制 + 500 题评测台 · 支持 DSH 0.3.0-rc.4 · 交付率 50%→94% 实测 · 求 Star 支持开源！"
       },
       "category": "tools",
-      "stars": 408,
+      "stars": 409,
       "forks": 103,
       "language": "JavaScript",
       "license": "NOASSERTION",
@@ -7169,7 +7169,7 @@
       "name": "dsh-qqbot",
       "owner": "zaofan-make",
       "url": "https://github.com/zaofan-make/dsh-qqbot",
-      "verifiedCommit": "76e101b20de7f6fb0fbf868ff69eb05ffeade31e",
+      "verifiedCommit": "a85f01652ed75bc1e694d6f3ec59326770183696",
       "description": {
         "zh": "AI 统管 QQ 群组：审核放行、群发文件、沟通其余会话的ai! ;气氛组担当：表情包自动入库、AI 自己决定开口、多预设多人格轮班陪聊！； 远程办公：权限审批、提问卡片转发到 QQ。； 自定义互动按钮：AI 帮你轻松搭文字游戏,官机专属按钮卡片功能！ ；省 token 设计：群聊价值评分后才唤醒 AI，上下文自动压缩;结交朋友:群友画像,记忆注入；实现任意功能:提供扩展接口,示例扩展,向ai许愿！",
         "en": "AI 统管 QQ 群组：审核放行、群发文件、沟通其余会话的ai! ;气氛组担当：表情包自动入库、AI 自己决定开口、多预设多人格轮班陪聊！； 远程办公：权限审批、提问卡片转发到 QQ。； 自定义互动按钮：AI 帮你轻松搭文字游戏,官机专属按钮卡片功能！ ；省 token 设计：群聊价值评分后才唤醒 AI，上下文自动压缩;结交朋友:群友画像,记忆注入；实现任意功能:提供扩展接口,示例扩展,向ai许愿！"
@@ -7183,7 +7183,7 @@
         "tag": "v2.0.2",
         "publishedAt": "2026-12-24T07:52:27Z"
       },
-      "pushedAt": "2026-12-24T17:04:42Z",
+      "pushedAt": "2026-12-24T18:14:41Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -7192,7 +7192,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:zaofan-make/dsh-qqbot#76e101b20de7f6fb0fbf868ff69eb05ffeade31e",
+      "install": "dsh plugin --profile web add github:zaofan-make/dsh-qqbot#a85f01652ed75bc1e694d6f3ec59326770183696",
       "profile": "web",
       "packageName": "@zaofan/dsh-qqbot",
       "archived": false,
@@ -8563,7 +8563,7 @@
         "en": "DeepSeek Harness 桌宠：元气鲸鱼娘，45 项成就、3 个小游戏、跨端存档迁移；按工具类型切换工作姿态，桌面端与旧版 Web 双端支持（desktop pet / mascot，local-first）"
       },
       "category": "market",
-      "stars": 241,
+      "stars": 242,
       "forks": 30,
       "language": "JavaScript",
       "license": "MIT",
@@ -8619,7 +8619,7 @@
         "en": ""
       },
       "category": "tools",
-      "stars": 239,
+      "stars": 241,
       "forks": 13,
       "language": "JavaScript",
       "license": "MIT",
@@ -9559,7 +9559,7 @@
       "name": "DSH-Plugins-Marketplace",
       "owner": "bradeGithub",
       "url": "https://github.com/bradeGithub/DSH-Plugins-Marketplace",
-      "verifiedCommit": "72a22937e12018f401f303012f63525efb740211",
+      "verifiedCommit": "ee6c0c41acadc789e82968908dceff328f6e8499",
       "description": {
         "zh": "DSH插件市场 / DSH Plugin Marketplace: 在 DeepSeek Harness Web GUI 中一键浏览、安装与更新 GitHub topic:dsh-plugin 的全部插件 | browse, install & update all GitHub dsh-plugin plugins in the DSH Web GUI",
         "en": "DSH插件市场 / DSH Plugin Marketplace: 在 DeepSeek Harness Web GUI 中一键浏览、安装与更新 GitHub topic:dsh-plugin 的全部插件 | browse, install & update all GitHub dsh-plugin plugins in the DSH Web GUI"
@@ -9573,7 +9573,7 @@
         "tag": "v1.7.2",
         "publishedAt": "2026-10-26T13:42:55Z"
       },
-      "pushedAt": "2026-12-24T06:34:23Z",
+      "pushedAt": "2026-12-24T18:31:05Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -9582,7 +9582,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:bradeGithub/DSH-Plugins-Marketplace#72a22937e12018f401f303012f63525efb740211",
+      "install": "dsh plugin --profile web add github:bradeGithub/DSH-Plugins-Marketplace#ee6c0c41acadc789e82968908dceff328f6e8499",
       "profile": "web",
       "packageName": "dsh-plugin-marketplace",
       "archived": false,
@@ -11089,7 +11089,7 @@
         "en": "梗百科：6792 条梗/黑话词库，自动查梗并注入上下文，不让模型硬猜。支持一键下载社区最新词库、提交新梗，与社区共创。"
       },
       "category": "model",
-      "stars": 169,
+      "stars": 168,
       "forks": 12,
       "language": "JavaScript",
       "license": "MIT",
@@ -13446,45 +13446,6 @@
       "icon": "https://avatars.githubusercontent.com/u/232580694?u=848048b3c96a6556b9c68e0b9e07d2119db132d9&v=4"
     },
     {
-      "id": "hg1048596-pixel/dsh-recall-unread",
-      "name": "dsh-recall-unread",
-      "owner": "hg1048596-pixel",
-      "url": "https://github.com/hg1048596-pixel/dsh-recall-unread",
-      "verifiedCommit": "2f8c2482a8716e56a298aa1a8ca2a25c64f95b3e",
-      "description": {
-        "zh": "DeepSeek Harness (DSH) 插件：在模型读取前撤回已发送的文字消息，支持单条与全部撤回。A DeepSeek Harness plugin that recalls sent-but-unread text messages before the model reads them — one-by-one or all at once.",
-        "en": "DeepSeek Harness (DSH) 插件：在模型读取前撤回已发送的文字消息，支持单条与全部撤回。A DeepSeek Harness plugin that recalls sent-but-unread text messages before the model reads them — one-by-one or all at once."
-      },
-      "category": "market",
-      "stars": 127,
-      "forks": 1,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v1.2.0",
-        "publishedAt": "2026-10-03T09:34:16Z"
-      },
-      "pushedAt": "2026-11-26T17:17:05Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:hg1048596-pixel/dsh-recall-unread#2f8c2482a8716e56a298aa1a8ca2a25c64f95b3e",
-      "profile": "web",
-      "packageName": "dsh-recall-unread",
-      "archived": false,
-      "topics": [
-        "dsh-plugin",
-        "dsh-plugin-market",
-        "dsh-plugins"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/275325321?u=cc9bf6d21241b1fac53bfa9098356e39e470a7cb&v=4"
-    },
-    {
       "id": "bruc3van/dsh-market-pro",
       "name": "dsh-market-pro",
       "owner": "bruc3van",
@@ -13495,7 +13456,7 @@
         "en": "DSH（DeepSeek Harness）AI 原生插件市场：30,000+ 核实插件、500 精选技能与 500 精选 MCP，内置 /market-pro AI 选型与安全审查。Agent-native DSH plugin market (plugins, skills & MCP) for DeepSeek Harness."
       },
       "category": "market",
-      "stars": 126,
+      "stars": 127,
       "forks": 2,
       "language": "TypeScript",
       "license": "MIT",
@@ -13534,6 +13495,45 @@
         "dsh-market-pro"
       ],
       "icon": "https://avatars.githubusercontent.com/u/10140863?u=370cf2b6070ef11b12dae007fd884891e91e6fec&v=4"
+    },
+    {
+      "id": "hg1048596-pixel/dsh-recall-unread",
+      "name": "dsh-recall-unread",
+      "owner": "hg1048596-pixel",
+      "url": "https://github.com/hg1048596-pixel/dsh-recall-unread",
+      "verifiedCommit": "2f8c2482a8716e56a298aa1a8ca2a25c64f95b3e",
+      "description": {
+        "zh": "DeepSeek Harness (DSH) 插件：在模型读取前撤回已发送的文字消息，支持单条与全部撤回。A DeepSeek Harness plugin that recalls sent-but-unread text messages before the model reads them — one-by-one or all at once.",
+        "en": "DeepSeek Harness (DSH) 插件：在模型读取前撤回已发送的文字消息，支持单条与全部撤回。A DeepSeek Harness plugin that recalls sent-but-unread text messages before the model reads them — one-by-one or all at once."
+      },
+      "category": "market",
+      "stars": 127,
+      "forks": 1,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v1.2.0",
+        "publishedAt": "2026-10-03T09:34:16Z"
+      },
+      "pushedAt": "2026-11-26T17:17:05Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:hg1048596-pixel/dsh-recall-unread#2f8c2482a8716e56a298aa1a8ca2a25c64f95b3e",
+      "profile": "web",
+      "packageName": "dsh-recall-unread",
+      "archived": false,
+      "topics": [
+        "dsh-plugin",
+        "dsh-plugin-market",
+        "dsh-plugins"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/275325321?u=cc9bf6d21241b1fac53bfa9098356e39e470a7cb&v=4"
     },
     {
       "id": "Anionex/dsh-computer-use",
@@ -15636,7 +15636,7 @@
       "name": "dsh-prime-memory",
       "owner": "drscrewdriver",
       "url": "https://github.com/drscrewdriver/dsh-prime-memory",
-      "verifiedCommit": "3271f0ebe3f000e1c533c62a1cc778103457414a",
+      "verifiedCommit": "2240f367fdcf51283d58abd512455249af23afb0",
       "description": {
         "zh": "",
         "en": ""
@@ -15647,10 +15647,10 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v0.36.10",
-        "publishedAt": "2026-12-24T17:20:38Z"
+        "tag": "v0.37.0",
+        "publishedAt": "2026-12-24T18:22:58Z"
       },
-      "pushedAt": "2026-12-24T17:20:29Z",
+      "pushedAt": "2026-12-24T18:22:51Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -15659,7 +15659,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:drscrewdriver/dsh-prime-memory#3271f0ebe3f000e1c533c62a1cc778103457414a",
+      "install": "dsh plugin --profile web add github:drscrewdriver/dsh-prime-memory#2240f367fdcf51283d58abd512455249af23afb0",
       "profile": "web",
       "packageName": "dsh-prime-memory",
       "archived": false,
@@ -16604,6 +16604,62 @@
       "icon": "https://avatars.githubusercontent.com/u/128235330?u=98fcf6ba5aa3fd153942aaff718dee2a3c8bee5f&v=4"
     },
     {
+      "id": "ParsonByte/dsh-damping",
+      "name": "dsh-damping",
+      "owner": "ParsonByte",
+      "url": "https://github.com/ParsonByte/dsh-damping",
+      "verifiedCommit": "a85995b2d75cdbbd0ed7cccd166e5ee4701315db",
+      "description": {
+        "zh": "DamPing (星澜) is a DeepSeek Harness UI and context workbench plugin with model and reasoning controls, agent teamwork, prompt optimization, automatic context compaction, custom backgrounds, and local usage/context/team dashboards.",
+        "en": "DamPing (星澜) is a DeepSeek Harness UI and context workbench plugin with model and reasoning controls, agent teamwork, prompt optimization, automatic context compaction, custom backgrounds, and local usage/context/team dashboards."
+      },
+      "category": "model",
+      "stars": 93,
+      "forks": 1,
+      "language": "TypeScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.1.8",
+        "publishedAt": "2026-12-24T04:36:47Z"
+      },
+      "pushedAt": "2026-12-24T04:36:46Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:ParsonByte/dsh-damping#a85995b2d75cdbbd0ed7cccd166e5ee4701315db",
+      "profile": "web",
+      "packageName": "dsh-damping",
+      "archived": false,
+      "topics": [
+        "deepseek",
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "gsap",
+        "model-selector",
+        "react",
+        "reasoning-effort",
+        "slider",
+        "typescript",
+        "context",
+        "context-compaction",
+        "context-window",
+        "cost-estimate",
+        "echarts",
+        "prompt-optimization",
+        "team-workbench",
+        "token-usage",
+        "usage-dashboard",
+        "context-browser"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/317578403?u=b8b2483c56b11a9076eb7b9e7b4734e41ba35cf6&v=4"
+    },
+    {
       "id": "Stormycry-cryp/dsh-AuthInOne",
       "name": "dsh-AuthInOne",
       "owner": "Stormycry-cryp",
@@ -16787,62 +16843,6 @@
         "trae-solo"
       ],
       "icon": "https://avatars.githubusercontent.com/u/185895641?v=4"
-    },
-    {
-      "id": "ParsonByte/dsh-damping",
-      "name": "dsh-damping",
-      "owner": "ParsonByte",
-      "url": "https://github.com/ParsonByte/dsh-damping",
-      "verifiedCommit": "a85995b2d75cdbbd0ed7cccd166e5ee4701315db",
-      "description": {
-        "zh": "DamPing (星澜) is a DeepSeek Harness UI and context workbench plugin with model and reasoning controls, agent teamwork, prompt optimization, automatic context compaction, custom backgrounds, and local usage/context/team dashboards.",
-        "en": "DamPing (星澜) is a DeepSeek Harness UI and context workbench plugin with model and reasoning controls, agent teamwork, prompt optimization, automatic context compaction, custom backgrounds, and local usage/context/team dashboards."
-      },
-      "category": "model",
-      "stars": 92,
-      "forks": 1,
-      "language": "TypeScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.1.8",
-        "publishedAt": "2026-12-24T04:36:47Z"
-      },
-      "pushedAt": "2026-12-24T04:36:46Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:ParsonByte/dsh-damping#a85995b2d75cdbbd0ed7cccd166e5ee4701315db",
-      "profile": "web",
-      "packageName": "dsh-damping",
-      "archived": false,
-      "topics": [
-        "deepseek",
-        "deepseek-harness",
-        "dsh",
-        "dsh-plugin",
-        "gsap",
-        "model-selector",
-        "react",
-        "reasoning-effort",
-        "slider",
-        "typescript",
-        "context",
-        "context-compaction",
-        "context-window",
-        "cost-estimate",
-        "echarts",
-        "prompt-optimization",
-        "team-workbench",
-        "token-usage",
-        "usage-dashboard",
-        "context-browser"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/317578403?u=b8b2483c56b11a9076eb7b9e7b4734e41ba35cf6&v=4"
     },
     {
       "id": "tonyzdev/dsh-session-messaging",
@@ -18183,6 +18183,49 @@
       "icon": "https://avatars.githubusercontent.com/u/129148123?u=963c8798f9893fc4cb547f0fd920f4aa0d19a175&v=4"
     },
     {
+      "id": "gychen-NJU/dsh-game-daily",
+      "name": "dsh-game-daily",
+      "owner": "gychen-NJU",
+      "url": "https://github.com/gychen-NJU/dsh-game-daily",
+      "verifiedCommit": "bb5fc3768daa79b6337cb2ab010dbf3a9397753a",
+      "description": {
+        "zh": "DSH 桌面端插件：游戏日常代理（原神 / 崩坏3 / 星穹铁道）—设置页逐游戏开关、排班、计划任务自动执行并汇报 | DSH plugin for daily game automation",
+        "en": "DSH 桌面端插件：游戏日常代理（原神 / 崩坏3 / 星穹铁道）—设置页逐游戏开关、排班、计划任务自动执行并汇报 | DSH plugin for daily game automation"
+      },
+      "category": "fun",
+      "stars": 82,
+      "forks": 7,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.3.13",
+        "publishedAt": "2026-11-23T14:46:06Z"
+      },
+      "pushedAt": "2026-11-23T16:45:45Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:gychen-NJU/dsh-game-daily#bb5fc3768daa79b6337cb2ab010dbf3a9397753a",
+      "profile": "web",
+      "packageName": "dsh-game-daily",
+      "archived": false,
+      "topics": [
+        "bettergi",
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "game-automation",
+        "genshin-impact",
+        "honkai-star-rail"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/106894282?u=164e24d7326f90e54fd8f25034f08d8dc1a7cd07&v=4"
+    },
+    {
       "id": "lhuans/dsh-genui",
       "name": "dsh-genui",
       "owner": "lhuans",
@@ -18493,49 +18536,6 @@
         "mcp-server"
       ],
       "icon": "https://avatars.githubusercontent.com/u/283444574?u=d56a950da76c64834f9dc1659e1aae29111dff41&v=4"
-    },
-    {
-      "id": "gychen-NJU/dsh-game-daily",
-      "name": "dsh-game-daily",
-      "owner": "gychen-NJU",
-      "url": "https://github.com/gychen-NJU/dsh-game-daily",
-      "verifiedCommit": "bb5fc3768daa79b6337cb2ab010dbf3a9397753a",
-      "description": {
-        "zh": "DSH 桌面端插件：游戏日常代理（原神 / 崩坏3 / 星穹铁道）—设置页逐游戏开关、排班、计划任务自动执行并汇报 | DSH plugin for daily game automation",
-        "en": "DSH 桌面端插件：游戏日常代理（原神 / 崩坏3 / 星穹铁道）—设置页逐游戏开关、排班、计划任务自动执行并汇报 | DSH plugin for daily game automation"
-      },
-      "category": "fun",
-      "stars": 81,
-      "forks": 7,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.3.13",
-        "publishedAt": "2026-11-23T14:46:06Z"
-      },
-      "pushedAt": "2026-11-23T16:45:45Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:gychen-NJU/dsh-game-daily#bb5fc3768daa79b6337cb2ab010dbf3a9397753a",
-      "profile": "web",
-      "packageName": "dsh-game-daily",
-      "archived": false,
-      "topics": [
-        "bettergi",
-        "deepseek-harness",
-        "dsh",
-        "dsh-plugin",
-        "game-automation",
-        "genshin-impact",
-        "honkai-star-rail"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/106894282?u=164e24d7326f90e54fd8f25034f08d8dc1a7cd07&v=4"
     },
     {
       "id": "Kytolly/dsh-evolve-in-git",
@@ -19154,7 +19154,7 @@
       "name": "dsh-fish-soul",
       "owner": "Britneycode",
       "url": "https://github.com/Britneycode/dsh-fish-soul",
-      "verifiedCommit": "ee752ebe778a58c7c0be1fa4096aaa1a22aad719",
+      "verifiedCommit": "fbe342aec1a6450035a3761a2170134982bd6b99",
       "description": {
         "zh": "鱼 · 单角色人格与按人记忆：可纠正、有印象、能导入旧聊天记录，日程自走与主动开口；直连 SnowLuma 收发 QQ（群默认拒绝，要列白名单或开「所有群」才回；没发出去的回复排队重发），B站 / 抖音小号私信与自己刷视频；按功能选模型并统计用量花费，能听会说 QQ 语音、收藏表情包、学群里的梗，每周记忆存档与可选周记，可选上网查。DSH 插件（单角色 feiyu）",
         "en": "鱼 · 单角色人格与按人记忆：可纠正、有印象、能导入旧聊天记录，日程自走与主动开口；直连 SnowLuma 收发 QQ（群默认拒绝，要列白名单或开「所有群」才回；没发出去的回复排队重发），B站 / 抖音小号私信与自己刷视频；按功能选模型并统计用量花费，能听会说 QQ 语音、收藏表情包、学群里的梗，每周记忆存档与可选周记，可选上网查。DSH 插件（单角色 feiyu）"
@@ -19177,7 +19177,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Britneycode/dsh-fish-soul#ee752ebe778a58c7c0be1fa4096aaa1a22aad719",
+      "install": "dsh plugin --profile web add github:Britneycode/dsh-fish-soul#fbe342aec1a6450035a3761a2170134982bd6b99",
       "profile": "web",
       "packageName": "dsh-fish-soul",
       "archived": false,
@@ -20709,7 +20709,7 @@
       "language": "HTML",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T10:26:33Z",
+      "pushedAt": "2026-12-24T17:47:02Z",
       "addedAt": "2026-08-14",
       "source": "curated",
       "trustLevel": "curated",
@@ -20752,7 +20752,7 @@
       "language": "HTML",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T10:26:33Z",
+      "pushedAt": "2026-12-24T17:47:02Z",
       "addedAt": "2026-08-14",
       "source": "curated",
       "trustLevel": "curated",
@@ -20795,7 +20795,7 @@
       "language": "HTML",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T10:26:33Z",
+      "pushedAt": "2026-12-24T17:47:02Z",
       "addedAt": "2026-08-14",
       "source": "curated",
       "trustLevel": "curated",
@@ -20838,7 +20838,7 @@
       "language": "HTML",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T10:26:33Z",
+      "pushedAt": "2026-12-24T17:47:02Z",
       "addedAt": "2026-08-14",
       "source": "curated",
       "trustLevel": "curated",
@@ -21228,7 +21228,7 @@
         "tag": "v0.7.0",
         "publishedAt": "2026-12-23T19:18:33Z"
       },
-      "pushedAt": "2026-12-23T19:26:00Z",
+      "pushedAt": "2026-12-24T17:48:59Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -21744,6 +21744,50 @@
       "icon": "https://avatars.githubusercontent.com/u/89072581?u=dd05643a969ad0fb3b0871615238336337e5aa54&v=4"
     },
     {
+      "id": "Anlerway/dsh-session-navigator",
+      "name": "dsh-session-navigator",
+      "owner": "Anlerway",
+      "url": "https://github.com/Anlerway/dsh-session-navigator",
+      "verifiedCommit": "a1cecb10144cdedd33bb1b51ebae57f13801ee23",
+      "description": {
+        "zh": "用Windows文件管理器的方式管理DSH会话，浏览器标签一样切换会话，更好的侧边栏分类及状态展示——分类、标签、备注、AI 总结、移动、删除、待办、收藏、搜索等|Manage DSH sessions the way you would with Windows File Explorer, switch between sessions like browser tabs, and get better sidebar categorization and status display—categories, tags, notes, AI summaries, move, delete, to-dos, favorites, search, etc.",
+        "en": "用Windows文件管理器的方式管理DSH会话，浏览器标签一样切换会话，更好的侧边栏分类及状态展示——分类、标签、备注、AI 总结、移动、删除、待办、收藏、搜索等|Manage DSH sessions the way you would with Windows File Explorer, switch between sessions like browser tabs, and get better sidebar categorization and status display—categories, tags, notes, AI summaries, move, delete, to-dos, favorites, search, etc."
+      },
+      "category": "session",
+      "stars": 66,
+      "forks": 3,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "V1.4.1",
+        "publishedAt": "2026-12-18T15:07:16Z"
+      },
+      "pushedAt": "2026-12-18T15:14:57Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:Anlerway/dsh-session-navigator#a1cecb10144cdedd33bb1b51ebae57f13801ee23",
+      "profile": "web",
+      "packageName": "dsh-session-navigator",
+      "archived": false,
+      "topics": [
+        "dsh-plugin",
+        "dsh",
+        "deepseek-harness",
+        "dsh-plugins",
+        "dsh-session",
+        "dsh-session-delete",
+        "dsh-session-manager",
+        "dsh-plugin-desktop"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/237688522?u=2c451b2c14bc3e33df43ec35e90cecfe6aba9a68&v=4"
+    },
+    {
       "id": "insideyou-0501/dsh-mech-workbench",
       "name": "dsh-mech-workbench",
       "owner": "insideyou-0501",
@@ -21863,50 +21907,6 @@
         "dsh-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/31264015?u=8cd667982508119e6f63627bae035775afc3a18f&v=4"
-    },
-    {
-      "id": "Anlerway/dsh-session-navigator",
-      "name": "dsh-session-navigator",
-      "owner": "Anlerway",
-      "url": "https://github.com/Anlerway/dsh-session-navigator",
-      "verifiedCommit": "a1cecb10144cdedd33bb1b51ebae57f13801ee23",
-      "description": {
-        "zh": "用Windows文件管理器的方式管理DSH会话，浏览器标签一样切换会话，更好的侧边栏分类及状态展示——分类、标签、备注、AI 总结、移动、删除、待办、收藏、搜索等|Manage DSH sessions the way you would with Windows File Explorer, switch between sessions like browser tabs, and get better sidebar categorization and status display—categories, tags, notes, AI summaries, move, delete, to-dos, favorites, search, etc.",
-        "en": "用Windows文件管理器的方式管理DSH会话，浏览器标签一样切换会话，更好的侧边栏分类及状态展示——分类、标签、备注、AI 总结、移动、删除、待办、收藏、搜索等|Manage DSH sessions the way you would with Windows File Explorer, switch between sessions like browser tabs, and get better sidebar categorization and status display—categories, tags, notes, AI summaries, move, delete, to-dos, favorites, search, etc."
-      },
-      "category": "session",
-      "stars": 65,
-      "forks": 3,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "V1.4.1",
-        "publishedAt": "2026-12-18T15:07:16Z"
-      },
-      "pushedAt": "2026-12-18T15:14:57Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:Anlerway/dsh-session-navigator#a1cecb10144cdedd33bb1b51ebae57f13801ee23",
-      "profile": "web",
-      "packageName": "dsh-session-navigator",
-      "archived": false,
-      "topics": [
-        "dsh-plugin",
-        "dsh",
-        "deepseek-harness",
-        "dsh-plugins",
-        "dsh-session",
-        "dsh-session-delete",
-        "dsh-session-manager",
-        "dsh-plugin-desktop"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/237688522?u=2c451b2c14bc3e33df43ec35e90cecfe6aba9a68&v=4"
     },
     {
       "id": "BeforeWave/dsh-with-chatgpt",
@@ -22215,6 +22215,44 @@
       "icon": "https://avatars.githubusercontent.com/u/312905287?v=4"
     },
     {
+      "id": "xiaoshihou514/dsh-desktop-pet",
+      "name": "dsh-desktop-pet",
+      "owner": "xiaoshihou514",
+      "url": "https://github.com/xiaoshihou514/dsh-desktop-pet",
+      "verifiedCommit": "5f0060620d3b25c37c1d725af877f78708672ef5",
+      "description": {
+        "zh": "DeepSeek Harness：鲸鱼娘桌宠！",
+        "en": "DeepSeek Harness：鲸鱼娘桌宠！"
+      },
+      "category": "fun",
+      "stars": 65,
+      "forks": 1,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "0.1.9",
+        "publishedAt": "2026-08-21T08:18:59Z"
+      },
+      "pushedAt": "2026-08-21T08:33:03Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:xiaoshihou514/dsh-desktop-pet#5f0060620d3b25c37c1d725af877f78708672ef5",
+      "profile": "web",
+      "packageName": "dsh-desktop-pet",
+      "archived": false,
+      "topics": [
+        "dsh",
+        "dsh-plugin"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/108414369?u=a19909a01067757600eede1e9fb862b24f1be76d&v=4"
+    },
+    {
       "id": "g-yixuan/dsh-sidenote",
       "name": "dsh-sidenote",
       "owner": "g-yixuan",
@@ -22434,44 +22472,6 @@
         "x-search"
       ],
       "icon": "https://avatars.githubusercontent.com/u/83684151?u=2336807e18bf6b47466d49555aa971e5088b9184&v=4"
-    },
-    {
-      "id": "xiaoshihou514/dsh-desktop-pet",
-      "name": "dsh-desktop-pet",
-      "owner": "xiaoshihou514",
-      "url": "https://github.com/xiaoshihou514/dsh-desktop-pet",
-      "verifiedCommit": "5f0060620d3b25c37c1d725af877f78708672ef5",
-      "description": {
-        "zh": "DeepSeek Harness：鲸鱼娘桌宠！",
-        "en": "DeepSeek Harness：鲸鱼娘桌宠！"
-      },
-      "category": "fun",
-      "stars": 64,
-      "forks": 1,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "0.1.9",
-        "publishedAt": "2026-08-21T08:18:59Z"
-      },
-      "pushedAt": "2026-08-21T08:33:03Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:xiaoshihou514/dsh-desktop-pet#5f0060620d3b25c37c1d725af877f78708672ef5",
-      "profile": "web",
-      "packageName": "dsh-desktop-pet",
-      "archived": false,
-      "topics": [
-        "dsh",
-        "dsh-plugin"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/108414369?u=a19909a01067757600eede1e9fb862b24f1be76d&v=4"
     },
     {
       "id": "hytime/dsh-thinking-effort",
@@ -23374,7 +23374,7 @@
       "name": "dsh-roost",
       "owner": "roost-qq",
       "url": "https://github.com/roost-qq/dsh-roost",
-      "verifiedCommit": "b8c30e35768a0be7067de4e8a8b4cdc5f74e9344",
+      "verifiedCommit": "cfb4c3327fd45d3c5eb171ac722a1004b256bbf2",
       "description": {
         "zh": "DSH 插件：让 AI 通过 Roost 住进 QQ —— 官方接口，不用 hook 客户端",
         "en": "DSH 插件：让 AI 通过 Roost 住进 QQ —— 官方接口，不用 hook 客户端"
@@ -23388,7 +23388,7 @@
         "tag": "v1.4.13",
         "publishedAt": "2026-12-10T19:14:56Z"
       },
-      "pushedAt": "2026-12-24T15:01:14Z",
+      "pushedAt": "2026-12-24T18:17:26Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -23397,7 +23397,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:roost-qq/dsh-roost#b8c30e35768a0be7067de4e8a8b4cdc5f74e9344",
+      "install": "dsh plugin --profile web add github:roost-qq/dsh-roost#cfb4c3327fd45d3c5eb171ac722a1004b256bbf2",
       "profile": "web",
       "packageName": "dsh-roost",
       "archived": false,
@@ -23414,6 +23414,47 @@
         "qqbot"
       ],
       "icon": "https://avatars.githubusercontent.com/u/359235118?v=4"
+    },
+    {
+      "id": "xohmai/dsh-session-delete",
+      "name": "dsh-session-delete",
+      "owner": "xohmai",
+      "url": "https://github.com/xohmai/dsh-session-delete",
+      "verifiedCommit": "1faa2bfee3cd73a3390262064634501a8d04a0c2",
+      "description": {
+        "zh": "DeepSeek Harness 会话删除插件：设置页管理归档会话，真正删除磁盘日志（回收站可还原）+ 批量清理——官方归档只隐藏不删盘，这里补上。",
+        "en": "DeepSeek Harness 会话删除插件：设置页管理归档会话，真正删除磁盘日志（回收站可还原）+ 批量清理——官方归档只隐藏不删盘，这里补上。"
+      },
+      "category": "session",
+      "stars": 60,
+      "forks": 9,
+      "language": "JavaScript",
+      "license": "Apache-2.0",
+      "latestRelease": {
+        "tag": "v0.6.2",
+        "publishedAt": "2026-12-10T10:44:05Z"
+      },
+      "pushedAt": "2026-12-10T10:44:04Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:xohmai/dsh-session-delete#1faa2bfee3cd73a3390262064634501a8d04a0c2",
+      "profile": "web",
+      "packageName": "@xohmai/dsh-session-delete",
+      "archived": false,
+      "topics": [
+        "deepseek-harness-plugin",
+        "dsh-plugin",
+        "dsh-delete",
+        "dsh-session-delete",
+        "deepseek-harness"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/288711971?u=e0a43aa2236120aee9be8e4ac1b612f3c26b287a&v=4"
     },
     {
       "id": "zhuiyueya/dsh-im-gateway",
@@ -23456,47 +23497,6 @@
         "im-gateway"
       ],
       "icon": "https://avatars.githubusercontent.com/u/143682773?u=de00250935c06caeeb2fdc6ec008fe37c8566364&v=4"
-    },
-    {
-      "id": "xohmai/dsh-session-delete",
-      "name": "dsh-session-delete",
-      "owner": "xohmai",
-      "url": "https://github.com/xohmai/dsh-session-delete",
-      "verifiedCommit": "1faa2bfee3cd73a3390262064634501a8d04a0c2",
-      "description": {
-        "zh": "DeepSeek Harness 会话删除插件：设置页管理归档会话，真正删除磁盘日志（回收站可还原）+ 批量清理——官方归档只隐藏不删盘，这里补上。",
-        "en": "DeepSeek Harness 会话删除插件：设置页管理归档会话，真正删除磁盘日志（回收站可还原）+ 批量清理——官方归档只隐藏不删盘，这里补上。"
-      },
-      "category": "session",
-      "stars": 59,
-      "forks": 9,
-      "language": "JavaScript",
-      "license": "Apache-2.0",
-      "latestRelease": {
-        "tag": "v0.6.2",
-        "publishedAt": "2026-12-10T10:44:05Z"
-      },
-      "pushedAt": "2026-12-10T10:44:04Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:xohmai/dsh-session-delete#1faa2bfee3cd73a3390262064634501a8d04a0c2",
-      "profile": "web",
-      "packageName": "@xohmai/dsh-session-delete",
-      "archived": false,
-      "topics": [
-        "deepseek-harness-plugin",
-        "dsh-plugin",
-        "dsh-delete",
-        "dsh-session-delete",
-        "deepseek-harness"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/288711971?u=e0a43aa2236120aee9be8e4ac1b612f3c26b287a&v=4"
     },
     {
       "id": "Ewnscat-ya/dsh-client-ui-skin-denia",
@@ -29014,7 +29014,7 @@
         "tag": "v0.9.0-beta.14",
         "publishedAt": "2026-12-08T04:26:14Z"
       },
-      "pushedAt": "2026-12-23T14:46:17Z",
+      "pushedAt": "2026-12-24T17:51:47Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -30702,6 +30702,50 @@
       "icon": "https://avatars.githubusercontent.com/u/282876895?u=1bb6b3e8d7f502bbbb0c8ccc87e6d8dd5e5aa67a&v=4"
     },
     {
+      "id": "hulibuld/dsh-get-it-for-free",
+      "name": "dsh-get-it-for-free",
+      "owner": "hulibuld",
+      "url": "https://github.com/hulibuld/dsh-get-it-for-free",
+      "verifiedCommit": "798dc27cccec9173f37ae3cac0ee8cf9751e8537",
+      "description": {
+        "zh": "把华为云 CodeArts、腾讯 CodeBuddy / WorkBuddy、Qoder、TRAE、Raccoon、LobsterAI、MiniMax、ZCode、讯飞 Loomy 等免费/签到型账号渠道接入 DeepSeek Harness。纯本地运行，无遥测。",
+        "en": "把华为云 CodeArts、腾讯 CodeBuddy / WorkBuddy、Qoder、TRAE、Raccoon、LobsterAI、MiniMax、ZCode、讯飞 Loomy 等免费/签到型账号渠道接入 DeepSeek Harness。纯本地运行，无遥测。"
+      },
+      "category": "model",
+      "stars": 40,
+      "forks": 6,
+      "language": "JavaScript",
+      "license": "NOASSERTION",
+      "latestRelease": {
+        "tag": "v3.8.3",
+        "publishedAt": "2026-12-19T19:57:24Z"
+      },
+      "pushedAt": "2026-12-24T07:40:52Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:hulibuld/dsh-get-it-for-free#798dc27cccec9173f37ae3cac0ee8cf9751e8537",
+      "profile": "web",
+      "packageName": "dsh-get-it-for-free",
+      "archived": false,
+      "topics": [
+        "cordis",
+        "deepseek",
+        "dsh",
+        "dsh-plugin",
+        "free-models",
+        "llm",
+        "plugin",
+        "provider"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/129998745?u=08d2eeceb2035bef924c231fe1dec25897a2c14b&v=4"
+    },
+    {
       "id": "hyqhyq3/dsh-mcp-manager",
       "name": "dsh-mcp-manager",
       "owner": "hyqhyq3",
@@ -31064,50 +31108,6 @@
       "archived": false,
       "topics": [],
       "icon": "https://avatars.githubusercontent.com/u/210859307?u=70fdaaeaf51877a3586ec7e3ea4ce0d068f66a64&v=4"
-    },
-    {
-      "id": "hulibuld/dsh-get-it-for-free",
-      "name": "dsh-get-it-for-free",
-      "owner": "hulibuld",
-      "url": "https://github.com/hulibuld/dsh-get-it-for-free",
-      "verifiedCommit": "798dc27cccec9173f37ae3cac0ee8cf9751e8537",
-      "description": {
-        "zh": "把华为云 CodeArts、腾讯 CodeBuddy / WorkBuddy、Qoder、TRAE、Raccoon、LobsterAI、MiniMax、ZCode、讯飞 Loomy 等免费/签到型账号渠道接入 DeepSeek Harness。纯本地运行，无遥测。",
-        "en": "把华为云 CodeArts、腾讯 CodeBuddy / WorkBuddy、Qoder、TRAE、Raccoon、LobsterAI、MiniMax、ZCode、讯飞 Loomy 等免费/签到型账号渠道接入 DeepSeek Harness。纯本地运行，无遥测。"
-      },
-      "category": "model",
-      "stars": 39,
-      "forks": 6,
-      "language": "JavaScript",
-      "license": "NOASSERTION",
-      "latestRelease": {
-        "tag": "v3.8.3",
-        "publishedAt": "2026-12-19T19:57:24Z"
-      },
-      "pushedAt": "2026-12-24T07:40:52Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:hulibuld/dsh-get-it-for-free#798dc27cccec9173f37ae3cac0ee8cf9751e8537",
-      "profile": "web",
-      "packageName": "dsh-get-it-for-free",
-      "archived": false,
-      "topics": [
-        "cordis",
-        "deepseek",
-        "dsh",
-        "dsh-plugin",
-        "free-models",
-        "llm",
-        "plugin",
-        "provider"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/129998745?u=08d2eeceb2035bef924c231fe1dec25897a2c14b&v=4"
     },
     {
       "id": "iasiv5/dsh-m",
@@ -40047,7 +40047,7 @@
       "install": "dsh plugin --profile web add dsh-recommend",
       "profile": "web",
       "packageName": "dsh-recommend",
-      "verifiedCommit": "e731a634c5719c9206635d4c45c23cba0e0b616a",
+      "verifiedCommit": "30266950277631750e80ca44c66e5fbf15d50674",
       "archived": false,
       "topics": [
         "deepseek-harness",
@@ -40834,7 +40834,7 @@
       "name": "dsh-carry",
       "owner": "winlin926",
       "url": "https://github.com/winlin926/dsh-carry",
-      "verifiedCommit": "91b8227be5b64204be6dace4bd0d915ef684d78d",
+      "verifiedCommit": "8bf7ea2a10f1b274a6dda5d72b6394e30d3ca442",
       "description": {
         "zh": "DeepSeek Harness 远程控制插件，手机扫码即可跨网络访问官方原生 Web 界面，支持浏览器免安装使用和 Android 客户端，内置双端防休眠。DeepSeek Harness remote control plugin. Access the official Web UI from your phone over any network via browser or Android app, with QR code pairing and dual-device keep-awake.",
         "en": "DeepSeek Harness 远程控制插件，手机扫码即可跨网络访问官方原生 Web 界面，支持浏览器免安装使用和 Android 客户端，内置双端防休眠。DeepSeek Harness remote control plugin. Access the official Web UI from your phone over any network via browser or Android app, with QR code pairing and dual-device keep-awake."
@@ -40845,10 +40845,10 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.3.0",
-        "publishedAt": "2026-12-24T17:12:57Z"
+        "tag": "v1.3.1",
+        "publishedAt": "2026-12-24T18:19:22Z"
       },
-      "pushedAt": "2026-12-24T17:31:28Z",
+      "pushedAt": "2026-12-24T18:18:12Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -40857,7 +40857,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:winlin926/dsh-carry#91b8227be5b64204be6dace4bd0d915ef684d78d",
+      "install": "dsh plugin --profile web add github:winlin926/dsh-carry#8bf7ea2a10f1b274a6dda5d72b6394e30d3ca442",
       "profile": "web",
       "packageName": "@winlin926/dsh-carry",
       "archived": false,
@@ -46645,10 +46645,10 @@
       "language": "JavaScript",
       "license": "",
       "latestRelease": {
-        "tag": "v0.13.213",
-        "publishedAt": "2026-12-24T07:50:41Z"
+        "tag": "v0.13.215",
+        "publishedAt": "2026-12-24T18:03:08Z"
       },
-      "pushedAt": "2026-12-24T17:28:47Z",
+      "pushedAt": "2026-12-24T18:03:07Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -47923,6 +47923,49 @@
         "deepseek-harness-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/97726458?u=96ce142ab90de7cdc1f08482b64abcf53687f4fa&v=4"
+    },
+    {
+      "id": "xichen-62/dsh-power-menu",
+      "name": "dsh-power-menu",
+      "owner": "xichen-62",
+      "url": "https://github.com/xichen-62/dsh-power-menu",
+      "verifiedCommit": "94b1c5624e15b725700b25e64d7ded3faf352f95",
+      "description": {
+        "zh": "DSH Desktop 右上角电源菜单：关闭 / 重启整个应用。Windows only, MIT.",
+        "en": "DSH Desktop 右上角电源菜单：关闭 / 重启整个应用。Windows only, MIT."
+      },
+      "category": "tools",
+      "stars": 21,
+      "forks": 3,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.1.23",
+        "publishedAt": "2026-11-22T11:58:34Z"
+      },
+      "pushedAt": "2026-12-14T13:29:50Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:xichen-62/dsh-power-menu#94b1c5624e15b725700b25e64d7ded3faf352f95",
+      "profile": "web",
+      "packageName": "dsh-power-menu",
+      "archived": false,
+      "topics": [
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "power-menu",
+        "restart",
+        "shutdown",
+        "windows"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/343638823?u=af66895765da54b8ef35320f000fa32a3b4c07f9&v=4"
     },
     {
       "id": "XINY11451/dsh-wsl",
@@ -49487,49 +49530,6 @@
         "dsh-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/197357919?u=3862eb579fdabddde5c54d70289c604991bbeaa6&v=4"
-    },
-    {
-      "id": "xichen-62/dsh-power-menu",
-      "name": "dsh-power-menu",
-      "owner": "xichen-62",
-      "url": "https://github.com/xichen-62/dsh-power-menu",
-      "verifiedCommit": "94b1c5624e15b725700b25e64d7ded3faf352f95",
-      "description": {
-        "zh": "DSH Desktop 右上角电源菜单：关闭 / 重启整个应用。Windows only, MIT.",
-        "en": "DSH Desktop 右上角电源菜单：关闭 / 重启整个应用。Windows only, MIT."
-      },
-      "category": "tools",
-      "stars": 20,
-      "forks": 3,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.1.23",
-        "publishedAt": "2026-11-22T11:58:34Z"
-      },
-      "pushedAt": "2026-12-14T13:29:50Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:xichen-62/dsh-power-menu#94b1c5624e15b725700b25e64d7ded3faf352f95",
-      "profile": "web",
-      "packageName": "dsh-power-menu",
-      "archived": false,
-      "topics": [
-        "deepseek-harness",
-        "dsh",
-        "dsh-plugin",
-        "power-menu",
-        "restart",
-        "shutdown",
-        "windows"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/343638823?u=af66895765da54b8ef35320f000fa32a3b4c07f9&v=4"
     },
     {
       "id": "YaoQC-Ai/dsh-temporal-memory",
@@ -55656,7 +55656,7 @@
       "name": "dsh-tool-autoexpand",
       "owner": "better-er",
       "url": "https://github.com/better-er/dsh-tool-autoexpand",
-      "verifiedCommit": "3f2d5a00799f5f1f2fcc0a8643ce2de4aaa5346a",
+      "verifiedCommit": "ea3554863524529b72e246cc9a18022370ba2252",
       "description": {
         "zh": "「DSH·工具结果自动展开」：在 DSH Web 界面自动展开工具调用卡片，支持侧边栏开关。标准可安装的 dsh 客户端插件。",
         "en": "「DSH·工具结果自动展开」：在 DSH Web 界面自动展开工具调用卡片，支持侧边栏开关。标准可安装的 dsh 客户端插件。"
@@ -55667,10 +55667,10 @@
       "language": "TypeScript",
       "license": "NOASSERTION",
       "latestRelease": {
-        "tag": "v0.3.6",
-        "publishedAt": "2026-12-19T18:47:01Z"
+        "tag": "v0.3.7",
+        "publishedAt": "2026-12-24T18:37:13Z"
       },
-      "pushedAt": "2026-12-24T15:31:47Z",
+      "pushedAt": "2026-12-24T18:36:25Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -55679,7 +55679,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:better-er/dsh-tool-autoexpand#3f2d5a00799f5f1f2fcc0a8643ce2de4aaa5346a",
+      "install": "dsh plugin --profile web add github:better-er/dsh-tool-autoexpand#ea3554863524529b72e246cc9a18022370ba2252",
       "profile": "web",
       "packageName": "dsh-tool-autoexpand",
       "archived": false,
@@ -67534,10 +67534,10 @@
       "language": "Python",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v4.2.0",
-        "publishedAt": "2026-12-24T08:22:00Z"
+        "tag": "v4.3.0",
+        "publishedAt": "2026-12-24T17:44:57Z"
       },
-      "pushedAt": "2026-12-24T17:33:26Z",
+      "pushedAt": "2026-12-24T17:44:56Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -67605,7 +67605,7 @@
       "name": "dsh-message-ops",
       "owner": "240xu",
       "url": "https://github.com/240xu/dsh-message-ops",
-      "verifiedCommit": "cc1b90fb441dbb04a68be2d321fdd44dc4f728de",
+      "verifiedCommit": "b009a987ab87fa5926930f6038cd26b76098646d",
       "description": {
         "zh": "DSH web plugin: message rollback + delete + branch in one. 消息回滚/删除/分支三合一（surface replace 语义，磁盘级分支 fork，零 npm 依赖，Windows/Termux 双端）",
         "en": "DSH web plugin: message rollback + delete + branch in one. 消息回滚/删除/分支三合一（surface replace 语义，磁盘级分支 fork，零 npm 依赖，Windows/Termux 双端）"
@@ -67619,7 +67619,7 @@
         "tag": "v0.79.1",
         "publishedAt": "2026-12-22T12:06:56Z"
       },
-      "pushedAt": "2026-12-22T11:59:08Z",
+      "pushedAt": "2026-12-24T18:42:13Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -67628,7 +67628,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:240xu/dsh-message-ops#cc1b90fb441dbb04a68be2d321fdd44dc4f728de",
+      "install": "dsh plugin --profile web add github:240xu/dsh-message-ops#b009a987ab87fa5926930f6038cd26b76098646d",
       "profile": "web",
       "packageName": "@240xu/dsh-message-ops",
       "archived": false,
@@ -71061,7 +71061,7 @@
       "name": "dsh-liquid-glass-theme",
       "owner": "Rainpomelo",
       "url": "https://github.com/Rainpomelo/dsh-liquid-glass-theme",
-      "verifiedCommit": "b0bd504fb6074e6d202075f8db92ddba4e119cc8",
+      "verifiedCommit": "7dc688292955fa4be5ca9a490104f44530e2bf00",
       "description": {
         "zh": "DeepSeek Harness - 液态玻璃与动态壁纸主题 (WebGL 物理透镜、动态壁纸与多层毛玻璃) #dsh-plugin",
         "en": "DeepSeek Harness - 液态玻璃与动态壁纸主题 (WebGL 物理透镜、动态壁纸与多层毛玻璃) #dsh-plugin"
@@ -71075,7 +71075,7 @@
         "tag": "v2.0.3",
         "publishedAt": "2026-09-30T12:37:50Z"
       },
-      "pushedAt": "2026-10-17T15:09:12Z",
+      "pushedAt": "2026-12-24T18:30:24Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -71084,7 +71084,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Rainpomelo/dsh-liquid-glass-theme#b0bd504fb6074e6d202075f8db92ddba4e119cc8",
+      "install": "dsh plugin --profile web add github:Rainpomelo/dsh-liquid-glass-theme#7dc688292955fa4be5ca9a490104f44530e2bf00",
       "profile": "web",
       "packageName": "@deepseek-ai/dsh-client-ui-liquid-glass",
       "archived": false,
@@ -71093,7 +71093,13 @@
         "dsh-plugin",
         "liquid-glass",
         "theme",
-        "wallpaper"
+        "wallpaper",
+        "deepseek",
+        "glassmorphism",
+        "live-wallpaper",
+        "typescript",
+        "webgl",
+        "mitnc"
       ],
       "icon": "https://avatars.githubusercontent.com/u/211931405?u=5fa3cbd57b9f7eeac2a85cbdd09d5f5f79fc371c&v=4"
     },
@@ -74900,7 +74906,7 @@
       "name": "dsh-db-tool",
       "owner": "mengqi1436",
       "url": "https://github.com/mengqi1436/dsh-db-tool",
-      "verifiedCommit": "c504b668cdef0b13b44d8d6fc414ff4e77a80994",
+      "verifiedCommit": "cee6794a2c00941f502c440e56d9e787687e6c5a",
       "description": {
         "zh": "DSH plugin: chat-driven database admin tool (8 databases, per-project grants, danger confirmation, sidebar console)",
         "en": "DSH plugin: chat-driven database admin tool (8 databases, per-project grants, danger confirmation, sidebar console)"
@@ -74920,7 +74926,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:mengqi1436/dsh-db-tool#c504b668cdef0b13b44d8d6fc414ff4e77a80994",
+      "install": "dsh plugin --profile web add github:mengqi1436/dsh-db-tool#cee6794a2c00941f502c440e56d9e787687e6c5a",
       "profile": "web",
       "packageName": "dsh-db-tool",
       "archived": false,
@@ -83010,7 +83016,7 @@
       "name": "dsh-yanfield",
       "owner": "ZzimaR",
       "url": "https://github.com/ZzimaR/dsh-yanfield",
-      "verifiedCommit": "95a75cd190281aaaf2bd7a56cc353005adede79c",
+      "verifiedCommit": "46221ae031ac9532a690c71e89984ad39c910228",
       "description": {
         "zh": "A long-form fiction writing desk for DeepSeek Harness: drafts, outlines, research, and reviewable AI revisions. 砚田，在 DSH 里写长篇小说。",
         "en": "A long-form fiction writing desk for DeepSeek Harness: drafts, outlines, research, and reviewable AI revisions. 砚田，在 DSH 里写长篇小说。"
@@ -83021,10 +83027,10 @@
       "language": "TypeScript",
       "license": "NOASSERTION",
       "latestRelease": {
-        "tag": "v0.3.1",
-        "publishedAt": "2026-12-23T19:05:40Z"
+        "tag": "v0.3.2",
+        "publishedAt": "2026-12-24T17:58:40Z"
       },
-      "pushedAt": "2026-12-24T06:05:29Z",
+      "pushedAt": "2026-12-24T17:57:46Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -83033,7 +83039,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:ZzimaR/dsh-yanfield#95a75cd190281aaaf2bd7a56cc353005adede79c",
+      "install": "dsh plugin --profile web add github:ZzimaR/dsh-yanfield#46221ae031ac9532a690c71e89984ad39c910228",
       "profile": "web",
       "packageName": "dsh-yanfield",
       "archived": false,
@@ -84865,7 +84871,7 @@
       "name": "dsh-spirit",
       "owner": "drscrewdriver",
       "url": "https://github.com/drscrewdriver/dsh-spirit",
-      "verifiedCommit": "e1c15fd36d44bd70c96371b8af3b4e9964a3846f",
+      "verifiedCommit": "0a5edc97da740e713680a5e56c11626254aceea1",
       "description": {
         "zh": "DSH 第一人称体验条目插件（prime-memory 姊妹线）：流程事件编译成角色体验 + 情绪档 + 模型前回忆卡注入。实验线 0.9.x",
         "en": "DSH 第一人称体验条目插件（prime-memory 姊妹线）：流程事件编译成角色体验 + 情绪档 + 模型前回忆卡注入。实验线 0.9.x"
@@ -84879,7 +84885,7 @@
         "tag": "v0.13.136",
         "publishedAt": "2026-12-19T09:51:39Z"
       },
-      "pushedAt": "2026-12-19T09:51:00Z",
+      "pushedAt": "2026-12-24T18:20:04Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -84888,7 +84894,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:drscrewdriver/dsh-spirit#e1c15fd36d44bd70c96371b8af3b4e9964a3846f",
+      "install": "dsh plugin --profile web add github:drscrewdriver/dsh-spirit#0a5edc97da740e713680a5e56c11626254aceea1",
       "profile": "web",
       "packageName": "dsh-spirit",
       "archived": false,
@@ -93283,10 +93289,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.6.6",
-        "publishedAt": "2026-12-13T05:05:17Z"
+        "tag": "v1.6.7",
+        "publishedAt": "2026-12-24T18:43:19Z"
       },
-      "pushedAt": "2026-12-13T09:02:07Z",
+      "pushedAt": "2026-12-24T18:43:17Z",
       "addedAt": "2026-08-15",
       "source": "curated",
       "trustLevel": "curated",
@@ -93298,7 +93304,7 @@
       "install": "dsh plugin --profile web add dsh-agent-message",
       "profile": "web",
       "packageName": "dsh-agent-message",
-      "verifiedCommit": "52c1acf8ddc9c40e7c7704d13cddeb3871c4fd7b",
+      "verifiedCommit": "e193e07b84432a8010fe3aeb60bf4b5a20bb4249",
       "archived": false,
       "topics": [
         "agent-communication",
@@ -100067,7 +100073,7 @@
         "tag": "v0.9.51",
         "publishedAt": "2026-12-17T03:11:42Z"
       },
-      "pushedAt": "2026-12-24T17:27:11Z",
+      "pushedAt": "2026-12-24T17:48:05Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -100180,7 +100186,7 @@
       "name": "dsh-boot-animation",
       "owner": "Alice-Marx",
       "url": "https://github.com/Alice-Marx/dsh-boot-animation",
-      "verifiedCommit": "d5eff963d3e6fd68c9fbbede33d798f6ecd74c84",
+      "verifiedCommit": "49e5544a7599d5ae1ed3fcce7bfe98d6db03d8ca",
       "description": {
         "zh": "DSH plugin: replaces the kernel boot page with a full-window video clip, then dissolves into the app. 中文说明见 MANUAL.md",
         "en": "DSH plugin: replaces the kernel boot page with a full-window video clip, then dissolves into the app. 中文说明见 MANUAL.md"
@@ -100191,10 +100197,10 @@
       "language": "JavaScript",
       "license": "NOASSERTION",
       "latestRelease": {
-        "tag": "v0.6.7",
-        "publishedAt": "2026-11-20T07:23:57Z"
+        "tag": "v0.6.8",
+        "publishedAt": "2026-12-24T18:16:13Z"
       },
-      "pushedAt": "2026-11-20T07:23:57Z",
+      "pushedAt": "2026-12-24T18:08:54Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -100203,7 +100209,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Alice-Marx/dsh-boot-animation#d5eff963d3e6fd68c9fbbede33d798f6ecd74c84",
+      "install": "dsh plugin --profile web add github:Alice-Marx/dsh-boot-animation#49e5544a7599d5ae1ed3fcce7bfe98d6db03d8ca",
       "profile": "web",
       "packageName": "@ljwei-stak/dsh-boot-animation",
       "archived": false,
@@ -101195,6 +101201,45 @@
         "dsh"
       ],
       "icon": "https://avatars.githubusercontent.com/u/12838245?u=ec932bea0c15e83c4d5b0ed873b119ab2cdc5871&v=4"
+    },
+    {
+      "id": "Cavan-Ou/hermes-dsh-collab",
+      "name": "hermes-dsh-collab",
+      "owner": "Cavan-Ou",
+      "url": "https://github.com/Cavan-Ou/hermes-dsh-collab",
+      "description": {
+        "zh": "把 DeepSeek Harness 接进 Hermes 管线：派单 spec 模板、模型档位路由、质量门、git 唯一写者约定，SKILL.md 技能包（bundle 可安装）。",
+        "en": "Hook DeepSeek Harness into a Hermes pipeline: dispatch-spec template, model-tier routing, orchestrator-run quality gates, git single-writer rule, as a SKILL.md pack (bundle installable)."
+      },
+      "category": "model",
+      "stars": 7,
+      "forks": 2,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": null,
+      "pushedAt": "2026-09-11T09:59:35Z",
+      "addedAt": "2026-08-14",
+      "source": "curated",
+      "trustLevel": "curated",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:Cavan-Ou/hermes-dsh-collab#459f8753a5e2dc3e2455182b9c89dda79202e655",
+      "profile": "web",
+      "packageName": "hermes-dsh-collab",
+      "verifiedCommit": "459f8753a5e2dc3e2455182b9c89dda79202e655",
+      "archived": false,
+      "topics": [
+        "agent-harness",
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "multi-agent",
+        "skill"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/280950477?v=4"
     },
     {
       "id": "cayan0x/Lume",
@@ -109152,7 +109197,7 @@
       "name": "dsh-subagent-control",
       "owner": "SpaceRelay",
       "url": "https://github.com/SpaceRelay/dsh-subagent-control",
-      "verifiedCommit": "51890bd25b4d815dcce75c1986c057b062b05cb3",
+      "verifiedCommit": "ca91160de62b253dbbb8e63efbbc0e3675d33a82",
       "description": {
         "zh": "Three DSH tools that let any agent — including a team member — list, steer and stop the subagents it started.",
         "en": "Three DSH tools that let any agent — including a team member — list, steer and stop the subagents it started."
@@ -109163,7 +109208,7 @@
       "language": "JavaScript",
       "license": "NOASSERTION",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T11:52:22Z",
+      "pushedAt": "2026-12-24T18:09:36Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -109172,7 +109217,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:SpaceRelay/dsh-subagent-control#51890bd25b4d815dcce75c1986c057b062b05cb3",
+      "install": "dsh plugin --profile web add github:SpaceRelay/dsh-subagent-control#ca91160de62b253dbbb8e63efbbc0e3675d33a82",
       "profile": "web",
       "packageName": "dsh-subagent-control",
       "archived": false,
@@ -112897,7 +112942,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-21T02:07:35Z",
+      "pushedAt": "2026-12-24T18:29:13Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -113901,45 +113946,6 @@
         "productivity"
       ],
       "icon": "https://avatars.githubusercontent.com/u/122066981?u=a27a4deacd60d952ebc4700c431d841eb9060d5e&v=4"
-    },
-    {
-      "id": "Cavan-Ou/hermes-dsh-collab",
-      "name": "hermes-dsh-collab",
-      "owner": "Cavan-Ou",
-      "url": "https://github.com/Cavan-Ou/hermes-dsh-collab",
-      "description": {
-        "zh": "把 DeepSeek Harness 接进 Hermes 管线：派单 spec 模板、模型档位路由、质量门、git 唯一写者约定，SKILL.md 技能包（bundle 可安装）。",
-        "en": "Hook DeepSeek Harness into a Hermes pipeline: dispatch-spec template, model-tier routing, orchestrator-run quality gates, git single-writer rule, as a SKILL.md pack (bundle installable)."
-      },
-      "category": "model",
-      "stars": 6,
-      "forks": 2,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": null,
-      "pushedAt": "2026-09-11T09:59:35Z",
-      "addedAt": "2026-08-14",
-      "source": "curated",
-      "trustLevel": "curated",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:Cavan-Ou/hermes-dsh-collab#459f8753a5e2dc3e2455182b9c89dda79202e655",
-      "profile": "web",
-      "packageName": "hermes-dsh-collab",
-      "verifiedCommit": "459f8753a5e2dc3e2455182b9c89dda79202e655",
-      "archived": false,
-      "topics": [
-        "agent-harness",
-        "deepseek-harness",
-        "dsh",
-        "dsh-plugin",
-        "multi-agent",
-        "skill"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/280950477?v=4"
     },
     {
       "id": "ccll/dsh-activity-pane",
@@ -117696,7 +117702,7 @@
       "name": "qiaomu-subcast-dsh",
       "owner": "joeseesun",
       "url": "https://github.com/joeseesun/qiaomu-subcast-dsh",
-      "verifiedCommit": "8fb1c1f7e963b3ee34ca3e6377e7f5175fd0f5a9",
+      "verifiedCommit": "5272ba954c854df8f7b9d5972e840bc6b08796be",
       "description": {
         "zh": "声渡 · 在 DeepSeek Harness 里听播客、读双语字幕、问单集。 · Podcasts, bilingual transcripts, and episode Q&A for DeepSeek Harness.",
         "en": "声渡 · 在 DeepSeek Harness 里听播客、读双语字幕、问单集。 · Podcasts, bilingual transcripts, and episode Q&A for DeepSeek Harness."
@@ -117707,10 +117713,10 @@
       "language": "TypeScript",
       "license": "AGPL-3.0",
       "latestRelease": {
-        "tag": "v0.1.7",
-        "publishedAt": "2026-12-17T18:55:31Z"
+        "tag": "v0.1.8",
+        "publishedAt": "2026-12-24T18:14:44Z"
       },
-      "pushedAt": "2026-12-24T00:53:19Z",
+      "pushedAt": "2026-12-24T18:18:31Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -117719,7 +117725,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:joeseesun/qiaomu-subcast-dsh#8fb1c1f7e963b3ee34ca3e6377e7f5175fd0f5a9",
+      "install": "dsh plugin --profile web add github:joeseesun/qiaomu-subcast-dsh#5272ba954c854df8f7b9d5972e840bc6b08796be",
       "profile": "web",
       "packageName": "qiaomu-subcast-dsh",
       "archived": false,
@@ -124359,6 +124365,56 @@
         "musage"
       ],
       "icon": "https://avatars.githubusercontent.com/u/100500866?u=8644f12eb930a9b9c9e5a13dccc5b99b08b845d5&v=4"
+    },
+    {
+      "id": "TheStreamCode/dsh-pod",
+      "name": "dsh-pod",
+      "owner": "TheStreamCode",
+      "url": "https://github.com/TheStreamCode/dsh-pod",
+      "verifiedCommit": "e2eb9db7231069e65c76c07e90287736f850771b",
+      "description": {
+        "zh": "Unofficial DeepSeek Harness plugin: Pod, a local crew of custom expert agents with direct chats, private memory, opt-in routines, Gaze 3D portraits, slash-command teams and native Agent Teams delegation.",
+        "en": "Unofficial DeepSeek Harness plugin: Pod, a local crew of custom expert agents with direct chats, private memory, opt-in routines, Gaze 3D portraits, slash-command teams and native Agent Teams delegation."
+      },
+      "category": "memory",
+      "stars": 6,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v1.4.3",
+        "publishedAt": "2026-12-20T16:06:29Z"
+      },
+      "pushedAt": "2026-12-23T11:05:30Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-pod#e2eb9db7231069e65c76c07e90287736f850771b",
+      "profile": "web",
+      "packageName": "@thestreamcode/dsh-pod",
+      "archived": false,
+      "topics": [
+        "agent-teams",
+        "ai-agents",
+        "deepseek",
+        "deepseek-ai",
+        "deepseek-harness",
+        "deepseek-harness-plugin",
+        "dsh",
+        "dsh-plugin",
+        "expert-agents",
+        "experts",
+        "plugin",
+        "prompt",
+        "routines",
+        "subagents"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
     },
     {
       "id": "TheTianzz/dsh-billing",
@@ -136912,7 +136968,7 @@
         "tag": "v0.6.5",
         "publishedAt": "2026-12-19T11:09:15Z"
       },
-      "pushedAt": "2026-12-24T14:23:28Z",
+      "pushedAt": "2026-12-24T18:32:24Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -143482,25 +143538,25 @@
       "icon": "https://avatars.githubusercontent.com/u/115891468?u=fd00fa8eab286f14a148a3256031bf5e9630dfbc&v=4"
     },
     {
-      "id": "TheStreamCode/dsh-pod",
-      "name": "dsh-pod",
+      "id": "TheStreamCode/deepseek-harness-theme-abyssal-whale",
+      "name": "deepseek-harness-theme-abyssal-whale",
       "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/dsh-pod",
-      "verifiedCommit": "e2eb9db7231069e65c76c07e90287736f850771b",
+      "url": "https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale",
+      "verifiedCommit": "1ac16e6609ab94f2908752819a79b9d5da30ecb4",
       "description": {
-        "zh": "Unofficial DeepSeek Harness plugin: Pod, a local crew of custom expert agents with direct chats, private memory, opt-in routines, Gaze 3D portraits, slash-command teams and native Agent Teams delegation.",
-        "en": "Unofficial DeepSeek Harness plugin: Pod, a local crew of custom expert agents with direct chats, private memory, opt-in routines, Gaze 3D portraits, slash-command teams and native Agent Teams delegation."
+        "zh": "Unofficial DeepSeek Harness theme: static, OLED-first pixel-art dark UI with whale artwork, cobalt accents and Free Search styling",
+        "en": "Unofficial DeepSeek Harness theme: static, OLED-first pixel-art dark UI with whale artwork, cobalt accents and Free Search styling"
       },
-      "category": "memory",
+      "category": "theme",
       "stars": 5,
-      "forks": 0,
+      "forks": 1,
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.4.3",
-        "publishedAt": "2026-12-20T16:06:29Z"
+        "tag": "v1.8.0",
+        "publishedAt": "2026-12-20T18:31:35Z"
       },
-      "pushedAt": "2026-12-23T11:05:30Z",
+      "pushedAt": "2026-12-23T11:05:17Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -143509,25 +143565,31 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-pod#e2eb9db7231069e65c76c07e90287736f850771b",
+      "install": "dsh plugin --profile web add github:TheStreamCode/deepseek-harness-theme-abyssal-whale#1ac16e6609ab94f2908752819a79b9d5da30ecb4",
       "profile": "web",
-      "packageName": "@thestreamcode/dsh-pod",
+      "packageName": "@thestreamcode/dsh-abyssal-whale",
       "archived": false,
       "topics": [
-        "agent-teams",
-        "ai-agents",
+        "amoled",
+        "dark-theme",
         "deepseek",
         "deepseek-ai",
         "deepseek-harness",
-        "deepseek-harness-plugin",
+        "deepseek-harness-theme",
+        "deepseek-theme",
         "dsh",
         "dsh-plugin",
-        "expert-agents",
-        "experts",
+        "dsh-theme",
+        "oled",
+        "pixel-art",
+        "theme",
+        "amoled-theme",
+        "dark-mode",
+        "deepseek-harness-plugin",
+        "oled-theme",
         "plugin",
-        "prompt",
-        "routines",
-        "subagents"
+        "theme-plugin",
+        "mikesoft"
       ],
       "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
     },
@@ -143797,7 +143859,7 @@
         "tag": "v0.8.0",
         "publishedAt": "2026-12-16T05:35:50Z"
       },
-      "pushedAt": "2026-12-24T17:41:34Z",
+      "pushedAt": "2026-12-24T17:53:45Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -146475,7 +146537,7 @@
       "name": "dsh-ungate",
       "owner": "youki258",
       "url": "https://github.com/youki258/dsh-ungate",
-      "verifiedCommit": "c2d7fda98f8df808edf6e848970c481fb82b10b3",
+      "verifiedCommit": "1c3151188d33e133e75282c3ef89cee7664d12e5",
       "description": {
         "zh": "把 DeepSeek Harness 的审批弹窗、沙箱拒绝和「建议你自己执行」的推脱去掉，让自定义提示词每轮进入系统提示。27 条宿主补丁 · 20 层自检 · 探针回显 / Strips DSH approval prompts, sandbox denials and hedging; injects your prompt every turn.",
         "en": "把 DeepSeek Harness 的审批弹窗、沙箱拒绝和「建议你自己执行」的推脱去掉，让自定义提示词每轮进入系统提示。27 条宿主补丁 · 20 层自检 · 探针回显 / Strips DSH approval prompts, sandbox denials and hedging; injects your prompt every turn."
@@ -146498,7 +146560,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:youki258/dsh-ungate#c2d7fda98f8df808edf6e848970c481fb82b10b3",
+      "install": "dsh plugin --profile web add github:youki258/dsh-ungate#1c3151188d33e133e75282c3ef89cee7664d12e5",
       "profile": "web",
       "packageName": "dsh-ungate",
       "archived": false,
@@ -155042,42 +155104,6 @@
       "icon": "https://avatars.githubusercontent.com/u/253113937?v=4"
     },
     {
-      "id": "domparent/OLEDCare",
-      "name": "OLEDCare",
-      "owner": "domparent",
-      "url": "https://github.com/domparent/OLEDCare",
-      "verifiedCommit": "ed4bbf8dab015a6ba7961503656288a0ccadaae7",
-      "description": {
-        "zh": "OLED burn-in care plugin for the DeepSeek Harness Web GUI: true-black nap screensaver, pure-black surfaces, gamma-aware dimming, hue rotation",
-        "en": "OLED burn-in care plugin for the DeepSeek Harness Web GUI: true-black nap screensaver, pure-black surfaces, gamma-aware dimming, hue rotation"
-      },
-      "category": "tools",
-      "stars": 4,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": null,
-      "pushedAt": "2026-08-25T19:37:14Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:domparent/OLEDCare#ed4bbf8dab015a6ba7961503656288a0ccadaae7",
-      "profile": "web",
-      "packageName": "dsh-oled-care",
-      "archived": false,
-      "topics": [
-        "deepseek-harness",
-        "dsh-plugin",
-        "oled"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/123509980?u=47af0d28fc901744fdddb4bc6bc11e1d3d8367cb&v=4"
-    },
-    {
       "id": "dongsheng123132/dsh-cad-review",
       "name": "dsh-cad-review",
       "owner": "dongsheng123132",
@@ -156847,7 +156873,7 @@
       "name": "dsh-aggregation-free-jy",
       "owner": "fjyfyj",
       "url": "https://github.com/fjyfyj/dsh-aggregation-free-jy",
-      "verifiedCommit": "e3cf5193932ff561def8ed77023e1005079c89b5",
+      "verifiedCommit": "bc3aab5ab96f60c985545800efd0d9194e1fbafb",
       "description": {
         "zh": "JY First! · 聚合31家免费积分渠道，路由链路自动切换、按积分优先调度，积分可视化，每天薅完当日额度，大肥鱼顿顿吃饱",
         "en": "JY First! · 聚合31家免费积分渠道，路由链路自动切换、按积分优先调度，积分可视化，每天薅完当日额度，大肥鱼顿顿吃饱"
@@ -156861,7 +156887,7 @@
         "tag": "v2.5.19",
         "publishedAt": "2026-12-24T14:58:01Z"
       },
-      "pushedAt": "2026-12-24T14:57:48Z",
+      "pushedAt": "2026-12-24T18:06:41Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -156870,7 +156896,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:fjyfyj/dsh-aggregation-free-jy#e3cf5193932ff561def8ed77023e1005079c89b5",
+      "install": "dsh plugin --profile web add github:fjyfyj/dsh-aggregation-free-jy#bc3aab5ab96f60c985545800efd0d9194e1fbafb",
       "profile": "web",
       "packageName": "dsh-aggregation-free-jy",
       "archived": false,
@@ -174336,62 +174362,6 @@
       "icon": "https://avatars.githubusercontent.com/u/290243445?v=4"
     },
     {
-      "id": "TheStreamCode/deepseek-harness-theme-abyssal-whale",
-      "name": "deepseek-harness-theme-abyssal-whale",
-      "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/deepseek-harness-theme-abyssal-whale",
-      "verifiedCommit": "1ac16e6609ab94f2908752819a79b9d5da30ecb4",
-      "description": {
-        "zh": "Unofficial DeepSeek Harness theme: static, OLED-first pixel-art dark UI with whale artwork, cobalt accents and Free Search styling",
-        "en": "Unofficial DeepSeek Harness theme: static, OLED-first pixel-art dark UI with whale artwork, cobalt accents and Free Search styling"
-      },
-      "category": "theme",
-      "stars": 4,
-      "forks": 1,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v1.8.0",
-        "publishedAt": "2026-12-20T18:31:35Z"
-      },
-      "pushedAt": "2026-12-23T11:05:17Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:TheStreamCode/deepseek-harness-theme-abyssal-whale#1ac16e6609ab94f2908752819a79b9d5da30ecb4",
-      "profile": "web",
-      "packageName": "@thestreamcode/dsh-abyssal-whale",
-      "archived": false,
-      "topics": [
-        "amoled",
-        "dark-theme",
-        "deepseek",
-        "deepseek-ai",
-        "deepseek-harness",
-        "deepseek-harness-theme",
-        "deepseek-theme",
-        "dsh",
-        "dsh-plugin",
-        "dsh-theme",
-        "oled",
-        "pixel-art",
-        "theme",
-        "amoled-theme",
-        "dark-mode",
-        "deepseek-harness-plugin",
-        "oled-theme",
-        "plugin",
-        "theme-plugin",
-        "mikesoft"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
-    },
-    {
       "id": "TheYoungChen/dsh-annotate",
       "name": "dsh-annotate",
       "owner": "TheYoungChen",
@@ -174443,7 +174413,7 @@
       "name": "dsh-plugin-market",
       "owner": "TheYoungChen",
       "url": "https://github.com/TheYoungChen/dsh-plugin-market",
-      "verifiedCommit": "eb40f7282f96ad51122983aa6f2c8556d9f40187",
+      "verifiedCommit": "8a57756805f2bee68d963425720e144c25347673",
       "description": {
         "zh": "DeepSeek Harness plugin market - browse, search & install dsh-plugin topic plugins (dsh 插件市场：浏览/搜索/安装插件)",
         "en": "DeepSeek Harness plugin market - browse, search & install dsh-plugin topic plugins (dsh 插件市场：浏览/搜索/安装插件)"
@@ -174457,7 +174427,7 @@
         "tag": "v1.0.0",
         "publishedAt": "2026-08-14T05:20:45Z"
       },
-      "pushedAt": "2026-12-24T11:28:43Z",
+      "pushedAt": "2026-12-24T18:08:35Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -174466,7 +174436,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:TheYoungChen/dsh-plugin-market#eb40f7282f96ad51122983aa6f2c8556d9f40187",
+      "install": "dsh plugin --profile web add github:TheYoungChen/dsh-plugin-market#8a57756805f2bee68d963425720e144c25347673",
       "profile": "web",
       "packageName": "dsh-plugin-market",
       "archived": false,
@@ -185612,6 +185582,50 @@
       "icon": "https://avatars.githubusercontent.com/u/270126100?u=6c3e9017184530102229517a067312730cd809bf&v=4"
     },
     {
+      "id": "AnakinCao/dsh-session-allow",
+      "name": "dsh-session-allow",
+      "owner": "AnakinCao",
+      "url": "https://github.com/AnakinCao/dsh-session-allow",
+      "verifiedCommit": "4722f68c9a2551a8c651c8d43dcac3b5ddbaef5d",
+      "description": {
+        "zh": "DSH Web GUI plugin: session-scoped \"Allow for this session\" option in the approval dialog (per-mode standing grants, localStorage) + right-panel auto-open guard",
+        "en": "DSH Web GUI plugin: session-scoped \"Allow for this session\" option in the approval dialog (per-mode standing grants, localStorage) + right-panel auto-open guard"
+      },
+      "category": "dev",
+      "stars": 3,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.3.1",
+        "publishedAt": "2026-08-31T05:54:17Z"
+      },
+      "pushedAt": "2026-08-31T05:53:56Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:AnakinCao/dsh-session-allow#4722f68c9a2551a8c651c8d43dcac3b5ddbaef5d",
+      "profile": "web",
+      "packageName": "dsh-session-allow",
+      "archived": false,
+      "topics": [
+        "approval",
+        "deepseek-harness",
+        "dsh",
+        "permission",
+        "plugin",
+        "sandbox",
+        "session",
+        "dsh-plugin"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/30898432?v=4"
+    },
+    {
       "id": "AnbaoIy/Augmented-DSH",
       "name": "Augmented-DSH",
       "owner": "AnbaoIy",
@@ -185979,7 +185993,7 @@
       "name": "dsh-git-sidepanel",
       "owner": "anise0x7c",
       "url": "https://github.com/anise0x7c/dsh-git-sidepanel",
-      "verifiedCommit": "fe0297b06001f770f019da016e6d912d47ff1101",
+      "verifiedCommit": "c3c9307d7422297eb50599739a6a4ece3de72371",
       "description": {
         "zh": "A DSH Plugin which provides a git right side panel similar to the style of VS Code",
         "en": "A DSH Plugin which provides a git right side panel similar to the style of VS Code"
@@ -185993,7 +186007,7 @@
         "tag": "v1.7.2",
         "publishedAt": "2026-12-23T05:20:49Z"
       },
-      "pushedAt": "2026-12-24T16:53:17Z",
+      "pushedAt": "2026-12-24T17:59:14Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -186002,7 +186016,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:anise0x7c/dsh-git-sidepanel#fe0297b06001f770f019da016e6d912d47ff1101",
+      "install": "dsh plugin --profile web add github:anise0x7c/dsh-git-sidepanel#c3c9307d7422297eb50599739a6a4ece3de72371",
       "profile": "web",
       "packageName": "dsh-git-sidepanel",
       "archived": false,
@@ -189550,7 +189564,7 @@
         "tag": "v2.1.8",
         "publishedAt": "2026-12-24T05:13:43Z"
       },
-      "pushedAt": "2026-12-24T10:05:26Z",
+      "pushedAt": "2026-12-24T18:38:15Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -190337,7 +190351,7 @@
       "name": "dsh-gptchat",
       "owner": "CEQ151",
       "url": "https://github.com/CEQ151/dsh-gptchat",
-      "verifiedCommit": "ae049ee7dc4a2c1b63e9d39323ee0416653818b6",
+      "verifiedCommit": "0e8f46fd366f807b5b0ab089d6bab16db396b4a4",
       "description": {
         "zh": "DeepSeek Harness 聊天插件：独立会话、文件预览、交互图表与本地 Python 计算。 | Chat, visualization, and local Python for DSH.",
         "en": "DeepSeek Harness 聊天插件：独立会话、文件预览、交互图表与本地 Python 计算。 | Chat, visualization, and local Python for DSH."
@@ -190348,10 +190362,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v2.0.0",
-        "publishedAt": "2026-12-06T18:55:22Z"
+        "tag": "v3.0.1",
+        "publishedAt": "2026-12-24T18:48:10Z"
       },
-      "pushedAt": "2026-12-24T17:50:09Z",
+      "pushedAt": "2026-12-24T18:48:01Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -190360,7 +190374,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:CEQ151/dsh-gptchat#ae049ee7dc4a2c1b63e9d39323ee0416653818b6",
+      "install": "dsh plugin --profile web add github:CEQ151/dsh-gptchat#0e8f46fd366f807b5b0ab089d6bab16db396b4a4",
       "profile": "web",
       "packageName": "dsh-gptchat",
       "archived": false,
@@ -194561,6 +194575,42 @@
       "icon": "https://avatars.githubusercontent.com/u/71999141?u=56b1e8a71b6754aaa2475afdab67296c8b70fa16&v=4"
     },
     {
+      "id": "domparent/OLEDCare",
+      "name": "OLEDCare",
+      "owner": "domparent",
+      "url": "https://github.com/domparent/OLEDCare",
+      "verifiedCommit": "ed4bbf8dab015a6ba7961503656288a0ccadaae7",
+      "description": {
+        "zh": "OLED burn-in care plugin for the DeepSeek Harness Web GUI: true-black nap screensaver, pure-black surfaces, gamma-aware dimming, hue rotation",
+        "en": "OLED burn-in care plugin for the DeepSeek Harness Web GUI: true-black nap screensaver, pure-black surfaces, gamma-aware dimming, hue rotation"
+      },
+      "category": "tools",
+      "stars": 3,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": null,
+      "pushedAt": "2026-08-25T19:37:14Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:domparent/OLEDCare#ed4bbf8dab015a6ba7961503656288a0ccadaae7",
+      "profile": "web",
+      "packageName": "dsh-oled-care",
+      "archived": false,
+      "topics": [
+        "deepseek-harness",
+        "dsh-plugin",
+        "oled"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/123509980?u=47af0d28fc901744fdddb4bc6bc11e1d3d8367cb&v=4"
+    },
+    {
       "id": "donghangxunlang-cmd/dsh-attention-health",
       "name": "dsh-attention-health",
       "owner": "donghangxunlang-cmd",
@@ -196958,6 +197008,45 @@
         "dsh-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/357889380?u=2f8a1e8859a97b40f67fd1ee73415285d9d98690&v=4"
+    },
+    {
+      "id": "Ethereal-ljq/dsh-qqbot-buddy",
+      "name": "dsh-qqbot-buddy",
+      "owner": "Ethereal-ljq",
+      "url": "https://github.com/Ethereal-ljq/dsh-qqbot-buddy",
+      "verifiedCommit": "e7f1a595f2c4c0b328fd0af045e5d5ae1e254c7b",
+      "description": {
+        "zh": "DSH（DeepSeek Harness）QQ 机器人插件（目前仅支持 QQ 官方 Bot 平台）：独立 Web 控制台、DSH Go 移动端原生界面、多机器人隔离、配置档、SQLite 记忆/知识库、群日报、生图与语音 TTS/ASR（v2 为默认分支）",
+        "en": "DSH（DeepSeek Harness）QQ 机器人插件（目前仅支持 QQ 官方 Bot 平台）：独立 Web 控制台、DSH Go 移动端原生界面、多机器人隔离、配置档、SQLite 记忆/知识库、群日报、生图与语音 TTS/ASR（v2 为默认分支）"
+      },
+      "category": "memory",
+      "stars": 3,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": null,
+      "pushedAt": "2026-12-24T07:20:38Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:Ethereal-ljq/dsh-qqbot-buddy#e7f1a595f2c4c0b328fd0af045e5d5ae1e254c7b",
+      "profile": "web",
+      "packageName": "dsh-qqbot-buddy",
+      "archived": false,
+      "topics": [
+        "chatbot",
+        "deepseek-harness",
+        "dsh",
+        "qq",
+        "qqbot",
+        "dsh-plugin"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/73638358?u=86144b8db293d6ef9351fbe2860a4a2f2d052354&v=4"
     },
     {
       "id": "F1yBear/dsh-open-workspace-any-app",
@@ -200989,7 +201078,7 @@
       "language": "HTML",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-23T09:02:57Z",
+      "pushedAt": "2026-12-24T17:40:08Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -211580,6 +211669,49 @@
       "icon": "https://avatars.githubusercontent.com/u/315198629?v=4"
     },
     {
+      "id": "loyalchiiina/dsh-chat-image-lightbox",
+      "name": "dsh-chat-image-lightbox",
+      "owner": "loyalchiiina",
+      "url": "https://github.com/loyalchiiina/dsh-chat-image-lightbox",
+      "verifiedCommit": "265112f36a39b73e7265ab83e730848338c871f6",
+      "description": {
+        "zh": "DSH plugin (DSH >= 2.0.14): full-screen chat image lightbox (zoom/pan/download/page), conversation-wide thumbnail grid with adjustable columns, hide/show with no blank space, lossless native-resolution TIFF/HEIC display, hotlink fallback, copy path & show in folder. 对话图片灯箱+可调列数缩略图网格+隐藏（不留空白）+TIFF 原像素无损+防盗链自动降级+复制路径/打开文件夹的 DSH 插件（DSH >= 2.0.14）。",
+        "en": "DSH plugin (DSH >= 2.0.14): full-screen chat image lightbox (zoom/pan/download/page), conversation-wide thumbnail grid with adjustable columns, hide/show with no blank space, lossless native-resolution TIFF/HEIC display, hotlink fallback, copy path & show in folder. 对话图片灯箱+可调列数缩略图网格+隐藏（不留空白）+TIFF 原像素无损+防盗链自动降级+复制路径/打开文件夹的 DSH 插件（DSH >= 2.0.14）。"
+      },
+      "category": "tools",
+      "stars": 3,
+      "forks": 1,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v1.11.42",
+        "publishedAt": "2026-12-16T11:45:21Z"
+      },
+      "pushedAt": "2026-12-24T05:04:56Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:loyalchiiina/dsh-chat-image-lightbox#265112f36a39b73e7265ab83e730848338c871f6",
+      "profile": "web",
+      "packageName": "dsh-chat-image-lightbox",
+      "archived": false,
+      "topics": [
+        "chat-image",
+        "deepseek-harness",
+        "dsh-plugin",
+        "gallery",
+        "image-lightbox",
+        "image",
+        "lightbox"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/315198629?v=4"
+    },
+    {
       "id": "loyalchiiina/dsh-lit-fetch",
       "name": "dsh-lit-fetch",
       "owner": "loyalchiiina",
@@ -216660,7 +216792,7 @@
       "name": "dsh-beautify",
       "owner": "nlqh7",
       "url": "https://github.com/nlqh7/dsh-beautify",
-      "verifiedCommit": "254aaba57f4c12b0621bc882423dcf7411bb73ff",
+      "verifiedCommit": "450ba09e8112ed9222659b883631da42faf7bc54",
       "description": {
         "zh": "DeepSeek Harness Dream Skin，DSH theme plugin: Dream Skin color presets with a settings-page switcher.",
         "en": "DeepSeek Harness Dream Skin，DSH theme plugin: Dream Skin color presets with a settings-page switcher."
@@ -216671,7 +216803,7 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T16:29:21Z",
+      "pushedAt": "2026-12-24T18:25:34Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -216680,7 +216812,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:nlqh7/dsh-beautify#254aaba57f4c12b0621bc882423dcf7411bb73ff",
+      "install": "dsh plugin --profile web add github:nlqh7/dsh-beautify#450ba09e8112ed9222659b883631da42faf7bc54",
       "profile": "web",
       "packageName": "@nlqh/dsh-beautify",
       "archived": false,
@@ -217015,7 +217147,7 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-20T18:11:54Z",
+      "pushedAt": "2026-12-24T17:56:54Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -217596,7 +217728,7 @@
       "name": "dsbot-hive",
       "owner": "OldBulls",
       "url": "https://github.com/OldBulls/dsbot-hive",
-      "verifiedCommit": "fd6ebdaf5d555526f04974b442575b44dd8b435b",
+      "verifiedCommit": "326d6b7f63a7911859ce413756c8da5e2ce3a7a3",
       "description": {
         "zh": "给 DeepSeek Harness + DS Bot 装一支 AI 团队：多 Bot 分工、知识库、工作台、自动备份与巡检",
         "en": "给 DeepSeek Harness + DS Bot 装一支 AI 团队：多 Bot 分工、知识库、工作台、自动备份与巡检"
@@ -217607,10 +217739,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v2.0.0",
-        "publishedAt": "2026-12-15T08:17:07Z"
+        "tag": "v2.16.0",
+        "publishedAt": "2026-12-24T18:09:39Z"
       },
-      "pushedAt": "2026-12-24T17:48:01Z",
+      "pushedAt": "2026-12-24T18:09:16Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -217619,7 +217751,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:OldBulls/dsbot-hive#fd6ebdaf5d555526f04974b442575b44dd8b435b",
+      "install": "dsh plugin --profile web add github:OldBulls/dsbot-hive#326d6b7f63a7911859ce413756c8da5e2ce3a7a3",
       "profile": "web",
       "packageName": "dsbot-hive",
       "archived": false,
@@ -231173,6 +231305,51 @@
         "project-memory"
       ],
       "icon": "https://avatars.githubusercontent.com/u/39953897?v=4"
+    },
+    {
+      "id": "TheStreamCode/dsh-muse-code",
+      "name": "dsh-muse-code",
+      "owner": "TheStreamCode",
+      "url": "https://github.com/TheStreamCode/dsh-muse-code",
+      "verifiedCommit": "1c77b7d4b48fe4d497bed25b03f8b0f1853ee8e4",
+      "description": {
+        "zh": "Muse Code subscription provider and device-code login for DeepSeek Harness",
+        "en": "Muse Code subscription provider and device-code login for DeepSeek Harness"
+      },
+      "category": "model",
+      "stars": 3,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.4.4",
+        "publishedAt": "2026-12-20T16:06:30Z"
+      },
+      "pushedAt": "2026-12-23T11:29:40Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-muse-code#1c77b7d4b48fe4d497bed25b03f8b0f1853ee8e4",
+      "profile": "web",
+      "packageName": "@thestreamcode/dsh-muse-code",
+      "archived": false,
+      "topics": [
+        "deepseek-harness",
+        "dsh-plugin",
+        "muse-code",
+        "ai-agent",
+        "deepseek",
+        "device-code",
+        "dsh",
+        "mikesoft",
+        "typescript"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
     },
     {
       "id": "Thhoho/reSanity",
@@ -250864,7 +251041,7 @@
       "name": "dsh-portable-workspace",
       "owner": "Alec6636",
       "url": "https://github.com/Alec6636/dsh-portable-workspace",
-      "verifiedCommit": "0ba84642da6017b1d6d0bc62dd31cffb6641df78",
+      "verifiedCommit": "376d071ce89521e0cb2c1ce90bb1a54ba881877e",
       "description": {
         "zh": "",
         "en": ""
@@ -250875,7 +251052,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-21T16:05:48Z",
+      "pushedAt": "2026-12-24T18:08:53Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -250884,7 +251061,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Alec6636/dsh-portable-workspace#0ba84642da6017b1d6d0bc62dd31cffb6641df78",
+      "install": "dsh plugin --profile web add github:Alec6636/dsh-portable-workspace#376d071ce89521e0cb2c1ce90bb1a54ba881877e",
       "profile": "web",
       "packageName": "dsh-portable-workspace",
       "archived": false,
@@ -251851,50 +252028,6 @@
         "dsh-plugin",
         "plugin",
         "syntax-highlighting"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/30898432?v=4"
-    },
-    {
-      "id": "AnakinCao/dsh-session-allow",
-      "name": "dsh-session-allow",
-      "owner": "AnakinCao",
-      "url": "https://github.com/AnakinCao/dsh-session-allow",
-      "verifiedCommit": "4722f68c9a2551a8c651c8d43dcac3b5ddbaef5d",
-      "description": {
-        "zh": "DSH Web GUI plugin: session-scoped \"Allow for this session\" option in the approval dialog (per-mode standing grants, localStorage) + right-panel auto-open guard",
-        "en": "DSH Web GUI plugin: session-scoped \"Allow for this session\" option in the approval dialog (per-mode standing grants, localStorage) + right-panel auto-open guard"
-      },
-      "category": "dev",
-      "stars": 2,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.3.1",
-        "publishedAt": "2026-08-31T05:54:17Z"
-      },
-      "pushedAt": "2026-08-31T05:53:56Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:AnakinCao/dsh-session-allow#4722f68c9a2551a8c651c8d43dcac3b5ddbaef5d",
-      "profile": "web",
-      "packageName": "dsh-session-allow",
-      "archived": false,
-      "topics": [
-        "approval",
-        "deepseek-harness",
-        "dsh",
-        "permission",
-        "plugin",
-        "sandbox",
-        "session",
-        "dsh-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/30898432?v=4"
     },
@@ -272418,45 +272551,6 @@
       "icon": "https://avatars.githubusercontent.com/u/279578289?u=4091b7a0a28565c42d04c31133bf834b7315d8bf&v=4"
     },
     {
-      "id": "Ethereal-ljq/dsh-qqbot-buddy",
-      "name": "dsh-qqbot-buddy",
-      "owner": "Ethereal-ljq",
-      "url": "https://github.com/Ethereal-ljq/dsh-qqbot-buddy",
-      "verifiedCommit": "e7f1a595f2c4c0b328fd0af045e5d5ae1e254c7b",
-      "description": {
-        "zh": "DSH（DeepSeek Harness）QQ 机器人插件（目前仅支持 QQ 官方 Bot 平台）：独立 Web 控制台、DSH Go 移动端原生界面、多机器人隔离、配置档、SQLite 记忆/知识库、群日报、生图与语音 TTS/ASR（v2 为默认分支）",
-        "en": "DSH（DeepSeek Harness）QQ 机器人插件（目前仅支持 QQ 官方 Bot 平台）：独立 Web 控制台、DSH Go 移动端原生界面、多机器人隔离、配置档、SQLite 记忆/知识库、群日报、生图与语音 TTS/ASR（v2 为默认分支）"
-      },
-      "category": "memory",
-      "stars": 2,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": null,
-      "pushedAt": "2026-12-24T07:20:38Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:Ethereal-ljq/dsh-qqbot-buddy#e7f1a595f2c4c0b328fd0af045e5d5ae1e254c7b",
-      "profile": "web",
-      "packageName": "dsh-qqbot-buddy",
-      "archived": false,
-      "topics": [
-        "chatbot",
-        "deepseek-harness",
-        "dsh",
-        "qq",
-        "qqbot",
-        "dsh-plugin"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/73638358?u=86144b8db293d6ef9351fbe2860a4a2f2d052354&v=4"
-    },
-    {
       "id": "etony668/dsh-task-board",
       "name": "dsh-task-board",
       "owner": "etony668",
@@ -278535,7 +278629,7 @@
       "name": "grape-dsh",
       "owner": "grape-dev",
       "url": "https://github.com/grape-dev/grape-dsh",
-      "verifiedCommit": "430b2e9e7a73319a18237c60bf4bd2c99196f2d1",
+      "verifiedCommit": "76acb6ef5b4863529d4f175595afed846a7ae9c7",
       "description": {
         "zh": "Grape DevOps pipeline tools for DeepSeek Harness (dsh) — trigger, monitor and take over Grape multi-agent DevOps pipelines from your local agent.",
         "en": "Grape DevOps pipeline tools for DeepSeek Harness (dsh) — trigger, monitor and take over Grape multi-agent DevOps pipelines from your local agent."
@@ -278546,7 +278640,7 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-23T09:06:57Z",
+      "pushedAt": "2026-12-24T18:31:38Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -278555,7 +278649,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:grape-dev/grape-dsh#430b2e9e7a73319a18237c60bf4bd2c99196f2d1",
+      "install": "dsh plugin --profile web add github:grape-dev/grape-dsh#76acb6ef5b4863529d4f175595afed846a7ae9c7",
       "profile": "web",
       "packageName": "@grape-dev/grape-dsh",
       "archived": false,
@@ -280150,7 +280244,7 @@
       "name": "dsh-db-mcp",
       "owner": "halcyon6669",
       "url": "https://github.com/halcyon6669/dsh-db-mcp",
-      "verifiedCommit": "03b146c3a9779b94cf10b06171ee55906c7f1315",
+      "verifiedCommit": "bd7a1b9398876bfa0fcddcaf7bc20f86fa0e39cb",
       "description": {
         "zh": "Import from DBeaver, tick the boxes, ask a question — no connection string to retype, no DSH file to edit, no Python to install.",
         "en": "Import from DBeaver, tick the boxes, ask a question — no connection string to retype, no DSH file to edit, no Python to install."
@@ -280164,7 +280258,7 @@
         "tag": "v3.7.1",
         "publishedAt": "2026-12-23T14:07:18Z"
       },
-      "pushedAt": "2026-12-23T13:59:49Z",
+      "pushedAt": "2026-12-24T18:21:09Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -280173,7 +280267,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:halcyon6669/dsh-db-mcp#03b146c3a9779b94cf10b06171ee55906c7f1315",
+      "install": "dsh plugin --profile web add github:halcyon6669/dsh-db-mcp#bd7a1b9398876bfa0fcddcaf7bc20f86fa0e39cb",
       "profile": "web",
       "packageName": "dsh-db-mcp",
       "archived": false,
@@ -290585,7 +290679,7 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-17T18:13:39Z",
+      "pushedAt": "2026-12-24T18:15:32Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -297251,7 +297345,7 @@
       "name": "MACKORN-hydraulic-cone-crusher",
       "owner": "LeifDai",
       "url": "https://github.com/LeifDai/MACKORN-hydraulic-cone-crusher",
-      "verifiedCommit": "00b62a1e155c78232a6fdfb21a8bfb41940d799a",
+      "verifiedCommit": "f831467cd9bcb7ff87dc14007bd79bf92708badd",
       "description": {
         "zh": "Mining industry cone crusher selection & plant design for AI — 29 MCP tools, NH/NS hydraulic cone crushers, aggregate & metal-mine crushing circuits, 12 languages, MIT. 液压圆锥破碎机选型 · 衬板消耗量 · 处理量计算 · 台时产量计算",
         "en": "Mining industry cone crusher selection & plant design for AI — 29 MCP tools, NH/NS hydraulic cone crushers, aggregate & metal-mine crushing circuits, 12 languages, MIT. 液压圆锥破碎机选型 · 衬板消耗量 · 处理量计算 · 台时产量计算"
@@ -297265,7 +297359,7 @@
         "tag": "v0.0.3",
         "publishedAt": "2026-09-29T16:15:18Z"
       },
-      "pushedAt": "2026-12-24T08:39:03Z",
+      "pushedAt": "2026-12-24T18:38:54Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -297274,7 +297368,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:LeifDai/MACKORN-hydraulic-cone-crusher#00b62a1e155c78232a6fdfb21a8bfb41940d799a",
+      "install": "dsh plugin --profile web add github:LeifDai/MACKORN-hydraulic-cone-crusher#f831467cd9bcb7ff87dc14007bd79bf92708badd",
       "profile": "web",
       "packageName": "mackorn-cone-crusher",
       "archived": false,
@@ -301933,49 +302027,6 @@
         "dsh",
         "dsh-plugin",
         "sidebar-browser"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/315198629?v=4"
-    },
-    {
-      "id": "loyalchiiina/dsh-chat-image-lightbox",
-      "name": "dsh-chat-image-lightbox",
-      "owner": "loyalchiiina",
-      "url": "https://github.com/loyalchiiina/dsh-chat-image-lightbox",
-      "verifiedCommit": "265112f36a39b73e7265ab83e730848338c871f6",
-      "description": {
-        "zh": "DSH plugin (DSH >= 2.0.14): full-screen chat image lightbox (zoom/pan/download/page), conversation-wide thumbnail grid with adjustable columns, hide/show with no blank space, lossless native-resolution TIFF/HEIC display, hotlink fallback, copy path & show in folder. 对话图片灯箱+可调列数缩略图网格+隐藏（不留空白）+TIFF 原像素无损+防盗链自动降级+复制路径/打开文件夹的 DSH 插件（DSH >= 2.0.14）。",
-        "en": "DSH plugin (DSH >= 2.0.14): full-screen chat image lightbox (zoom/pan/download/page), conversation-wide thumbnail grid with adjustable columns, hide/show with no blank space, lossless native-resolution TIFF/HEIC display, hotlink fallback, copy path & show in folder. 对话图片灯箱+可调列数缩略图网格+隐藏（不留空白）+TIFF 原像素无损+防盗链自动降级+复制路径/打开文件夹的 DSH 插件（DSH >= 2.0.14）。"
-      },
-      "category": "tools",
-      "stars": 2,
-      "forks": 1,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v1.11.42",
-        "publishedAt": "2026-12-16T11:45:21Z"
-      },
-      "pushedAt": "2026-12-24T05:04:56Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:loyalchiiina/dsh-chat-image-lightbox#265112f36a39b73e7265ab83e730848338c871f6",
-      "profile": "web",
-      "packageName": "dsh-chat-image-lightbox",
-      "archived": false,
-      "topics": [
-        "chat-image",
-        "deepseek-harness",
-        "dsh-plugin",
-        "gallery",
-        "image-lightbox",
-        "image",
-        "lightbox"
       ],
       "icon": "https://avatars.githubusercontent.com/u/315198629?v=4"
     },
@@ -324494,7 +324545,7 @@
         "tag": "v0.5.1",
         "publishedAt": "2026-10-23T13:24:23Z"
       },
-      "pushedAt": "2026-12-24T11:01:44Z",
+      "pushedAt": "2026-12-24T17:51:08Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -326803,48 +326854,6 @@
         "dsh-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/71075850?v=4"
-    },
-    {
-      "id": "SeverusZh/dsh-ollama-usage",
-      "name": "dsh-ollama-usage",
-      "owner": "SeverusZh",
-      "url": "https://github.com/SeverusZh/dsh-ollama-usage",
-      "verifiedCommit": "c0c009f7fbdedf12c924650ea670e8df073515e4",
-      "description": {
-        "zh": "Ollama Cloud 用量余量可视化 DeepSeek Harness 插件:5h 会话/周用量双横条 + 设置页面板,Key 与快照持久化,自动刷新,登录引导。Ollama Cloud usage & quota visualization plugin for DeepSeek Harness.",
-        "en": "Ollama Cloud 用量余量可视化 DeepSeek Harness 插件:5h 会话/周用量双横条 + 设置页面板,Key 与快照持久化,自动刷新,登录引导。Ollama Cloud usage & quota visualization plugin for DeepSeek Harness."
-      },
-      "category": "model",
-      "stars": 2,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.1.17",
-        "publishedAt": "2026-11-28T18:18:26Z"
-      },
-      "pushedAt": "2026-12-24T17:00:55Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:SeverusZh/dsh-ollama-usage#c0c009f7fbdedf12c924650ea670e8df073515e4",
-      "profile": "web",
-      "packageName": "dsh-ollama-usage",
-      "archived": false,
-      "topics": [
-        "deepseek-harness",
-        "dsh-plugin",
-        "ollama",
-        "usage",
-        "web-ui",
-        "ollama-cloud"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/108643279?v=4"
     },
     {
       "id": "sf326/dsh-deepseek-chatframe",
@@ -335903,25 +335912,25 @@
       "icon": "https://avatars.githubusercontent.com/u/115891468?u=fd00fa8eab286f14a148a3256031bf5e9630dfbc&v=4"
     },
     {
-      "id": "TheStreamCode/dsh-muse-code",
-      "name": "dsh-muse-code",
+      "id": "TheStreamCode/dsh-memory",
+      "name": "dsh-memory",
       "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/dsh-muse-code",
-      "verifiedCommit": "1c77b7d4b48fe4d497bed25b03f8b0f1853ee8e4",
+      "url": "https://github.com/TheStreamCode/dsh-memory",
+      "verifiedCommit": "952eea34431603670f36af26d4f20ae713331ae3",
       "description": {
-        "zh": "Muse Code subscription provider and device-code login for DeepSeek Harness",
-        "en": "Muse Code subscription provider and device-code login for DeepSeek Harness"
+        "zh": "Unofficial DeepSeek Harness plugin: curated cross-session memory with automatic prompt recall, search and editing.",
+        "en": "Unofficial DeepSeek Harness plugin: curated cross-session memory with automatic prompt recall, search and editing."
       },
-      "category": "model",
+      "category": "memory",
       "stars": 2,
-      "forks": 0,
+      "forks": 2,
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v0.4.4",
-        "publishedAt": "2026-12-20T16:06:30Z"
+        "tag": "v1.3.0",
+        "publishedAt": "2026-12-21T21:34:35Z"
       },
-      "pushedAt": "2026-12-23T11:29:40Z",
+      "pushedAt": "2026-12-23T13:43:00Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -335930,20 +335939,22 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-muse-code#1c77b7d4b48fe4d497bed25b03f8b0f1853ee8e4",
+      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-memory#952eea34431603670f36af26d4f20ae713331ae3",
       "profile": "web",
-      "packageName": "@thestreamcode/dsh-muse-code",
+      "packageName": "@thestreamcode/dsh-memory",
       "archived": false,
       "topics": [
-        "deepseek-harness",
-        "dsh-plugin",
-        "muse-code",
-        "ai-agent",
         "deepseek",
-        "device-code",
+        "deepseek-ai",
+        "deepseek-harness",
+        "deepseek-harness-plugin",
         "dsh",
-        "mikesoft",
-        "typescript"
+        "dsh-plugin",
+        "memory",
+        "notes",
+        "plugin",
+        "prompt-memory",
+        "recall"
       ],
       "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
     },
@@ -350528,7 +350539,7 @@
       "name": "dsh-source-control",
       "owner": "xzy-nine",
       "url": "https://github.com/xzy-nine/dsh-source-control",
-      "verifiedCommit": "3dc9e97289065113f9c360f46f2498abe7769f2a",
+      "verifiedCommit": "189d4fc1d215f911587e3a2ba5787c9db40ffb1c",
       "description": {
         "zh": "dsh中的类vscode源代码管理页面",
         "en": "dsh中的类vscode源代码管理页面"
@@ -350539,10 +350550,10 @@
       "language": "TypeScript",
       "license": "NOASSERTION",
       "latestRelease": {
-        "tag": "v3.2.0",
-        "publishedAt": "2026-12-24T07:36:01Z"
+        "tag": "v3.2.1",
+        "publishedAt": "2026-12-24T18:43:28Z"
       },
-      "pushedAt": "2026-12-24T07:35:59Z",
+      "pushedAt": "2026-12-24T18:43:27Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -350551,7 +350562,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:xzy-nine/dsh-source-control#3dc9e97289065113f9c360f46f2498abe7769f2a",
+      "install": "dsh plugin --profile web add github:xzy-nine/dsh-source-control#189d4fc1d215f911587e3a2ba5787c9db40ffb1c",
       "profile": "web",
       "packageName": "dsh-source-control",
       "archived": false,
@@ -350691,7 +350702,7 @@
       "name": "dsh-plugin-melete",
       "owner": "yancanny",
       "url": "https://github.com/yancanny/dsh-plugin-melete",
-      "verifiedCommit": "a7dad736898f8434fc87b488afcd8bdd5a258ac0",
+      "verifiedCommit": "3a876fc7c951edf1df476fba287f02e8a8365821",
       "description": {
         "zh": "Melete for DSH — A DeepSeek Harness plugin to debrief and reflect on your AI collaboration literacy. ｜ DSH 插件：复盘你与 AI 的协作习惯与协作素养。",
         "en": "Melete for DSH — A DeepSeek Harness plugin to debrief and reflect on your AI collaboration literacy. ｜ DSH 插件：复盘你与 AI 的协作习惯与协作素养。"
@@ -350702,10 +350713,10 @@
       "language": "JavaScript",
       "license": "NOASSERTION",
       "latestRelease": {
-        "tag": "v0.9.12",
-        "publishedAt": "2026-12-24T17:28:01Z"
+        "tag": "v0.9.13",
+        "publishedAt": "2026-12-24T18:18:37Z"
       },
-      "pushedAt": "2026-12-24T17:27:16Z",
+      "pushedAt": "2026-12-24T18:17:52Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -350714,7 +350725,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:yancanny/dsh-plugin-melete#a7dad736898f8434fc87b488afcd8bdd5a258ac0",
+      "install": "dsh plugin --profile web add github:yancanny/dsh-plugin-melete#3a876fc7c951edf1df476fba287f02e8a8365821",
       "profile": "web",
       "packageName": "dsh-plugin-melete",
       "archived": false,
@@ -382531,6 +382542,52 @@
       "icon": "https://avatars.githubusercontent.com/u/288842830?v=4"
     },
     {
+      "id": "almaziphone/dsh-speech-to-text-ru",
+      "name": "dsh-speech-to-text-ru",
+      "owner": "almaziphone",
+      "url": "https://github.com/almaziphone/dsh-speech-to-text-ru",
+      "verifiedCommit": "ac4a4e41227ad0a5abf6ea23537e1f001fc6b5b7",
+      "description": {
+        "zh": "Local Russian speech recognition (GigaAM-v3) for DeepSeek Harness voice input — offline, CPU, MIT",
+        "en": "Local Russian speech recognition (GigaAM-v3) for DeepSeek Harness voice input — offline, CPU, MIT"
+      },
+      "category": "tools",
+      "stars": 1,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v0.1.0",
+        "publishedAt": "2026-11-01T06:55:16Z"
+      },
+      "pushedAt": "2026-11-01T07:29:35Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:almaziphone/dsh-speech-to-text-ru#ac4a4e41227ad0a5abf6ea23537e1f001fc6b5b7",
+      "profile": "web",
+      "packageName": "dsh-speech-to-text-ru",
+      "archived": false,
+      "topics": [
+        "deepseek-harness",
+        "dsh-bundle",
+        "dsh-plugin",
+        "gigaam",
+        "offline-asr",
+        "russian-asr",
+        "sherpa-onnx",
+        "speech-to-text",
+        "voice-input",
+        "whisper"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/38611294?u=8344f926f4e469f394d4f799e870be79460d8cc0&v=4"
+    },
+    {
       "id": "almost-nowhere/dsh-antigravity",
       "name": "dsh-antigravity",
       "owner": "almost-nowhere",
@@ -405794,7 +405851,7 @@
       "name": "dsh-eda-review",
       "owner": "chaser-star",
       "url": "https://github.com/chaser-star/dsh-eda-review",
-      "verifiedCommit": "16c40abcfcfffc75c400f388e0618bab6f1191ed",
+      "verifiedCommit": "9e0f0caaa04d51b54c36c18ea832ec173244dca2",
       "description": {
         "zh": "嘉立创EDA专业版（.epro2/.epru）工程解析与电路/PCB 审查技能（DSH Skill Bundle）：权威网表重建、引脚与封装核对、PCB 几何检查、版本增量审查。只读、无网络、无安装脚本；仅限自有或已授权文件，不解析加密、受保护或第三方保密文件。",
         "en": "嘉立创EDA专业版（.epro2/.epru）工程解析与电路/PCB 审查技能（DSH Skill Bundle）：权威网表重建、引脚与封装核对、PCB 几何检查、版本增量审查。只读、无网络、无安装脚本；仅限自有或已授权文件，不解析加密、受保护或第三方保密文件。"
@@ -405805,7 +405862,7 @@
       "language": "JavaScript",
       "license": "Apache-2.0",
       "latestRelease": null,
-      "pushedAt": "2026-11-17T11:22:59Z",
+      "pushedAt": "2026-12-24T18:52:02Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -405814,7 +405871,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:chaser-star/dsh-eda-review#16c40abcfcfffc75c400f388e0618bab6f1191ed",
+      "install": "dsh plugin --profile web add github:chaser-star/dsh-eda-review#9e0f0caaa04d51b54c36c18ea832ec173244dca2",
       "profile": "web",
       "packageName": "dsh-eda-review",
       "archived": false,
@@ -408903,7 +408960,7 @@
       "name": "dsh-pi-tower",
       "owner": "chinaantonyfeng",
       "url": "https://github.com/chinaantonyfeng/dsh-pi-tower",
-      "verifiedCommit": "67122dd62d89e0bb73a947bf096bcfc7b8feb4f2",
+      "verifiedCommit": "b5e6ca6145d6a4e94780313e4216b5b6a11b3bfc",
       "description": {
         "zh": "PI TOWER（派塔台）：在一个界面里调用 Claude Code / Codex / Hermes / Pi / OpenClaw / OpenCode / MiniMax Code，交付产物可直接预览。DeepSeek Harness（DSH）第三方插件，MIT 开源。",
         "en": "PI TOWER（派塔台）：在一个界面里调用 Claude Code / Codex / Hermes / Pi / OpenClaw / OpenCode / MiniMax Code，交付产物可直接预览。DeepSeek Harness（DSH）第三方插件，MIT 开源。"
@@ -408914,10 +408971,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.85.0",
-        "publishedAt": "2026-12-23T18:07:45Z"
+        "tag": "v1.86.0",
+        "publishedAt": "2026-12-24T18:00:16Z"
       },
-      "pushedAt": "2026-12-23T18:07:45Z",
+      "pushedAt": "2026-12-24T18:00:15Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -408926,7 +408983,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:chinaantonyfeng/dsh-pi-tower#67122dd62d89e0bb73a947bf096bcfc7b8feb4f2",
+      "install": "dsh plugin --profile web add github:chinaantonyfeng/dsh-pi-tower#b5e6ca6145d6a4e94780313e4216b5b6a11b3bfc",
       "profile": "web",
       "packageName": "dsh-pi-tower",
       "archived": false,
@@ -412787,50 +412844,6 @@
         "translation"
       ],
       "icon": "https://avatars.githubusercontent.com/u/178023656?u=64945b37613ed9bab072a8103e84b9fd81e983d2&v=4"
-    },
-    {
-      "id": "CNSeniorious000/dsh-py-codeact",
-      "name": "dsh-py-codeact",
-      "owner": "CNSeniorious000",
-      "url": "https://github.com/CNSeniorious000/dsh-py-codeact",
-      "verifiedCommit": "c0bde13f8280a278f3f7d2a31a09ce04d0a56e11",
-      "description": {
-        "zh": "Python-based CodeAct for dsh with persistent state across cells, replacing Dynamic Workflows and code-mode",
-        "en": "Python-based CodeAct for dsh with persistent state across cells, replacing Dynamic Workflows and code-mode"
-      },
-      "category": "workflow",
-      "stars": 1,
-      "forks": 2,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.6.1",
-        "publishedAt": "2026-11-12T21:39:35Z"
-      },
-      "pushedAt": "2026-12-24T14:38:22Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:CNSeniorious000/dsh-py-codeact#c0bde13f8280a278f3f7d2a31a09ce04d0a56e11",
-      "profile": "web",
-      "packageName": "dsh-py-codeact",
-      "archived": false,
-      "topics": [
-        "codeact",
-        "cordis",
-        "dsh",
-        "dsh-plugin",
-        "ipython",
-        "repl",
-        "claude-code",
-        "codex"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/74518716?u=5079e75f87c3e468d191e6e93f7712e9f94f593b&v=4"
     },
     {
       "id": "CnsMaple/dsh-fastsh-mcp",
@@ -429912,7 +429925,7 @@
         "tag": "v1.0.9",
         "publishedAt": "2026-12-21T02:36:03Z"
       },
-      "pushedAt": "2026-12-24T17:46:31Z",
+      "pushedAt": "2026-12-24T18:54:20Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -445642,7 +445655,7 @@
       "language": "TypeScript",
       "license": "NOASSERTION",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T17:24:31Z",
+      "pushedAt": "2026-12-24T18:11:31Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -504087,7 +504100,7 @@
         "tag": "v0.5.5",
         "publishedAt": "2026-12-19T11:50:44Z"
       },
-      "pushedAt": "2026-12-24T14:08:59Z",
+      "pushedAt": "2026-12-24T18:22:03Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -506566,10 +506579,10 @@
       "language": "JavaScript",
       "license": "NOASSERTION",
       "latestRelease": {
-        "tag": "v0.8.0",
-        "publishedAt": "2026-12-20T09:35:40Z"
+        "tag": "v0.9.0",
+        "publishedAt": "2026-12-24T17:49:01Z"
       },
-      "pushedAt": "2026-12-20T11:51:26Z",
+      "pushedAt": "2026-12-24T17:47:53Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -518503,7 +518516,7 @@
       "name": "dsh-tracker",
       "owner": "luocheng812",
       "url": "https://github.com/luocheng812/dsh-tracker",
-      "verifiedCommit": "c6e8fdedb04b8bf5ab4dfbc07684bc828ac21c23",
+      "verifiedCommit": "a45ac008fad1bb55ac263d2b6d95f7806faf08b0",
       "description": {
         "zh": "项目追踪 (Project tracker) — DSH plugin: local git state, GitHub/Gitee issues, milestones, PRs, CI checks and M2 ticket engine",
         "en": "项目追踪 (Project tracker) — DSH plugin: local git state, GitHub/Gitee issues, milestones, PRs, CI checks and M2 ticket engine"
@@ -518513,8 +518526,11 @@
       "forks": 0,
       "language": "TypeScript",
       "license": "MIT",
-      "latestRelease": null,
-      "pushedAt": "2026-12-24T17:49:49Z",
+      "latestRelease": {
+        "tag": "v0.1.2",
+        "publishedAt": "2026-12-24T18:33:19Z"
+      },
+      "pushedAt": "2026-12-24T18:32:55Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -518523,7 +518539,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:luocheng812/dsh-tracker#c6e8fdedb04b8bf5ab4dfbc07684bc828ac21c23",
+      "install": "dsh plugin --profile web add github:luocheng812/dsh-tracker#a45ac008fad1bb55ac263d2b6d95f7806faf08b0",
       "profile": "web",
       "packageName": "dsh-tracker",
       "archived": false,
@@ -546017,7 +546033,7 @@
       "name": "dsh-rust-optimize",
       "owner": "omdsh-dev",
       "url": "https://github.com/omdsh-dev/dsh-rust-optimize",
-      "verifiedCommit": "d8d0ad1af456cd51e97d6356e3cc06260c8be453",
+      "verifiedCommit": "f32d246df50f1d53b5bed0507a015de2b2c370ab",
       "description": {
         "zh": "面向 DeepSeek Harness 的高性能 Rust N-API 加速引擎与会话优化套件 ｜ High-performance Rust N-API acceleration engine & session optimization suite for DeepSeek Harness",
         "en": "面向 DeepSeek Harness 的高性能 Rust N-API 加速引擎与会话优化套件 ｜ High-performance Rust N-API acceleration engine & session optimization suite for DeepSeek Harness"
@@ -546031,7 +546047,7 @@
         "tag": "v0.4.0",
         "publishedAt": "2026-12-21T09:46:05Z"
       },
-      "pushedAt": "2026-12-24T16:43:29Z",
+      "pushedAt": "2026-12-24T18:40:42Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -546040,7 +546056,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:omdsh-dev/dsh-rust-optimize#d8d0ad1af456cd51e97d6356e3cc06260c8be453",
+      "install": "dsh plugin --profile web add github:omdsh-dev/dsh-rust-optimize#f32d246df50f1d53b5bed0507a015de2b2c370ab",
       "profile": "web",
       "packageName": "dsh-rust-optimize",
       "archived": false,
@@ -557798,7 +557814,7 @@
       "name": "dsh-agent-business",
       "owner": "qinjiangban",
       "url": "https://github.com/qinjiangban/dsh-agent-business",
-      "verifiedCommit": "4a8b48caeb65c3a121e0ef2d7bf5cd1e753e2ea1",
+      "verifiedCommit": "99bec83cd492533e50d9f8dea0b37dfd583d9e2b",
       "description": {
         "zh": "DeepSeek Harness Plugin Agent Business / DSH插件-智能体商务",
         "en": "DeepSeek Harness Plugin Agent Business / DSH插件-智能体商务"
@@ -557818,7 +557834,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:qinjiangban/dsh-agent-business#4a8b48caeb65c3a121e0ef2d7bf5cd1e753e2ea1",
+      "install": "dsh plugin --profile web add github:qinjiangban/dsh-agent-business#99bec83cd492533e50d9f8dea0b37dfd583d9e2b",
       "profile": "web",
       "packageName": "dsh-agent-business",
       "archived": false,
@@ -564698,7 +564714,7 @@
         "tag": "v0.4.6",
         "publishedAt": "2026-11-19T04:14:13Z"
       },
-      "pushedAt": "2026-12-24T11:28:48Z",
+      "pushedAt": "2026-12-24T18:44:20Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -584799,7 +584815,7 @@
         "tag": "v1.7.5",
         "publishedAt": "2026-12-14T02:35:42Z"
       },
-      "pushedAt": "2026-12-14T02:34:26Z",
+      "pushedAt": "2026-12-24T17:50:15Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -587105,7 +587121,7 @@
       "name": "agent-lavatory",
       "owner": "Stormlittleliu",
       "url": "https://github.com/Stormlittleliu/agent-lavatory",
-      "verifiedCommit": "337246bbad521c4b5547bd18f9fd4b4def4c6045",
+      "verifiedCommit": "3df50fef7068ac0456ea4785de9ded78a23d6f17",
       "description": {
         "zh": "不要再让你的agent到处拉shit.md了",
         "en": "不要再让你的agent到处拉shit.md了"
@@ -587128,7 +587144,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Stormlittleliu/agent-lavatory#337246bbad521c4b5547bd18f9fd4b4def4c6045",
+      "install": "dsh plugin --profile web add github:Stormlittleliu/agent-lavatory#3df50fef7068ac0456ea4785de9ded78a23d6f17",
       "profile": "web",
       "packageName": "agent-lavatory",
       "archived": false,
@@ -590395,7 +590411,7 @@
       "name": "DClilt",
       "owner": "suzvka",
       "url": "https://github.com/suzvka/DClilt",
-      "verifiedCommit": "84d3392b76aba7a88b0ba612a2edfe8fed67cb4d",
+      "verifiedCommit": "48d88ff76823f93019ad293237a98a2120b5a87c",
       "description": {
         "zh": "SVS singing for chat agents: learn a MIDI score into a local song library, then let an agent inspect, edit and sing it. DeepSeek Harness is one adapter; the core is host-neutral.",
         "en": "SVS singing for chat agents: learn a MIDI score into a local song library, then let an agent inspect, edit and sing it. DeepSeek Harness is one adapter; the core is host-neutral."
@@ -590406,7 +590422,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T09:11:41Z",
+      "pushedAt": "2026-12-24T18:37:52Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -590415,7 +590431,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:suzvka/DClilt#84d3392b76aba7a88b0ba612a2edfe8fed67cb4d",
+      "install": "dsh plugin --profile web add github:suzvka/DClilt#48d88ff76823f93019ad293237a98a2120b5a87c",
       "profile": "web",
       "packageName": "dsh-dclilt",
       "archived": false,
@@ -595565,25 +595581,25 @@
       "icon": "https://avatars.githubusercontent.com/u/115891468?u=fd00fa8eab286f14a148a3256031bf5e9630dfbc&v=4"
     },
     {
-      "id": "TheStreamCode/dsh-memory",
-      "name": "dsh-memory",
+      "id": "TheStreamCode/dsh-prompt-enhancer",
+      "name": "dsh-prompt-enhancer",
       "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/dsh-memory",
-      "verifiedCommit": "952eea34431603670f36af26d4f20ae713331ae3",
+      "url": "https://github.com/TheStreamCode/dsh-prompt-enhancer",
+      "verifiedCommit": "71b96bd96898b3b25ce275c641bc31c7ae5d8898",
       "description": {
-        "zh": "Unofficial DeepSeek Harness plugin: curated cross-session memory with automatic prompt recall, search and editing.",
-        "en": "Unofficial DeepSeek Harness plugin: curated cross-session memory with automatic prompt recall, search and editing."
+        "zh": "Unofficial DeepSeek Harness plugin: enhance the chat draft with the selected model, edit or restore the system prompt, and pin a model from the Prompt Enhancer sidebar page.",
+        "en": "Unofficial DeepSeek Harness plugin: enhance the chat draft with the selected model, edit or restore the system prompt, and pin a model from the Prompt Enhancer sidebar page."
       },
-      "category": "memory",
+      "category": "model",
       "stars": 1,
-      "forks": 2,
+      "forks": 0,
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.3.0",
-        "publishedAt": "2026-12-21T21:34:35Z"
+        "tag": "v1.0.5",
+        "publishedAt": "2026-12-20T16:06:26Z"
       },
-      "pushedAt": "2026-12-23T13:43:00Z",
+      "pushedAt": "2026-12-23T11:05:31Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -595592,9 +595608,9 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-memory#952eea34431603670f36af26d4f20ae713331ae3",
+      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-prompt-enhancer#71b96bd96898b3b25ce275c641bc31c7ae5d8898",
       "profile": "web",
-      "packageName": "@thestreamcode/dsh-memory",
+      "packageName": "@thestreamcode/dsh-prompt-enhancer",
       "archived": false,
       "topics": [
         "deepseek",
@@ -595603,11 +595619,110 @@
         "deepseek-harness-plugin",
         "dsh",
         "dsh-plugin",
-        "memory",
-        "notes",
+        "prompt",
+        "prompt-engineering",
+        "prompt-enhancer",
+        "rewrite"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
+    },
+    {
+      "id": "TheStreamCode/dsh-search",
+      "name": "dsh-search",
+      "owner": "TheStreamCode",
+      "url": "https://github.com/TheStreamCode/dsh-search",
+      "verifiedCommit": "4815690a42a1ac9b0ffc92bb0456398acc76fa88",
+      "description": {
+        "zh": "Unofficial DeepSeek Harness plugin: free-first web search (Exa, Tavily, Brave, DuckDuckGo, Bing), weather and scholar tools, plus a settings page for API keys.",
+        "en": "Unofficial DeepSeek Harness plugin: free-first web search (Exa, Tavily, Brave, DuckDuckGo, Bing), weather and scholar tools, plus a settings page for API keys."
+      },
+      "category": "tools",
+      "stars": 1,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v1.2.2",
+        "publishedAt": "2026-12-20T16:06:27Z"
+      },
+      "pushedAt": "2026-12-23T11:05:32Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-search#4815690a42a1ac9b0ffc92bb0456398acc76fa88",
+      "profile": "web",
+      "packageName": "@thestreamcode/dsh-search",
+      "archived": false,
+      "topics": [
+        "bing",
+        "brave",
+        "deepseek",
+        "deepseek-ai",
+        "deepseek-harness",
+        "deepseek-harness-plugin",
+        "dsh",
+        "dsh-plugin",
+        "duckduckgo",
+        "exa",
+        "openalex",
         "plugin",
-        "prompt-memory",
-        "recall"
+        "scholar",
+        "search",
+        "tavily",
+        "weather",
+        "web-search"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
+    },
+    {
+      "id": "TheStreamCode/dsh-translator",
+      "name": "dsh-translator",
+      "owner": "TheStreamCode",
+      "url": "https://github.com/TheStreamCode/dsh-translator",
+      "verifiedCommit": "a79fe1d0a1dd5b97d89c35593d2808309f49fc63",
+      "description": {
+        "zh": "Unofficial DeepSeek Harness plugin: translate text between 187 languages with the active chat model, a searchable picker, streaming output and rolling history.",
+        "en": "Unofficial DeepSeek Harness plugin: translate text between 187 languages with the active chat model, a searchable picker, streaming output and rolling history."
+      },
+      "category": "model",
+      "stars": 1,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "v1.2.1",
+        "publishedAt": "2026-12-20T16:06:28Z"
+      },
+      "pushedAt": "2026-12-23T11:05:34Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-translator#a79fe1d0a1dd5b97d89c35593d2808309f49fc63",
+      "profile": "web",
+      "packageName": "@thestreamcode/dsh-translator",
+      "archived": false,
+      "topics": [
+        "deepseek",
+        "deepseek-ai",
+        "deepseek-harness",
+        "deepseek-harness-plugin",
+        "dsh",
+        "dsh-plugin",
+        "plugin",
+        "translation",
+        "translator",
+        "chinese",
+        "multilingual"
       ],
       "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
     },
@@ -604044,11 +604159,11 @@
       "icon": "https://avatars.githubusercontent.com/u/41428062?u=ea33fa508c2694def4c15e07b2d15c68ce4b096d&v=4"
     },
     {
-      "id": "ventisyn/dsh-plugin-besket",
-      "name": "dsh-plugin-besket",
+      "id": "ventisyn/dsh-plugin-basket",
+      "name": "dsh-plugin-basket",
       "owner": "ventisyn",
-      "url": "https://github.com/ventisyn/dsh-plugin-besket",
-      "verifiedCommit": "5980d5c4523c3d49d8401dc69a9e3df188f3406c",
+      "url": "https://github.com/ventisyn/dsh-plugin-basket",
+      "verifiedCommit": "5727c38ebc2051b16f8dff950156ca15e14baf69",
       "description": {
         "zh": "DSH 整合插件，包含功能：删除会话，删除单独一轮对话，显示一轮对话消耗的价格，重启和关闭实例以及自动审批门控",
         "en": "DSH 整合插件，包含功能：删除会话，删除单独一轮对话，显示一轮对话消耗的价格，重启和关闭实例以及自动审批门控"
@@ -604059,10 +604174,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "release/0.3.0-rc.4-v2.0.1",
-        "publishedAt": "2026-12-20T09:56:43Z"
+        "tag": "release/0.3.0-rc.5-v3.0.0",
+        "publishedAt": "2026-12-24T18:48:39Z"
       },
-      "pushedAt": "2026-12-20T09:56:37Z",
+      "pushedAt": "2026-12-24T18:48:51Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -604071,9 +604186,9 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:ventisyn/dsh-plugin-besket#5980d5c4523c3d49d8401dc69a9e3df188f3406c",
+      "install": "dsh plugin --profile web add github:ventisyn/dsh-plugin-basket#5727c38ebc2051b16f8dff950156ca15e14baf69",
       "profile": "web",
-      "packageName": "dsh-plugin-besket",
+      "packageName": "dsh-plugin-basket",
       "archived": false,
       "topics": [
         "deepseek-harness",
@@ -691705,7 +691820,7 @@
       "name": "Wakefile",
       "owner": "airkate36",
       "url": "https://github.com/airkate36/Wakefile",
-      "verifiedCommit": "f3b0ba58c32a7eb186d73ed2d4e60f347a321f5d",
+      "verifiedCommit": "370c304b0c0b61c2b114fe949763fea9375b4cc2",
       "description": {
         "zh": "Wakefile — file-first identity layer: identities, persona packs, session wake, anchors, and pluggable memory for AI chats.",
         "en": "Wakefile — file-first identity layer: identities, persona packs, session wake, anchors, and pluggable memory for AI chats."
@@ -691719,7 +691834,7 @@
         "tag": "v1.0.0",
         "publishedAt": "2026-12-17T11:18:21Z"
       },
-      "pushedAt": "2026-12-19T09:42:46Z",
+      "pushedAt": "2026-12-24T18:44:18Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -691728,7 +691843,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:airkate36/Wakefile#f3b0ba58c32a7eb186d73ed2d4e60f347a321f5d",
+      "install": "dsh plugin --profile web add github:airkate36/Wakefile#370c304b0c0b61c2b114fe949763fea9375b4cc2",
       "profile": "web",
       "packageName": "wakefile-core",
       "archived": false,
@@ -698510,7 +698625,7 @@
       "name": "dsh-prompt-overrides",
       "owner": "Allenyou1126",
       "url": "https://github.com/Allenyou1126/dsh-prompt-overrides",
-      "verifiedCommit": "830fdb3e1526749aee994423d2343f40b7dedad1",
+      "verifiedCommit": "3d7a1ecf41d4697369900ee56da5ecf1ea360dd4",
       "description": {
         "zh": "Override named system prompt sections from a DeepSeek Harness agent preset's Cordis configuration.",
         "en": "Override named system prompt sections from a DeepSeek Harness agent preset's Cordis configuration."
@@ -698524,7 +698639,7 @@
         "tag": "v0.1.0",
         "publishedAt": "2026-12-06T08:13:39Z"
       },
-      "pushedAt": "2026-12-12T17:31:49Z",
+      "pushedAt": "2026-12-24T18:09:39Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -698533,7 +698648,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Allenyou1126/dsh-prompt-overrides#830fdb3e1526749aee994423d2343f40b7dedad1",
+      "install": "dsh plugin --profile web add github:Allenyou1126/dsh-prompt-overrides#3d7a1ecf41d4697369900ee56da5ecf1ea360dd4",
       "profile": "web",
       "packageName": "dsh-prompt-overrides",
       "archived": false,
@@ -698552,7 +698667,7 @@
       "name": "dsh-pwa",
       "owner": "Allenyou1126",
       "url": "https://github.com/Allenyou1126/dsh-pwa",
-      "verifiedCommit": "2f9cd1c818b7cfaf7f9112d7cc664bad03e2eddc",
+      "verifiedCommit": "36d9e2273923344ed55e5d2bf5a0010fc822c674",
       "description": {
         "zh": "OIDC-safe PWA shell for DeepSeek Harness Web: service worker, offline fallback, installable app around the manifest DSH already ships.",
         "en": "OIDC-safe PWA shell for DeepSeek Harness Web: service worker, offline fallback, installable app around the manifest DSH already ships."
@@ -698563,7 +698678,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-12T17:31:55Z",
+      "pushedAt": "2026-12-24T18:09:07Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -698572,7 +698687,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Allenyou1126/dsh-pwa#2f9cd1c818b7cfaf7f9112d7cc664bad03e2eddc",
+      "install": "dsh plugin --profile web add github:Allenyou1126/dsh-pwa#36d9e2273923344ed55e5d2bf5a0010fc822c674",
       "profile": "web",
       "packageName": "dsh-pwa",
       "archived": false,
@@ -698662,52 +698777,6 @@
         "toast"
       ],
       "icon": "https://avatars.githubusercontent.com/u/52774093?v=4"
-    },
-    {
-      "id": "almaziphone/dsh-speech-to-text-ru",
-      "name": "dsh-speech-to-text-ru",
-      "owner": "almaziphone",
-      "url": "https://github.com/almaziphone/dsh-speech-to-text-ru",
-      "verifiedCommit": "ac4a4e41227ad0a5abf6ea23537e1f001fc6b5b7",
-      "description": {
-        "zh": "Local Russian speech recognition (GigaAM-v3) for DeepSeek Harness voice input — offline, CPU, MIT",
-        "en": "Local Russian speech recognition (GigaAM-v3) for DeepSeek Harness voice input — offline, CPU, MIT"
-      },
-      "category": "tools",
-      "stars": 0,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v0.1.0",
-        "publishedAt": "2026-11-01T06:55:16Z"
-      },
-      "pushedAt": "2026-11-01T07:29:35Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:almaziphone/dsh-speech-to-text-ru#ac4a4e41227ad0a5abf6ea23537e1f001fc6b5b7",
-      "profile": "web",
-      "packageName": "dsh-speech-to-text-ru",
-      "archived": false,
-      "topics": [
-        "deepseek-harness",
-        "dsh-bundle",
-        "dsh-plugin",
-        "gigaam",
-        "offline-asr",
-        "russian-asr",
-        "sherpa-onnx",
-        "speech-to-text",
-        "voice-input",
-        "whisper"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/38611294?u=8344f926f4e469f394d4f799e870be79460d8cc0&v=4"
     },
     {
       "id": "almazom/dsh-almazom-approve-escalate",
@@ -745779,7 +745848,7 @@
       "name": "multimedia-creation",
       "owner": "caogen1207",
       "url": "https://github.com/caogen1207/multimedia-creation",
-      "verifiedCommit": "b5562830e2c24a7f3397b5d0e445133ef52eb2aa",
+      "verifiedCommit": "cd657b8ca405011d27f3824f29b534c841c50fdd",
       "description": {
         "zh": "",
         "en": ""
@@ -745793,7 +745862,7 @@
         "tag": "v3.1.4",
         "publishedAt": "2026-12-19T09:49:15Z"
       },
-      "pushedAt": "2026-12-24T17:41:44Z",
+      "pushedAt": "2026-12-24T18:49:45Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -745802,7 +745871,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:caogen1207/multimedia-creation#b5562830e2c24a7f3397b5d0e445133ef52eb2aa",
+      "install": "dsh plugin --profile web add github:caogen1207/multimedia-creation#cd657b8ca405011d27f3824f29b534c841c50fdd",
       "profile": "web",
       "packageName": "dsh-qwen-studio-custom",
       "archived": false,
@@ -755753,7 +755822,7 @@
       "name": "dsh-project-steward",
       "owner": "chendb888",
       "url": "https://github.com/chendb888/dsh-project-steward",
-      "verifiedCommit": "00590ddfa7a6bc14ad2833a50b4afd4b4b95b7a7",
+      "verifiedCommit": "1104833d97aaff96264abb19098fa32be37ab86c",
       "description": {
         "zh": "Project Steward · 项目管家 — Manage releases, listings and operations for all your software projects like a department store (shelf, version & rollback, release workflow, analytics).",
         "en": "Project Steward · 项目管家 — Manage releases, listings and operations for all your software projects like a department store (shelf, version & rollback, release workflow, analytics)."
@@ -755764,10 +755833,10 @@
       "language": "JavaScript",
       "license": "",
       "latestRelease": {
-        "tag": "v0.2.16",
-        "publishedAt": "2026-12-23T15:27:32Z"
+        "tag": "v0.2.17",
+        "publishedAt": "2026-12-24T17:58:52Z"
       },
-      "pushedAt": "2026-12-23T15:27:31Z",
+      "pushedAt": "2026-12-24T17:58:52Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -755776,7 +755845,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:chendb888/dsh-project-steward#00590ddfa7a6bc14ad2833a50b4afd4b4b95b7a7",
+      "install": "dsh plugin --profile web add github:chendb888/dsh-project-steward#1104833d97aaff96264abb19098fa32be37ab86c",
       "profile": "web",
       "packageName": "@chendb888/dsh-project-steward",
       "archived": false,
@@ -773196,7 +773265,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T17:38:26Z",
+      "pushedAt": "2026-12-24T17:55:55Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -781699,6 +781768,38 @@
         "wpf"
       ],
       "icon": "https://avatars.githubusercontent.com/u/85170033?u=432fd520677c10a6a0c6068ac219a8d5e5b66d70&v=4"
+    },
+    {
+      "id": "Daoguang-Polimi/dsh-ski-pet",
+      "name": "dsh-ski-pet",
+      "owner": "Daoguang-Polimi",
+      "url": "https://github.com/Daoguang-Polimi/dsh-ski-pet",
+      "verifiedCommit": "320c69997dafd9602984a703aacd978f82d36cdc",
+      "description": {
+        "zh": "",
+        "en": ""
+      },
+      "category": "fun",
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": null,
+      "pushedAt": "2026-12-23T06:16:52Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:Daoguang-Polimi/dsh-ski-pet#320c69997dafd9602984a703aacd978f82d36cdc",
+      "profile": "web",
+      "packageName": "dsh-ski-pet",
+      "archived": false,
+      "topics": [],
+      "icon": "https://avatars.githubusercontent.com/u/59913474?v=4"
     },
     {
       "id": "daoing/dsh-daoing-memory",
@@ -817823,7 +817924,7 @@
       "name": "dsh-fleet-mesh",
       "owner": "emiltsoi",
       "url": "https://github.com/emiltsoi/dsh-fleet-mesh",
-      "verifiedCommit": "5b97b76a6c1b65dcebd23b0251f88b7f147867e6",
+      "verifiedCommit": "77f6e494996e1ea51fbb1897e53c781f3b2cb027",
       "description": {
         "zh": "Session-aware mesh relay for DSH agents — Ed25519-signed receive route, delivery policy, outbound tools, and registry client libraries.",
         "en": "Session-aware mesh relay for DSH agents — Ed25519-signed receive route, delivery policy, outbound tools, and registry client libraries."
@@ -817834,10 +817935,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v0.6.1",
-        "publishedAt": "2026-12-24T17:31:14Z"
+        "tag": "v0.7.0",
+        "publishedAt": "2026-12-24T18:30:52Z"
       },
-      "pushedAt": "2026-12-24T17:31:04Z",
+      "pushedAt": "2026-12-24T18:30:45Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -817846,7 +817947,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:emiltsoi/dsh-fleet-mesh#5b97b76a6c1b65dcebd23b0251f88b7f147867e6",
+      "install": "dsh plugin --profile web add github:emiltsoi/dsh-fleet-mesh#77f6e494996e1ea51fbb1897e53c781f3b2cb027",
       "profile": "web",
       "packageName": "dsh-fleet-mesh",
       "archived": false,
@@ -826132,7 +826233,7 @@
       "name": "dsh-yufan",
       "owner": "fancyLVvictor",
       "url": "https://github.com/fancyLVvictor/dsh-yufan",
-      "verifiedCommit": "7d94062c46d82510d44e37afeed86302a9bf6d0a",
+      "verifiedCommit": "509de52649ed645e109470189b26364c5e982811",
       "description": {
         "zh": "Read-only token metering and local cost estimates for DeepSeek Harness.",
         "en": "Read-only token metering and local cost estimates for DeepSeek Harness."
@@ -826152,7 +826253,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:fancyLVvictor/dsh-yufan#7d94062c46d82510d44e37afeed86302a9bf6d0a",
+      "install": "dsh plugin --profile web add github:fancyLVvictor/dsh-yufan#509de52649ed645e109470189b26364c5e982811",
       "profile": "web",
       "packageName": "dsh-yufan",
       "archived": false,
@@ -837086,7 +837187,7 @@
         "tag": "v2.5.1",
         "publishedAt": "2026-12-10T09:59:58Z"
       },
-      "pushedAt": "2026-12-10T09:59:48Z",
+      "pushedAt": "2026-12-24T18:10:31Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -840503,7 +840604,7 @@
       "name": "dsh-opencode-quota-panel",
       "owner": "Flem83",
       "url": "https://github.com/Flem83/dsh-opencode-quota-panel",
-      "verifiedCommit": "58ebec37fbba9e7187477281a0ee4ef50bed8d36",
+      "verifiedCommit": "161a4e7087c52a0ada2dd87ef25e0d34b8d2ca50",
       "description": {
         "zh": "DSH plugin: OpenCode Go subscription quota (5h/weekly/monthly) in the DSH Web UI · 在 DSH 网页界面显示 OpenCode Go 订阅额度",
         "en": "DSH plugin: OpenCode Go subscription quota (5h/weekly/monthly) in the DSH Web UI · 在 DSH 网页界面显示 OpenCode Go 订阅额度"
@@ -840517,7 +840618,7 @@
         "tag": "v1.1.0",
         "publishedAt": "2026-12-24T16:45:26Z"
       },
-      "pushedAt": "2026-12-24T16:26:57Z",
+      "pushedAt": "2026-12-24T18:31:08Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -840526,7 +840627,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:Flem83/dsh-opencode-quota-panel#58ebec37fbba9e7187477281a0ee4ef50bed8d36",
+      "install": "dsh plugin --profile web add github:Flem83/dsh-opencode-quota-panel#161a4e7087c52a0ada2dd87ef25e0d34b8d2ca50",
       "profile": "web",
       "packageName": "dsh-opencode-quota-panel",
       "archived": false,
@@ -841085,6 +841186,38 @@
         "memory",
         "rag"
       ],
+      "icon": "https://avatars.githubusercontent.com/u/208802564?v=4"
+    },
+    {
+      "id": "fly-yan/dsh-memory-tencentdb",
+      "name": "dsh-memory-tencentdb",
+      "owner": "fly-yan",
+      "url": "https://github.com/fly-yan/dsh-memory-tencentdb",
+      "verifiedCommit": "e866648fea81d290a4949164b5ba86fcd25cbe72",
+      "description": {
+        "zh": "TencentDB Agent Memory (L0-L3 long-term memory) plugin for DeepSeek Harness: auto-capture, auto-recall, persona injection and memory tools over a local/remote Memory Gateway",
+        "en": "TencentDB Agent Memory (L0-L3 long-term memory) plugin for DeepSeek Harness: auto-capture, auto-recall, persona injection and memory tools over a local/remote Memory Gateway"
+      },
+      "category": "memory",
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "NOASSERTION",
+      "latestRelease": null,
+      "pushedAt": "2026-12-15T04:33:34Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:fly-yan/dsh-memory-tencentdb#e866648fea81d290a4949164b5ba86fcd25cbe72",
+      "profile": "web",
+      "packageName": "@local/memory-tencentdb",
+      "archived": false,
+      "topics": [],
       "icon": "https://avatars.githubusercontent.com/u/208802564?v=4"
     },
     {
@@ -879397,7 +879530,7 @@
       "name": "dsh-decision",
       "owner": "hccccc01333",
       "url": "https://github.com/hccccc01333/dsh-decision",
-      "verifiedCommit": "cc730c11bf23a4f3507484c620a1248404fb1f30",
+      "verifiedCommit": "cb410b8e6f4bbe7bf919b1bbaf3db8906e3bde48",
       "description": {
         "zh": "DSH Decision: make AI's implicit choices visible — preflight before sending, evidence-backed review after the answer, next-turn revision and high-risk tool checkpoints for DeepSeek Harness. Quiet on pure Q&A.",
         "en": "DSH Decision: make AI's implicit choices visible — preflight before sending, evidence-backed review after the answer, next-turn revision and high-risk tool checkpoints for DeepSeek Harness. Quiet on pure Q&A."
@@ -879408,10 +879541,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v2.12.0",
-        "publishedAt": "2026-12-24T10:58:48Z"
+        "tag": "v2.12.1",
+        "publishedAt": "2026-12-24T18:34:54Z"
       },
-      "pushedAt": "2026-12-24T15:28:39Z",
+      "pushedAt": "2026-12-24T18:36:36Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -879420,7 +879553,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:hccccc01333/dsh-decision#cc730c11bf23a4f3507484c620a1248404fb1f30",
+      "install": "dsh plugin --profile web add github:hccccc01333/dsh-decision#cb410b8e6f4bbe7bf919b1bbaf3db8906e3bde48",
       "profile": "web",
       "packageName": "@rainfun/dsh-decision",
       "archived": false,
@@ -926755,7 +926888,7 @@
       "name": "dsh-archive-delete",
       "owner": "jiangyu2233",
       "url": "https://github.com/jiangyu2233/dsh-archive-delete",
-      "verifiedCommit": "a2bce38c4b7797b4b91c6d85561c9c9d4380c2ce",
+      "verifiedCommit": "3a4d74c2b252927b3cf3384b4f709a6592ebfb91",
       "description": {
         "zh": "DeepSeek Harness plugin: adds a sidebar delete button and /delete-archived for permanently deleting sessions.",
         "en": "DeepSeek Harness plugin: adds a sidebar delete button and /delete-archived for permanently deleting sessions."
@@ -926766,10 +926899,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v0.2.0",
-        "publishedAt": "2026-12-24T16:04:09Z"
+        "tag": "v0.2.1",
+        "publishedAt": "2026-12-24T18:39:22Z"
       },
-      "pushedAt": "2026-12-24T16:04:09Z",
+      "pushedAt": "2026-12-24T18:39:21Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -926778,7 +926911,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:jiangyu2233/dsh-archive-delete#a2bce38c4b7797b4b91c6d85561c9c9d4380c2ce",
+      "install": "dsh plugin --profile web add github:jiangyu2233/dsh-archive-delete#3a4d74c2b252927b3cf3384b4f709a6592ebfb91",
       "profile": "web",
       "packageName": "dsh-archive-delete",
       "archived": false,
@@ -968245,7 +968378,7 @@
       "name": "dsh-model-agents-md",
       "owner": "lanshan114514",
       "url": "https://github.com/lanshan114514/dsh-model-agents-md",
-      "verifiedCommit": "44fb195e2de1490c69a86081ac737c36ebb5c407",
+      "verifiedCommit": "06bc7ad81effa52c1f42c408a317a04e898dcbc8",
       "description": {
         "zh": "Load model-specific AGENTS.md instruction files dynamically based on the active provider and model.",
         "en": "Load model-specific AGENTS.md instruction files dynamically based on the active provider and model."
@@ -968256,10 +968389,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.0.1",
-        "publishedAt": "2026-12-11T17:54:21Z"
+        "tag": "v1.0.2",
+        "publishedAt": "2026-12-24T18:18:32Z"
       },
-      "pushedAt": "2026-12-11T17:54:08Z",
+      "pushedAt": "2026-12-24T18:18:15Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -968268,7 +968401,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:lanshan114514/dsh-model-agents-md#44fb195e2de1490c69a86081ac737c36ebb5c407",
+      "install": "dsh plugin --profile web add github:lanshan114514/dsh-model-agents-md#06bc7ad81effa52c1f42c408a317a04e898dcbc8",
       "profile": "web",
       "packageName": "dsh-model-agents-md",
       "archived": false,
@@ -971894,7 +972027,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T12:55:52Z",
+      "pushedAt": "2026-12-24T17:52:32Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -971994,7 +972127,7 @@
       "name": "dsh-context-forgetting",
       "owner": "LDyty",
       "url": "https://github.com/LDyty/dsh-context-forgetting",
-      "verifiedCommit": "07276438bc7bd209f1cab8f0029ca4d0f158f0fe",
+      "verifiedCommit": "b765a3b4aca012e635626a285acbd66a0c10269e",
       "description": {
         "zh": "面向 DeepSeek Harness 的模型驱动上下文遗忘插件：forget 工具、精炼记忆与每轮开始提醒。需要打 DSH 宿主补丁，不是装上即用的插件。",
         "en": "面向 DeepSeek Harness 的模型驱动上下文遗忘插件：forget 工具、精炼记忆与每轮开始提醒。需要打 DSH 宿主补丁，不是装上即用的插件。"
@@ -972005,7 +972138,7 @@
       "language": "JavaScript",
       "license": "NOASSERTION",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T16:56:28Z",
+      "pushedAt": "2026-12-24T18:11:43Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -972014,7 +972147,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:LDyty/dsh-context-forgetting#07276438bc7bd209f1cab8f0029ca4d0f158f0fe",
+      "install": "dsh plugin --profile web add github:LDyty/dsh-context-forgetting#b765a3b4aca012e635626a285acbd66a0c10269e",
       "profile": "web",
       "packageName": "dsh-context-forgetting",
       "archived": false,
@@ -979903,7 +980036,7 @@
       "name": "dsh-doclib",
       "owner": "lerwa2025-a11y",
       "url": "https://github.com/lerwa2025-a11y/dsh-doclib",
-      "verifiedCommit": "a709ec504135216d04c3d7ef824f03d064822941",
+      "verifiedCommit": "4abb66a12dde288e9adae5f4c07a173a9391ddf5",
       "description": {
         "zh": "DSH 工作台插件：一个插件、一个页面——素材区/文案区/写作区三板块（文件读写 md/图片/音视频/电子书、实时预览编辑、历史版本、稿件状态、长篇项目结构），右栏自带文案助手与写作助手两个预设",
         "en": "DSH 工作台插件：一个插件、一个页面——素材区/文案区/写作区三板块（文件读写 md/图片/音视频/电子书、实时预览编辑、历史版本、稿件状态、长篇项目结构），右栏自带文案助手与写作助手两个预设"
@@ -979914,7 +980047,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-23T12:34:50Z",
+      "pushedAt": "2026-12-24T18:13:49Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -979923,7 +980056,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:lerwa2025-a11y/dsh-doclib#a709ec504135216d04c3d7ef824f03d064822941",
+      "install": "dsh plugin --profile web add github:lerwa2025-a11y/dsh-doclib#4abb66a12dde288e9adae5f4c07a173a9391ddf5",
       "profile": "web",
       "packageName": "dsh-doclib",
       "archived": false,
@@ -981826,6 +981959,38 @@
         "dsh-plugin"
       ],
       "icon": "https://avatars.githubusercontent.com/u/317602178?u=e10f75f6557ea892b83d79676ad1da9bfc789abe&v=4"
+    },
+    {
+      "id": "LHF198/dsh-tab-predict",
+      "name": "dsh-tab-predict",
+      "owner": "LHF198",
+      "url": "https://github.com/LHF198/dsh-tab-predict",
+      "verifiedCommit": "fe27ffdc7c5ee6047870595e2b6add5c55419f1a",
+      "description": {
+        "zh": "Codex-style dual-layer Tab intent predictor & prompt autocomplete for DeepSeek Harness (DSH)",
+        "en": "Codex-style dual-layer Tab intent predictor & prompt autocomplete for DeepSeek Harness (DSH)"
+      },
+      "category": "tools",
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "Apache-2.0",
+      "latestRelease": null,
+      "pushedAt": "2026-12-24T12:47:58Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:LHF198/dsh-tab-predict#fe27ffdc7c5ee6047870595e2b6add5c55419f1a",
+      "profile": "web",
+      "packageName": "@joe0001/dsh-tab-predict",
+      "archived": false,
+      "topics": [],
+      "icon": "https://avatars.githubusercontent.com/u/251489319?u=41dca52f3e5c02dda03764e7339c266eb8ae90b9&v=4"
     },
     {
       "id": "lhf6623/dsh-proxy-config",
@@ -1052791,7 +1052956,7 @@
       "name": "dsh-jiajia-hippocampus",
       "owner": "minranzhong",
       "url": "https://github.com/minranzhong/dsh-jiajia-hippocampus",
-      "verifiedCommit": "8699a6761c71ad709ef47c4d7aefd6758f566d28",
+      "verifiedCommit": "8d2d1a171bad5328d0d2cded0296515cd297b3a8",
       "description": {
         "zh": "给 AI 的长期记忆坐标：本地、可追溯、带原文出处；27 个子命令 + 952 词×9 把词级文学尺｜Local-first memory coordinates for AI with citations. MIT.",
         "en": "给 AI 的长期记忆坐标：本地、可追溯、带原文出处；27 个子命令 + 952 词×9 把词级文学尺｜Local-first memory coordinates for AI with citations. MIT."
@@ -1052802,10 +1052967,10 @@
       "language": "Python",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.1.0",
-        "publishedAt": "2026-12-22T14:23:42Z"
+        "tag": "v1.2.0",
+        "publishedAt": "2026-12-24T18:43:33Z"
       },
-      "pushedAt": "2026-12-22T14:39:36Z",
+      "pushedAt": "2026-12-24T18:43:24Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1052814,7 +1052979,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:minranzhong/dsh-jiajia-hippocampus#8699a6761c71ad709ef47c4d7aefd6758f566d28",
+      "install": "dsh plugin --profile web add github:minranzhong/dsh-jiajia-hippocampus#8d2d1a171bad5328d0d2cded0296515cd297b3a8",
       "profile": "web",
       "packageName": "dsh-jiajia-hippo1",
       "archived": false,
@@ -1082084,10 +1082249,10 @@
       "language": "JavaScript",
       "license": "",
       "latestRelease": {
-        "tag": "v0.5.4",
-        "publishedAt": "2026-12-24T16:38:10Z"
+        "tag": "v0.5.6",
+        "publishedAt": "2026-12-24T17:44:41Z"
       },
-      "pushedAt": "2026-12-24T16:38:08Z",
+      "pushedAt": "2026-12-24T17:44:33Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1089248,7 +1089413,7 @@
       "name": "dsh-meow",
       "owner": "nonmean",
       "url": "https://github.com/nonmean/dsh-meow",
-      "verifiedCommit": "05871a44f82e6f1e9118587d170e3e8296f73b72",
+      "verifiedCommit": "a1077ab0209d9d488c042ed204c4ef4b8ca5ad7f",
       "description": {
         "zh": "DSH web plugin: a synthesized meow sound when the harness needs confirmation, needs input, hits an error, or finishes a turn, with a Settings enable/disable toggle.",
         "en": "DSH web plugin: a synthesized meow sound when the harness needs confirmation, needs input, hits an error, or finishes a turn, with a Settings enable/disable toggle."
@@ -1089259,7 +1089424,7 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-13T22:18:40Z",
+      "pushedAt": "2026-12-24T18:06:41Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1089268,7 +1089433,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:nonmean/dsh-meow#05871a44f82e6f1e9118587d170e3e8296f73b72",
+      "install": "dsh plugin --profile web add github:nonmean/dsh-meow#a1077ab0209d9d488c042ed204c4ef4b8ca5ad7f",
       "profile": "web",
       "packageName": "dsh-meow",
       "archived": false,
@@ -1094172,7 +1094337,7 @@
       "name": "dsh-sidebar-memo",
       "owner": "okmaybach",
       "url": "https://github.com/okmaybach/dsh-sidebar-memo",
-      "verifiedCommit": "e5a005c45a289fe3b8d98e52fc06973b00548773",
+      "verifiedCommit": "d17a34ec3626c7580d93975824ab15127adf2687",
       "description": {
         "zh": "DeepSeek Harness 侧栏备忘录：按 DDL 自动排序的待办、随时记录创新点，并在侧栏底部显示最近一条待办。",
         "en": "DeepSeek Harness 侧栏备忘录：按 DDL 自动排序的待办、随时记录创新点，并在侧栏底部显示最近一条待办。"
@@ -1094183,10 +1094348,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v1.2.0",
-        "publishedAt": "2026-12-24T12:49:50Z"
+        "tag": "v1.3.0",
+        "publishedAt": "2026-12-24T18:34:57Z"
       },
-      "pushedAt": "2026-12-24T12:58:38Z",
+      "pushedAt": "2026-12-24T18:34:49Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1094195,7 +1094360,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:okmaybach/dsh-sidebar-memo#e5a005c45a289fe3b8d98e52fc06973b00548773",
+      "install": "dsh plugin --profile web add github:okmaybach/dsh-sidebar-memo#d17a34ec3626c7580d93975824ab15127adf2687",
       "profile": "web",
       "packageName": "dsh-sidebar-memo",
       "archived": false,
@@ -1135723,7 +1135888,7 @@
       "name": "dsh-my-prompt",
       "owner": "RayW999",
       "url": "https://github.com/RayW999/dsh-my-prompt",
-      "verifiedCommit": "2e3114957e543211c5289b774c6bf4fe5ee01202",
+      "verifiedCommit": "27765d60bfbd92a78082b7aaed01e6d33f4336c2",
       "description": {
         "zh": "A private prompt archive for DeepSeek Harness: search, browse, copy and organize every prompt across your DSH sessions.",
         "en": "A private prompt archive for DeepSeek Harness: search, browse, copy and organize every prompt across your DSH sessions."
@@ -1135734,7 +1135899,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T07:37:47Z",
+      "pushedAt": "2026-12-24T18:28:11Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1135743,7 +1135908,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:RayW999/dsh-my-prompt#2e3114957e543211c5289b774c6bf4fe5ee01202",
+      "install": "dsh plugin --profile web add github:RayW999/dsh-my-prompt#27765d60bfbd92a78082b7aaed01e6d33f4336c2",
       "profile": "web",
       "packageName": "dsh-my-prompt",
       "archived": false,
@@ -1152835,7 +1153000,7 @@
       "name": "dsh-session-manager-enhanced",
       "owner": "SangonomiyaSomi",
       "url": "https://github.com/SangonomiyaSomi/dsh-session-manager-enhanced",
-      "verifiedCommit": "41710775b435a2c8174bbc6a4356c0261e91bb7c",
+      "verifiedCommit": "82af80359afc1d6916dfd65b807701cbf0bebea8",
       "description": {
         "zh": "用于 DeepSeek Harness 的增强版会话管理插件",
         "en": "用于 DeepSeek Harness 的增强版会话管理插件"
@@ -1152846,10 +1153011,10 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": {
-        "tag": "v0.3.3",
-        "publishedAt": "2026-12-24T11:07:11Z"
+        "tag": "v0.4.1",
+        "publishedAt": "2026-12-24T18:29:19Z"
       },
-      "pushedAt": "2026-12-24T14:58:23Z",
+      "pushedAt": "2026-12-24T18:29:04Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1152858,7 +1153023,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:SangonomiyaSomi/dsh-session-manager-enhanced#41710775b435a2c8174bbc6a4356c0261e91bb7c",
+      "install": "dsh plugin --profile web add github:SangonomiyaSomi/dsh-session-manager-enhanced#82af80359afc1d6916dfd65b807701cbf0bebea8",
       "profile": "web",
       "packageName": "dsh-session-manager-enhanced",
       "archived": false,
@@ -1162683,7 +1162848,7 @@
       "name": "shashani-factory",
       "owner": "shashanihumanth",
       "url": "https://github.com/shashanihumanth/shashani-factory",
-      "verifiedCommit": "01f06091610d73b791e2b3686a4d30c6fef919f9",
+      "verifiedCommit": "4d2b4eab842de80e7f7b33e1200dc2a5d83a5f55",
       "description": {
         "zh": "Turn DeepSeek Harness into a software factory.",
         "en": "Turn DeepSeek Harness into a software factory."
@@ -1162694,7 +1162859,7 @@
       "language": "TypeScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T17:09:03Z",
+      "pushedAt": "2026-12-24T18:47:11Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1162703,7 +1162868,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:shashanihumanth/shashani-factory#01f06091610d73b791e2b3686a4d30c6fef919f9",
+      "install": "dsh plugin --profile web add github:shashanihumanth/shashani-factory#4d2b4eab842de80e7f7b33e1200dc2a5d83a5f55",
       "profile": "web",
       "packageName": "shashani-factory",
       "archived": false,
@@ -1195230,7 +1195395,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T16:24:58Z",
+      "pushedAt": "2026-12-24T18:41:45Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1203532,7 +1203697,7 @@
         "tag": "v1.0.0",
         "publishedAt": "2026-12-20T12:16:39Z"
       },
-      "pushedAt": "2026-12-24T17:40:02Z",
+      "pushedAt": "2026-12-24T18:00:24Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1207041,7 +1207206,7 @@
       "name": "agent-mesh",
       "owner": "tanson515",
       "url": "https://github.com/tanson515/agent-mesh",
-      "verifiedCommit": "b2550dce7bf4d37e6166770692e8edaadb4a929c",
+      "verifiedCommit": "a37e87e85cc398c62087e827732f87828c70eb42",
       "description": {
         "zh": "Any agent, any machine: dispatch tasks to DSH, opencode, Hermes or Codex - local or across machines - over one HTTP API.",
         "en": "Any agent, any machine: dispatch tasks to DSH, opencode, Hermes or Codex - local or across machines - over one HTTP API."
@@ -1207055,7 +1207220,7 @@
         "tag": "v0.2.0",
         "publishedAt": "2026-12-23T09:27:43Z"
       },
-      "pushedAt": "2026-12-23T09:27:39Z",
+      "pushedAt": "2026-12-24T18:30:22Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1207064,7 +1207229,7 @@
         "patch": "exists",
         "installation": "not_tested"
       },
-      "install": "dsh plugin --profile web add github:tanson515/agent-mesh#b2550dce7bf4d37e6166770692e8edaadb4a929c",
+      "install": "dsh plugin --profile web add github:tanson515/agent-mesh#a37e87e85cc398c62087e827732f87828c70eb42",
       "profile": "web",
       "packageName": "@tanson515/agent-mesh",
       "archived": false,
@@ -1217708,152 +1217873,6 @@
         "dsh-community"
       ],
       "icon": "https://avatars.githubusercontent.com/u/105898497?v=4"
-    },
-    {
-      "id": "TheStreamCode/dsh-prompt-enhancer",
-      "name": "dsh-prompt-enhancer",
-      "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/dsh-prompt-enhancer",
-      "verifiedCommit": "71b96bd96898b3b25ce275c641bc31c7ae5d8898",
-      "description": {
-        "zh": "Unofficial DeepSeek Harness plugin: enhance the chat draft with the selected model, edit or restore the system prompt, and pin a model from the Prompt Enhancer sidebar page.",
-        "en": "Unofficial DeepSeek Harness plugin: enhance the chat draft with the selected model, edit or restore the system prompt, and pin a model from the Prompt Enhancer sidebar page."
-      },
-      "category": "model",
-      "stars": 0,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v1.0.5",
-        "publishedAt": "2026-12-20T16:06:26Z"
-      },
-      "pushedAt": "2026-12-23T11:05:31Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-prompt-enhancer#71b96bd96898b3b25ce275c641bc31c7ae5d8898",
-      "profile": "web",
-      "packageName": "@thestreamcode/dsh-prompt-enhancer",
-      "archived": false,
-      "topics": [
-        "deepseek",
-        "deepseek-ai",
-        "deepseek-harness",
-        "deepseek-harness-plugin",
-        "dsh",
-        "dsh-plugin",
-        "prompt",
-        "prompt-engineering",
-        "prompt-enhancer",
-        "rewrite"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
-    },
-    {
-      "id": "TheStreamCode/dsh-search",
-      "name": "dsh-search",
-      "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/dsh-search",
-      "verifiedCommit": "4815690a42a1ac9b0ffc92bb0456398acc76fa88",
-      "description": {
-        "zh": "Unofficial DeepSeek Harness plugin: free-first web search (Exa, Tavily, Brave, DuckDuckGo, Bing), weather and scholar tools, plus a settings page for API keys.",
-        "en": "Unofficial DeepSeek Harness plugin: free-first web search (Exa, Tavily, Brave, DuckDuckGo, Bing), weather and scholar tools, plus a settings page for API keys."
-      },
-      "category": "tools",
-      "stars": 0,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v1.2.2",
-        "publishedAt": "2026-12-20T16:06:27Z"
-      },
-      "pushedAt": "2026-12-23T11:05:32Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-search#4815690a42a1ac9b0ffc92bb0456398acc76fa88",
-      "profile": "web",
-      "packageName": "@thestreamcode/dsh-search",
-      "archived": false,
-      "topics": [
-        "bing",
-        "brave",
-        "deepseek",
-        "deepseek-ai",
-        "deepseek-harness",
-        "deepseek-harness-plugin",
-        "dsh",
-        "dsh-plugin",
-        "duckduckgo",
-        "exa",
-        "openalex",
-        "plugin",
-        "scholar",
-        "search",
-        "tavily",
-        "weather",
-        "web-search"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
-    },
-    {
-      "id": "TheStreamCode/dsh-translator",
-      "name": "dsh-translator",
-      "owner": "TheStreamCode",
-      "url": "https://github.com/TheStreamCode/dsh-translator",
-      "verifiedCommit": "a79fe1d0a1dd5b97d89c35593d2808309f49fc63",
-      "description": {
-        "zh": "Unofficial DeepSeek Harness plugin: translate text between 187 languages with the active chat model, a searchable picker, streaming output and rolling history.",
-        "en": "Unofficial DeepSeek Harness plugin: translate text between 187 languages with the active chat model, a searchable picker, streaming output and rolling history."
-      },
-      "category": "model",
-      "stars": 0,
-      "forks": 0,
-      "language": "JavaScript",
-      "license": "MIT",
-      "latestRelease": {
-        "tag": "v1.2.1",
-        "publishedAt": "2026-12-20T16:06:28Z"
-      },
-      "pushedAt": "2026-12-23T11:05:34Z",
-      "addedAt": null,
-      "source": "discovered",
-      "trustLevel": "manifest_verified",
-      "verification": {
-        "manifest": "shape_validated",
-        "patch": "exists",
-        "installation": "not_tested"
-      },
-      "install": "dsh plugin --profile web add github:TheStreamCode/dsh-translator#a79fe1d0a1dd5b97d89c35593d2808309f49fc63",
-      "profile": "web",
-      "packageName": "@thestreamcode/dsh-translator",
-      "archived": false,
-      "topics": [
-        "deepseek",
-        "deepseek-ai",
-        "deepseek-harness",
-        "deepseek-harness-plugin",
-        "dsh",
-        "dsh-plugin",
-        "plugin",
-        "translation",
-        "translator",
-        "chinese",
-        "multilingual"
-      ],
-      "icon": "https://avatars.githubusercontent.com/u/163041857?u=525d00338d0ec4d0fef4b3af4c59a2921d0708e2&v=4"
     },
     {
       "id": "TheTao-xt/dsh-composer-shot",
@@ -1336897,6 +1336916,43 @@
       "icon": "https://avatars.githubusercontent.com/u/220616618?u=3990ccf7fe4772ede6b25619818d490c41a61252&v=4"
     },
     {
+      "id": "XiaoleC05/dsh-workbench",
+      "name": "dsh-workbench",
+      "owner": "XiaoleC05",
+      "url": "https://github.com/XiaoleC05/dsh-workbench",
+      "verifiedCommit": "d26a9c490604ae4a158fc8e69c71ed2ae6c8d079",
+      "description": {
+        "zh": "Self-developed DSH plugin workbench: unified entry, versions, switches and GitHub Release updates.",
+        "en": "Self-developed DSH plugin workbench: unified entry, versions, switches and GitHub Release updates."
+      },
+      "category": "dev",
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": {
+        "tag": "workbench-v0.6.0",
+        "publishedAt": "2026-12-20T01:07:33Z"
+      },
+      "pushedAt": "2026-12-20T01:07:33Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:XiaoleC05/dsh-workbench#d26a9c490604ae4a158fc8e69c71ed2ae6c8d079",
+      "profile": "web",
+      "packageName": "dsh-workbench",
+      "archived": false,
+      "topics": [
+        "dsh-plugin"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/220616618?u=3990ccf7fe4772ede6b25619818d490c41a61252&v=4"
+    },
+    {
       "id": "Xiaoli-Asuna/dsh-theme-endfield-style",
       "name": "dsh-theme-endfield-style",
       "owner": "Xiaoli-Asuna",
@@ -1356932,6 +1356988,52 @@
         "pixel-art"
       ],
       "icon": "https://avatars.githubusercontent.com/u/293018674?v=4"
+    },
+    {
+      "id": "xxg-z/dsh-lecture-script",
+      "name": "dsh-lecture-script",
+      "owner": "xxg-z",
+      "url": "https://github.com/xxg-z/dsh-lecture-script",
+      "verifiedCommit": "bdd5ad831845bae5f3d06fbbaf8c61d96f28972b",
+      "description": {
+        "zh": "🎓 DeepSeek Harness plugin: upload a PPT and get a complete, slide-by-slide lecture script in a university lecturer's voice. Reads every slide's text, tables, charts and speaker notes, then writes each page as a lecture. No prompt writing, no extra API key. 上传 PPT，逐页生成大学老师授课口吻的完整授课文稿。",
+        "en": "🎓 DeepSeek Harness plugin: upload a PPT and get a complete, slide-by-slide lecture script in a university lecturer's voice. Reads every slide's text, tables, charts and speaker notes, then writes each page as a lecture. No prompt writing, no extra API key. 上传 PPT，逐页生成大学老师授课口吻的完整授课文稿。"
+      },
+      "category": "tools",
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript",
+      "license": "MIT",
+      "latestRelease": null,
+      "pushedAt": "2026-12-24T18:28:39Z",
+      "addedAt": null,
+      "source": "discovered",
+      "trustLevel": "manifest_verified",
+      "verification": {
+        "manifest": "shape_validated",
+        "patch": "exists",
+        "installation": "not_tested"
+      },
+      "install": "dsh plugin --profile web add github:xxg-z/dsh-lecture-script#bdd5ad831845bae5f3d06fbbaf8c61d96f28972b",
+      "profile": "web",
+      "packageName": "dsh-lecture-script",
+      "archived": false,
+      "topics": [
+        "ai-teacher",
+        "deepseek",
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "education",
+        "lecture",
+        "plugin",
+        "powerpoint",
+        "ppt",
+        "pptx",
+        "teaching",
+        "lecture-script"
+      ],
+      "icon": "https://avatars.githubusercontent.com/u/255682404?u=200249618d2e1bb513bb83de74c88d28c44524b1&v=4"
     },
     {
       "id": "XXGJ666/dsh-feiyu-affinity",
@@ -1391551,7 +1391653,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T15:19:43Z",
+      "pushedAt": "2026-12-24T17:56:04Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1391621,7 +1391723,7 @@
       "language": "JavaScript",
       "license": "MIT",
       "latestRelease": null,
-      "pushedAt": "2026-12-24T15:24:44Z",
+      "pushedAt": "2026-12-24T18:50:16Z",
       "addedAt": null,
       "source": "discovered",
       "trustLevel": "manifest_verified",
@@ -1410352,7 +1410454,7 @@
       "category": "model",
       "stars": 0,
       "forks": 0,
-      "language": "JavaScript",
+      "language": "TypeScript",
       "license": "NOASSERTION",
       "latestRelease": {
         "tag": "v0.8.0",
