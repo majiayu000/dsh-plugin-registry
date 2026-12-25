@@ -16925,6 +16925,19 @@
       "install": "dsh plugin --profile web add https://github.com/IPADS-SAI/openskydive/archive/e91e859e18a2d9a70f8b62eebeace7e47c9086e4.tar.gz",
       "icon": "https://github.com/IPADS-SAI.png?size=96",
       "added": "2026-12-23"
+    },
+    {
+      "id": "ReefRuan/tonerelay-portal#dsh",
+      "name": "tonerelay-portal#dsh",
+      "url": "https://github.com/ReefRuan/tonerelay-portal/tree/main/connectors/dsh",
+      "description": {
+        "zh": "macOS 预览版连接器，在 Lightroom Classic 中选片、仿色和调整蒙版。需预先在默认位置安装 ToneRelay，启动本地 Bridge 并授权照片目录。连接器通过标准输入输出启动已有的本地 MCP 服务。客户端可能将照片预览和元数据发送给模型提供商，评分和旗标会写入目录。",
+        "en": "Preview connector for macOS to shortlist photos, match colors and adjust masks in Lightroom Classic. Install ToneRelay in its default location, start the local bridge and authorize the catalog first. The connector starts the existing MCP server over stdio. Your client may send previews and metadata to the model provider. Ratings and flags change the catalog."
+      },
+      "category": "tools",
+      "install": "dsh plugin --profile web add github:ReefRuan/tonerelay-portal#path:/connectors/dsh",
+      "icon": "https://github.com/ReefRuan.png?size=96",
+      "added": "2026-12-25"
     }
   ]
 }

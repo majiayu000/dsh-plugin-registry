@@ -181,6 +181,17 @@ test('a passing submission becomes a curated entry, an issue origin and a pull r
   assert.match(report, /License: `MIT`/)
 })
 
+test('a subdirectory submission is sent for manual review without listing the website root', async () => {
+  const root = await fixtureRoot()
+  const packageJson = { name: 'website', dsh: { bundles: ['connectors/dsh'] } }
+  const { code, report } = await check(root, fakeGitHub({ packageJson }))
+  assert.equal(code, 3)
+  assert.match(report, /dsh\.bundles/)
+  assert.match(report, /manual review/)
+  assert.doesNotMatch(report, /bundle_not_object|not ready to list|patch files exist/)
+  assert.deepEqual(JSON.parse(await readFile(join(root, 'sources/curated.json'), 'utf8')).plugins, [])
+})
+
 test('a failing manifest, an existing entry, a blocked repository or maintainer edits leave the sources alone', async () => {
   const cases = [
     { name: 'manifest', root: await fixtureRoot(), fetcher: fakeGitHub({ packageJson: { name: 'dsh-demo' } }), text: /还不能收录/ },

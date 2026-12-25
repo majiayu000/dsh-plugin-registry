@@ -145,16 +145,19 @@ function checkLine(passed, zh, en) {
 
 export function buildReport({ repository, commit, metadata, check, license, outcome, detail = '' }) {
   const lines = [REPORT_MARKER, `**自动预检 / Automated check:** \`${repository}\`${commit ? ` @ \`${commit.slice(0, 12)}\`` : ''}`, '']
+  const subdirectories = check?.manifest?.declaresBundles
   if (metadata) {
     lines.push(
       checkLine(!metadata.private && !metadata.archived && !metadata.fork, '公开仓库，未归档，不是 Fork', 'public, not archived, not a fork'),
-      checkLine(Boolean(check?.manifest?.valid), '根目录 package.json 声明了有效的 dsh.bundle', 'valid dsh.bundle in the root package.json'),
-      checkLine(Boolean(check?.patch?.valid), 'Patch 文件存在且是顶层 YAML 数组', 'patch files exist and are top-level YAML arrays'),
+      ...(subdirectories ? ['- 根目录声明了 `dsh.bundles`，预检未检查子目录。/ The root declares `dsh.bundles`. This check does not inspect subdirectories.'] : [
+        checkLine(Boolean(check?.manifest?.valid), '根目录 package.json 声明了有效的 dsh.bundle', 'valid dsh.bundle in the root package.json'),
+        checkLine(Boolean(check?.patch?.valid), 'Patch 文件存在且是顶层 YAML 数组', 'patch files exist and are top-level YAML arrays'),
+      ]),
       checkLine((metadata.topics || []).map(topic => String(topic).toLowerCase()).includes('dsh-plugin'), '带 dsh-plugin Topic（自动发现需要）', 'dsh-plugin topic (needed for automatic discovery)'),
       `- 许可证 / License: ${license ? `\`${safeMarkdown(license)}\`` : '未检测到 / none detected'}`,
     )
     const failure = !check?.manifest?.valid ? check?.manifest : (check?.patch && !check.patch.valid ? check.patch : null)
-    if (failure?.reason_code) lines.push('', `> \`${failure.reason_code}\`: ${safeMarkdown(failure.reason)}`)
+    if (!subdirectories && failure?.reason_code) lines.push('', `> \`${failure.reason_code}\`: ${safeMarkdown(failure.reason)}`)
     lines.push('')
   }
   const outcomes = {
@@ -164,6 +167,7 @@ export function buildReport({ repository, commit, metadata, check, license, outc
     blocked: '结果：这个仓库在排除列表里，维护者会人工复核。/ Result: this repository is on the exclusion list; a maintainer will review it by hand.',
     unreadable: '结果：没找到有效的公开 GitHub 仓库地址，请在 issue 里填 `https://github.com/owner/repo` 形式的地址。/ Result: no valid public GitHub repository URL was found; please give one like `https://github.com/owner/repo`.',
     held: '结果：收录 PR 里已经有维护者的修改，这次没有覆盖。/ Result: the listing pull request already has maintainer changes, so this run left it as is.',
+    subdirectory: '请在申请中注明插件目录，供维护者人工核验。/ Please include the plugin directory in the issue for manual review.',
   }
   lines.push(outcomes[outcome] || outcome)
   if (detail) lines.push('', detail)
@@ -288,8 +292,9 @@ export async function runCheck({ registry, issue, reportOut, bodyOut, root = ROO
     await writeFile(reportOut, report('curated'))
     return 3
   }
-  if (metadata.private || metadata.archived || metadata.fork || !check.ok) {
-    await writeFile(reportOut, report('failed'))
+  const ineligible = metadata.private || metadata.archived || metadata.fork
+  if (ineligible || !check.ok) {
+    await writeFile(reportOut, report(!ineligible && check.manifest?.declaresBundles ? 'subdirectory' : 'failed'))
     return 3
   }
   if (await branchHasMaintainerCommits(registry, issue)) {

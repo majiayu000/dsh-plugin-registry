@@ -87,7 +87,10 @@ export function validateBundleManifest(value) {
 
   const bundle = manifest?.dsh?.bundle
   if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
-    return { valid: false, reason_code: 'bundle_not_object', reason: 'dsh.bundle must be an object.' }
+    const failure = { valid: false, reason_code: 'bundle_not_object', reason: 'dsh.bundle must be an object.' }
+    const directories = manifest?.dsh?.bundles
+    if (bundle === undefined && Array.isArray(directories) && directories.length) failure.declaresBundles = true
+    return failure
   }
 
   const patch = Array.isArray(bundle.patch) ? bundle.patch : [bundle.patch]
