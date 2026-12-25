@@ -3,8 +3,17 @@
   'use strict';
 
   var STORAGE_KEY = 'harness-registry-locale';
-  var saved = localStorage.getItem(STORAGE_KEY);
-  var locale = saved || (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en-US');
+  var storageAvailable = true;
+  var saved = null;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    // Privacy settings and sandboxed contexts can deny access to storage.
+    // Locale persistence is optional; the registry must still initialize.
+    storageAvailable = false;
+  }
+  var locale = saved === 'en-US' || saved === 'zh-CN'
+    ? saved : (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en-US');
 
   var en = {
     "为什么插件还没有被收录？": "Why is my plugin not listed?",
@@ -166,8 +175,21 @@
     button.type = 'button';
     button.textContent = locale === 'zh-CN' ? 'EN' : '中';
     button.setAttribute('aria-label', locale === 'zh-CN' ? 'Switch to English' : '切换到中文');
+    function disableSwitcher() {
+      storageAvailable = false;
+      button.disabled = true;
+      var message = locale === 'en-US' ? 'Language preference storage unavailable' : '无法保存语言偏好';
+      button.title = message;
+      button.setAttribute('aria-label', message);
+    }
+    if (!storageAvailable) disableSwitcher();
     button.addEventListener('click', function () {
-      localStorage.setItem(STORAGE_KEY, locale === 'zh-CN' ? 'en-US' : 'zh-CN');
+      try {
+        localStorage.setItem(STORAGE_KEY, locale === 'zh-CN' ? 'en-US' : 'zh-CN');
+      } catch (error) {
+        disableSwitcher();
+        return;
+      }
       location.reload();
     });
     host.insertBefore(button, host.lastElementChild);
