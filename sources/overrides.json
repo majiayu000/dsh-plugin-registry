@@ -216,6 +216,22 @@
     "reefruan/tonerelay-portal#dsh": {
       "name": "ToneRelay for Lightroom Classic",
       "origin": "issue"
+    },
+    "mrdear/agent-toolkit#dsh-jd-price": {
+      "name": "京东、淘宝和天猫历史比价",
+      "category": "tools",
+      "description": {
+        "zh": "查询商品历史价格和近 90 天走势。需要自行配置慢慢买网页登录 Cookie，请勿公开分享。子包采用 MIT 许可。",
+        "en": "Checks historical prices and 90-day trends on JD, Taobao and Tmall. Requires a private Manmanbuy login cookie. This package uses the MIT license."
+      }
+    },
+    "mrdear/agent-toolkit#dsh-search-cli": {
+      "name": "search-cli",
+      "category": "tools",
+      "description": {
+        "zh": "通过 @lynq-cli/search-cli 选择搜索引擎，联网搜索并将网页抓取为 Markdown。子包采用 MIT 许可。",
+        "en": "Uses @lynq-cli/search-cli to search across engines and fetch pages as Markdown. This package uses the MIT license."
+      }
     }
   }
 }
