@@ -115,8 +115,8 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
         const partial = scenario['partial' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'partial')
         const missing = scenario['missing' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'missing')
         const invalid = scenario['invalid' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'invalid')
-        const manifest = { name: directory && scenario.childName ? scenario.childName : name, dsh: { bundle: { patch: scenario.multiPatch && name === 'dsh-plugin-1' ? ['./bundle.yaml', './second.yaml'] : './bundle.yaml', profile: 'web' },
-          ...(scenario.bundle && name === 'dsh-plugin-2' && !directory ? { bundles: ['./bundles/sample'] } : {}),
+        const manifest = { name: directory && scenario.distinctChildNames ? 'dsh-' + directory.replaceAll('/', '-').toLowerCase() : directory && scenario.childName ? scenario.childName : name, dsh: { bundle: { patch: scenario.multiPatch && name === 'dsh-plugin-1' ? ['./bundle.yaml', './second.yaml'] : './bundle.yaml', profile: 'web' },
+          ...(scenario.bundle && name === 'dsh-plugin-2' && !directory ? { bundles: scenario.childDirectories || ['./bundles/sample'] } : {}),
           ...(scenario.curatedDirectory && name === 'dsh-plugin-0' && !directory ? { bundles: ['./' + scenario.curatedDirectory] } : {}),
         } }
         const text = kind === 'manifest'
@@ -418,4 +418,84 @@ test('cached discovered bundles survive partial root manifests only while unchan
   await writeFile(unauthenticated.output, JSON.stringify(complete.document))
   const recent = await unauthenticated.sync()
   assert.ok(!recent.document.plugins.some(plugin => plugin.id === child.id))
+})
+
+test('discovered child copies retain exact directories and pins on fresh and cached sync', async t => {
+  const fixture = await syncFixture(t, { bundle: true })
+  const scenario = { childDirectories: ['./plugins/one', './plugins/two'], distinctChildNames: true }
+  const { document } = await fixture.sync(scenario)
+  const root = document.plugins.find(p => p.id === 'acme/dsh-plugin-2')
+  const children = document.plugins.filter(p => p.id.startsWith(root.id + '#'))
+  assert.equal(children.length, 2)
+  for (const child of children) {
+    const dir = 'plugins/' + child.id.split('#')[1]
+    assert.equal(child.url, root.url + '/tree/' + child.verifiedCommit + '/' + dir)
+    assert.equal(child.install, 'dsh plugin --profile web add "github:' + root.id + '#' + child.verifiedCommit + '&path:/' + dir + '"')
+  }
+  const { exportPluginIndex } = await import('../scripts/export-plugin-index.mjs')
+  const { renderPluginPage } = await import('../scripts/render-plugin-page.mjs')
+  const template = await readFile(join(repoRoot, 'plugin-detail.html'), 'utf8')
+  for (const child of children) {
+    const page = renderPluginPage(template, child, 'https://example.com/')
+    assert.ok(page.includes(child.install.replaceAll('"', '&quot;').replaceAll('&path:', '&amp;path:')))
+  }
+  for (const privateBundle of [false, true]) {
+    const result = await exportPluginIndex({ snapshot: { categories: document.categories, plugins: children }, token: 'fixture', fetchImpl: async (url, options) => {
+      assert.equal(url, 'https://api.github.com/graphql')
+      const { query } = JSON.parse(options.body)
+      const data = {}
+      for (const [alias, pin, dir] of [...query.matchAll(/(r\d+): repository[\s\S]*?manifest: object\(expression: "([a-f0-9]+):([^"]+)\/package\.json"/g)].map(m => m.slice(1))) {
+        const child = children.find(p => p.url.endsWith('/' + dir))
+        assert.ok(child)
+        assert.equal(pin, child.verifiedCommit)
+        data[alias] = { commit: { oid: pin, committedDate: '2026-09-01T00:00:00Z' }, manifest: { text: JSON.stringify({
+          name: child.packageName, version: '1.2.3', private: privateBundle, dsh: { bundle: { patch: './bundle.yaml', profile: 'web' } },
+        }) } }
+      }
+      assert.equal(Object.keys(data).length, children.length)
+      return { ok: true, json: async () => ({ data }) }
+    } })
+    if (privateBundle) {
+      assert.equal(result.stats.exported, 0)
+      assert.deepEqual(result.stats.skipped, { package_private: 2 })
+    } else {
+      assert.equal(result.stats.exported, 2)
+      for (const record of result.index.plugins) {
+        const child = children.find(p => p.packageName === record.name)
+        assert.equal(record.repository.directory, record.versions[0].source.path)
+        assert.ok(child.url.endsWith('/' + record.repository.directory))
+        assert.equal(record.versions[0].source.commit, child.verifiedCommit)
+      }
+    }
+  }
+  const warm = await fixture.sync({ ...scenario, partialmanifest: [root.id] })
+  assert.deepEqual(warm.document.plugins.filter(p => p.id.startsWith(root.id + '#')), children)
+  assert.deepEqual(warm.document.plugins.find(p => p.id === root.id), root)
+  const mixed = structuredClone(warm.document)
+  const invalid = mixed.plugins.find(p => p.id === children[0].id)
+  invalid.url = root.url
+  invalid.install = root.install
+  await writeFile(fixture.output, JSON.stringify(mixed))
+  const mixedRecovery = await fixture.sync({ ...scenario, partialmanifest: [root.id] })
+  assert.deepEqual(mixedRecovery.document.plugins.filter(p => p.id.startsWith(root.id + '#')), [children[1]])
+  // Legacy root-only child snapshots cannot prove a directory even when pushedAt matches.
+  for (const p of warm.document.plugins.filter(p => p.id.startsWith(root.id + '#'))) {
+    p.url = root.url
+    p.install = root.install
+  }
+  await writeFile(fixture.output, JSON.stringify(warm.document))
+  const legacy = await fixture.sync({ ...scenario, partialmanifest: [root.id] })
+  assert.equal(legacy.document.plugins.filter(p => p.id.startsWith(root.id + '#')).length, 0)
+  const recovered = await fixture.sync(scenario)
+  assert.deepEqual(recovered.document.plugins.filter(p => p.id.startsWith(root.id + '#')), children)
+})
+
+test('same basename discovered children use distinct full qualifiers and unsafe paths fail closed', async t => {
+  const fixture = await syncFixture(t, { bundle: true })
+  const scenario = { childDirectories: ['./one/sample', './two/sample', './bad/%20dir', './bad/../sample', './Foo/unique', './foo/unique', './top', './other/top'], distinctChildNames: true }
+  const { document } = await fixture.sync(scenario)
+  const children = document.plugins.filter(p => p.id.startsWith('acme/dsh-plugin-2#'))
+  assert.deepEqual(children.map(p => p.id), ['acme/dsh-plugin-2#one/sample', 'acme/dsh-plugin-2#two/sample'])
+  const warm = await fixture.sync({ ...scenario, partialmanifest: ['acme/dsh-plugin-2'] })
+  assert.deepEqual(warm.document.plugins.filter(p => p.id.startsWith('acme/dsh-plugin-2#')), children)
 })
