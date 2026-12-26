@@ -12,7 +12,7 @@ import {
 const COMMIT = 'a'.repeat(40)
 
 test('supported install profiles are the DSH profile names', () => {
-  assert.deepEqual(INSTALL_PROFILES, ['web', 'tui', 'headless'])
+  assert.deepEqual(INSTALL_PROFILES, ['web', 'tui', 'headless', 'desktop'])
 })
 
 test('parseInstallCommand reads profile and spec', () => {
@@ -42,7 +42,11 @@ test('buildInstallCommand rejects unknown profiles and pins github specs', () =>
     'dsh plugin --profile tui add dsh-mini-tui@latest',
   )
   assert.equal(
-    buildInstallCommand({ profile: 'desktop', spec: 'github:acme/plugin' }),
+    buildInstallCommand({ profile: 'desktop', spec: '@acme/plugin@1.0.0' }),
+    'dsh plugin --profile desktop add @acme/plugin@1.0.0',
+  )
+  assert.equal(
+    buildInstallCommand({ profile: 'custom', spec: 'github:acme/plugin' }),
     'dsh plugin --profile web add github:acme/plugin',
   )
 })

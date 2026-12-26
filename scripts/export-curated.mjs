@@ -39,9 +39,14 @@ try {
   existing = { plugins: [] }
 }
 // Reject the entire stale export before touching any vendored entries.
-const previousInstalls = new Map((existing.plugins || []).map(entry => [String(entry?.id || '').toLowerCase(), entry?.install]))
+const previousSources = new Map((existing.plugins || []).map(entry => [String(entry?.id || '').toLowerCase(), entry]))
 for (const plugin of plugins) {
-  if (dropsGithubInstallDirectory(previousInstalls.get(String(plugin.id).toLowerCase()), plugin.install)) {
+  const source = previousSources.get(String(plugin.id).toLowerCase())
+  // The source name defines the bundle ID. Display overrides and repository
+  // licenses in the public snapshot must not replace reviewed package data.
+  if (source?.name) plugin.name = source.name
+  if (source?.license) plugin.license = source.license
+  if (dropsGithubInstallDirectory(source?.install, plugin.install)) {
     throw new Error(`Refusing to drop the install directory for ${plugin.id}. Run npm run sync:plugins before exporting, or edit sources/curated.json first if the move to the root is intentional.`)
   }
 }

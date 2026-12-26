@@ -16938,6 +16938,20 @@
       "install": "dsh plugin --profile web add github:ReefRuan/tonerelay-portal#path:/connectors/dsh",
       "icon": "https://github.com/ReefRuan.png?size=96",
       "added": "2026-12-25"
+    },
+    {
+      "id": "finogeeks/finsafe#dsh",
+      "name": "finsafe#dsh",
+      "url": "https://github.com/finogeeks/finsafe/tree/main/integrations/dsh",
+      "description": {
+        "zh": "Windows 和 macOS 用户请在 DSH Desktop「插件 → 添加插件」输入 @finogeeks2026/finshield-dsh，启用后按提示重启并确认防护状态。Windows 首次启用可能下载安装原生组件。命令仅用于包管理，需先启动并完全退出 Desktop 0.3.0-rc.2，再用其自带的 dsh 执行。沙箱按配置限制执行 Host 和工具进程的文件访问，不覆盖独立 MCP 服务，不提供网络白名单或 PII 检查。适用自定义许可 LICENSE.rtf。",
+        "en": "For DSH Desktop on Windows and macOS. Open Plugins → Add plugin, enter @finogeeks2026/finshield-dsh, enable it, restart and check protection status. Windows may download and install native components on first use. The command only manages the package. Launch Desktop 0.3.0-rc.2 once, quit fully and use its bundled dsh. Sandbox rules limit file access for the execution host and tools. External MCP services, network allowlists and PII checks are outside its scope. Custom license in LICENSE.rtf."
+      },
+      "category": "dev",
+      "install": "dsh plugin --profile desktop add @finogeeks2026/finshield-dsh@0.12.10",
+      "license": "SEE LICENSE IN LICENSE.rtf",
+      "icon": "https://github.com/finogeeks.png?size=96",
+      "added": "2026-12-26"
     }
   ]
 }

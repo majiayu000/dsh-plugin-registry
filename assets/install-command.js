@@ -1,4 +1,6 @@
-export const INSTALL_PROFILES = ['web', 'tui', 'headless']
+export const BUNDLE_PROFILES = ['web', 'tui', 'headless']
+// Only an explicit install command can target the profile owned by Desktop.
+export const INSTALL_PROFILES = [...BUNDLE_PROFILES, 'desktop']
 
 const INSTALL_COMMAND = /^dsh plugin --profile ([A-Za-z0-9._-]+) add (\S+)$/
 const GITHUB_SPEC = /^github:([^/#\s]+\/[^/#\s]+)(?:#([^#\s]+))?$/i

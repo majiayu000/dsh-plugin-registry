@@ -180,7 +180,8 @@ export function normalizeCurated(plugin, metadata = {}, evidence = {}) {
     stars: metadata.stargazerCount ?? plugin.stars ?? 0,
     forks: metadata.forkCount ?? plugin.forks ?? 0,
     language: metadata.language || plugin.language || '',
-    license: metadata.license || plugin.license || '',
+    // A reviewed package can have its own license within a monorepo.
+    license: plugin.license || metadata.license || '',
     latestRelease: metadata.latestRelease || plugin.latestRelease || null,
     pushedAt: metadata.pushedAt || null,
     addedAt: plugin.added || null,

@@ -147,3 +147,27 @@ test('export rejects ambiguous case-insensitive IDs without changing the vendore
   const exported = JSON.parse(await readFile(vendored, 'utf8'))
   assert.deepEqual(exported.plugins.map(plugin => plugin.id), [...siblings.map(plugin => plugin.id), archived.id])
 })
+
+test('export keeps a reviewed subpackage identity and license across display overrides', async t => {
+  const { normalizeCurated } = await import('../scripts/registry-core.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'hr-export-reviewed-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'sources'))
+  const source = {
+    id: 'acme/live-plugin#dsh', name: 'live-plugin#dsh', license: 'SEE LICENSE IN LICENSE.rtf',
+    url: 'https://github.com/acme/live-plugin/tree/main/integrations/dsh',
+    install: 'dsh plugin --profile desktop add @acme/plugin@1.0.0',
+  }
+  const catalog = join(root, 'sources/curated.json')
+  const snapshot = join(root, 'plugins.json')
+  await writeFile(catalog, JSON.stringify({ plugins: [source] }))
+  const displayed = { ...livePlugin, ...source, name: 'Desktop Plugin', license: 'NOASSERTION' }
+  await writeFile(snapshot, JSON.stringify({ plugins: [displayed, { ...livePlugin, license: 'MIT' }] }))
+  await run(process.execPath, [join(repoRoot, 'scripts/export-curated.mjs'), snapshot], { cwd: root })
+  const [child, other] = JSON.parse(await readFile(catalog, 'utf8')).plugins
+  assert.equal(child.name, source.name)
+  assert.equal(child.license, source.license)
+  assert.equal(normalizeCurated(child).id, source.id)
+  assert.equal(other.name, livePlugin.name)
+  assert.equal(other.license, undefined)
+})

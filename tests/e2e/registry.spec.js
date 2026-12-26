@@ -189,6 +189,44 @@ test('a failed audit fetch does not keep stale pending candidates after reload',
 const PINNED_SHA = '0123456789abcdef0123456789abcdef01234567'
 
 for (const locale of ['en-US', 'zh-CN']) {
+  test(`Desktop installation offers separate choices and resets the dialog in ${locale}`, async ({ page }) => {
+    const { renderPluginPage } = await import('../../scripts/render-plugin-page.mjs')
+    const template = await readFile(new URL('../../plugin-detail.html', import.meta.url), 'utf8')
+    const plugin = {
+      id: 'acme/desktop', name: 'Desktop Plugin', owner: 'acme', profile: 'desktop',
+      url: 'https://github.com/acme/desktop', stars: 1, forks: 0, category: 'tools',
+      description: { en: 'Plugins → Add plugin', zh: '插件 → 添加插件' },
+      install: 'dsh plugin --profile desktop add @acme/plugin@1.0.0', source: 'curated', trustLevel: 'curated',
+    }
+    await page.addInitScript(locale => {
+      localStorage.setItem('harness-registry-locale', locale)
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } })
+    }, locale)
+    await page.route('**/plugins/acme/desktop/', route => route.fulfill({
+      contentType: 'text/html', body: renderPluginPage(template, plugin, 'http://127.0.0.1:5173/'),
+    }))
+    await page.goto('/plugins/acme/desktop/')
+    const note = locale === 'en-US' ? /Choose one.*quit.*bundled dsh.*Reopen/i : /二选一.*完全退出.*自带的 dsh.*重新打开/
+    const copied = locale === 'en-US' ? 'Command copied' : '命令已复制'
+    const detail = page.locator('#install-copy-status')
+    await expect(detail).toHaveText(note)
+    await page.locator('#copy-btn').click()
+    await expect(detail).toContainText(copied)
+    await expect(detail).toHaveText(note)
+    await page.locator('#install-btn').click()
+    const dialog = page.locator('dialog[open]')
+    await expect(dialog.locator('.install-steps')).toBeHidden()
+    const status = dialog.locator('[data-install-status]')
+    await expect(status).toHaveText(note)
+    await dialog.locator('[data-install-copy]').click()
+    await expect(status).toContainText(copied)
+    await expect(status).toHaveText(note)
+    await dialog.locator('[data-install-close]').click()
+    await page.evaluate(web => HR.openInstallDialog(web), { ...plugin, profile: 'web', install: 'dsh plugin --profile web add demo' })
+    await expect(dialog.locator('.install-steps')).toBeVisible()
+    await expect(status).not.toHaveText(note)
+  })
+
   test(`install dialog pin evidence matches the displayed command in ${locale}`, async ({ page }) => {
     const { renderPluginPage } = await import('../../scripts/render-plugin-page.mjs')
     const template = await readFile(new URL('../../plugin-detail.html', import.meta.url), 'utf8')

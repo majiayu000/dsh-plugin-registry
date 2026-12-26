@@ -155,6 +155,7 @@ test('the JSON schema install pattern stays in lockstep with the validator', asy
     ['dsh plugin --profile web add github:acme/plugin', true],
     ['dsh plugin --profile tui add github:acme/plugin', true],
     ['dsh plugin --profile headless add github:acme/plugin', true],
+    ['dsh plugin --profile desktop add @acme/plugin@1.0.0', true],
     ['dsh plugin --profile custom add github:acme/plugin', false],
     ['dsh plugin add github:acme/plugin', false],
     ['dsh plugin --profile web add', false],

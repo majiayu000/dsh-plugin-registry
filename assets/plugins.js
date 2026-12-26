@@ -108,6 +108,15 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     return locale() === 'en' ? 'View install method' : '查看安装方式';
   }
 
+  function desktopInstallNote(copied) {
+    if (locale() === 'en') {
+      return (copied ? 'Command copied. ' : '') +
+        'Choose one method. If you used Add plugin, skip the command. For CLI setup, launch Desktop once, quit fully and use only its bundled dsh. Reopen Desktop and confirm the plugin is enabled.';
+    }
+    return (copied ? '命令已复制。' : '') +
+      '安装方式二选一。已在应用内添加插件就无需执行命令。若选择命令行，请先启动一次 Desktop，完全退出后仅用其自带的 dsh 执行。重新打开 Desktop，确认插件已启用。';
+  }
+
   function ensureInstallDialog() {
     var existing = document.getElementById('install-dialog');
     if (existing) return existing;
@@ -122,7 +131,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
           '<div><span class="install-dialog-kicker">DSH PLUGIN INSTALL</span><h2 id="install-dialog-title"></h2></div>' +
           '<button class="install-dialog-close" type="button" data-install-close aria-label="' + (english ? 'Close install guide' : '关闭安装说明') + '">×</button>' +
         '</header>' +
-        '<p class="install-dialog-intro">' + (english ? 'Copying the command does not install the plugin. Run it in a terminal on the computer where DeepSeek Harness is installed.' : '复制命令不会自动安装。请在运行 DeepSeek Harness 的电脑上打开终端并执行。') + '</p>' +
+        '<p class="install-dialog-intro"></p>' +
         '<aside class="install-dialog-evidence" data-install-evidence></aside>' +
         '<ol class="install-steps">' +
           '<li><span>01</span><div><b>' + (english ? 'Open a terminal' : '打开终端') + '</b><p>' + (english ? 'Use the computer where DeepSeek Harness is installed.' : '在已经安装 DeepSeek Harness 的电脑上操作。') + '</p></div></li>' +
@@ -131,7 +140,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
         '</ol>' +
         '<div class="install-dialog-command"><span>$</span><code data-install-command></code></div>' +
         '<button class="btn btn-primary install-dialog-copy" type="button" data-install-copy autofocus>' + (english ? 'Copy install command' : '复制安装命令') + '</button>' +
-        '<p class="install-dialog-status" data-install-status aria-live="polite">' + (english ? 'Nothing is executed until you paste the command into a terminal.' : '只有粘贴到终端并执行后，安装才会开始。') + '</p>' +
+        '<p class="install-dialog-status" data-install-status aria-live="polite"></p>' +
         '<aside class="install-dialog-safety"><b>' + (english ? 'Registry boundary' : '本站验证边界') + '</b><p>' + (english ? 'Plugins are third-party code from GitHub. This registry does not audit plugin security or test installation. Review the repository before running the command.' : '插件是来自 GitHub 的第三方代码。本站不审计插件安全性，也不测试实际安装；执行命令前请先检查仓库。') + '</p></aside>' +
         '<footer class="install-dialog-links"><a data-install-repo target="_blank" rel="noopener">' + (english ? 'Review GitHub source' : '查看 GitHub 源码') + '</a><a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">' + (english ? 'Need DeepSeek Harness?' : '还没安装 DeepSeek Harness？') + '</a></footer>' +
       '</div>';
@@ -144,9 +153,14 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
       var status = dialog.querySelector('[data-install-status]');
       copyText(this, tracked.install).then(function (copied) {
         if (copied) trackPluginEvent(tracked.id, 'copy');
-        status.textContent = copied
-          ? (english ? 'Command copied. The plugin is not installed yet. Switch to your terminal, paste the command, and press Enter.' : '命令已复制，插件尚未安装。请切换到终端，粘贴命令并按 Enter。')
-          : (english ? 'Copy failed. Select the command above and copy it manually.' : '复制失败，请选中上方命令手动复制。');
+        if (activeInstallPlugin !== tracked) return;
+        if (!copied) {
+          status.textContent = english ? 'Copy failed. Select the command above and copy it manually.' : '复制失败，请选中上方命令手动复制。';
+          return;
+        }
+        status.textContent = tracked.profile === 'desktop'
+          ? desktopInstallNote(true)
+          : (english ? 'Command copied. The plugin is not installed yet. Switch to your terminal, paste the command, and press Enter.' : '命令已复制，插件尚未安装。请切换到终端，粘贴命令并按 Enter。');
       });
     });
     dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
@@ -176,17 +190,24 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     dialog.querySelector('#install-dialog-title').textContent = manifestChecked
       ? (english ? 'How to install ' + plugin.name : '安装 ' + plugin.name + ' 的步骤')
       : (english ? 'Install information for ' + plugin.name : plugin.name + ' 的安装信息');
+    var desktop = plugin.profile === 'desktop';
+    dialog.querySelector('.install-steps').hidden = desktop;
+    dialog.querySelector('.install-dialog-intro').textContent = desktop
+      ? description(plugin)
+      : (english ? 'Copying the command does not install the plugin. Run it in a terminal on the computer where DeepSeek Harness is installed.' : '复制命令不会自动安装。请在运行 DeepSeek Harness 的电脑上打开终端并执行。');
     dialog.querySelector('[data-install-command]').textContent = plugin.install;
     dialog.querySelector('[data-install-repo]').href = plugin.url;
     dialog.querySelector('[data-install-evidence]').innerHTML = '<b>' + escapeHtml(manifestLabel(plugin)) + '</b><p>' + (manifestChecked
       ? (patchStatus === 'exists'
-        ? (english ? 'The root package.json matched dsh.bundle and the referenced patch file existed at synchronization time. Installation was not run or tested.' : '同步时，仓库根目录 package.json 符合 dsh.bundle 格式，且引用的 Patch 文件存在；本站没有运行或测试安装。')
-        : (english ? 'The root package.json matched dsh.bundle, but the referenced patch file was not confirmed. Installation was not run or tested.' : '仓库根目录 package.json 符合 dsh.bundle 格式，但引用的 Patch 文件尚未确认；本站没有运行或测试安装。'))
+        ? (english ? 'The plugin’s package.json matched dsh.bundle and the referenced patch file existed at synchronization time. Installation was not run or tested.' : '同步时，插件目录的 package.json 符合 dsh.bundle 格式，且引用的 Patch 文件存在；本站没有运行或测试安装。')
+        : (english ? 'The plugin’s package.json matched dsh.bundle, but the referenced patch file was not confirmed. Installation was not run or tested.' : '插件目录的 package.json 符合 dsh.bundle 格式，但引用的 Patch 文件尚未确认；本站没有运行或测试安装。'))
       : (english ? 'This command came from the community catalog. The registry did not check the repository manifest or confirm that the command installs successfully.' : '这条命令来自社区目录；本站没有检查仓库 Manifest，也没有确认命令能够成功安装。')) + '</p>' + commitLine;
     var copyButton = dialog.querySelector('[data-install-copy]');
     copyButton.textContent = english ? 'Copy install command' : '复制安装命令';
     copyButton.classList.remove('done', 'error');
-    dialog.querySelector('[data-install-status]').textContent = english ? 'Nothing is executed until you paste the command into a terminal.' : '只有粘贴到终端并执行后，安装才会开始。';
+    dialog.querySelector('[data-install-status]').textContent = desktop
+      ? desktopInstallNote(false)
+      : (english ? 'Nothing is executed until you paste the command into a terminal.' : '只有粘贴到终端并执行后，安装才会开始。');
     document.documentElement.classList.add('modal-open');
     if (!dialog.open) dialog.showModal();
     copyButton.focus();
@@ -489,6 +510,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     avatar: avatar,
     copyText: copyText,
     compareByRanking: function (a, b) { return computeRankingScore(b).score - computeRankingScore(a).score; },
+    desktopInstallNote: desktopInstallNote,
     openInstallDialog: openInstallDialog,
     installBtn: installBtn,
     manifestShapeValidated: manifestShapeValidated,
