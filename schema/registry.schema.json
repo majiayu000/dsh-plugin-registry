@@ -90,8 +90,8 @@
               "installation": { "const": "not_tested" }
             }
           },
-          "install": { "type": "string", "pattern": "^dsh plugin --profile (web|tui|headless) add [^\\s]+$" },
-          "profile": { "enum": ["web", "tui", "headless"] },
+          "install": { "type": "string", "pattern": "^dsh plugin --profile (web|tui|headless|desktop) add [^\\s]+$" },
+          "profile": { "enum": ["web", "tui", "headless", "desktop"] },
           "packageName": { "type": "string", "minLength": 1 },
           "icon": { "type": "string", "pattern": "^https://(?:github\\.com|avatars\\.githubusercontent\\.com)/" }
         }

@@ -122,7 +122,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
           '<div><span class="install-dialog-kicker">DSH PLUGIN INSTALL</span><h2 id="install-dialog-title"></h2></div>' +
           '<button class="install-dialog-close" type="button" data-install-close aria-label="' + (english ? 'Close install guide' : '关闭安装说明') + '">×</button>' +
         '</header>' +
-        '<p class="install-dialog-intro">' + (english ? 'Copying the command does not install the plugin. Run it in a terminal on the computer where DeepSeek Harness is installed.' : '复制命令不会自动安装。请在运行 DeepSeek Harness 的电脑上打开终端并执行。') + '</p>' +
+        '<p class="install-dialog-intro"></p>' +
         '<aside class="install-dialog-evidence" data-install-evidence></aside>' +
         '<ol class="install-steps">' +
           '<li><span>01</span><div><b>' + (english ? 'Open a terminal' : '打开终端') + '</b><p>' + (english ? 'Use the computer where DeepSeek Harness is installed.' : '在已经安装 DeepSeek Harness 的电脑上操作。') + '</p></div></li>' +
@@ -176,12 +176,15 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     dialog.querySelector('#install-dialog-title').textContent = manifestChecked
       ? (english ? 'How to install ' + plugin.name : '安装 ' + plugin.name + ' 的步骤')
       : (english ? 'Install information for ' + plugin.name : plugin.name + ' 的安装信息');
+    dialog.querySelector('.install-dialog-intro').textContent = plugin.profile === 'desktop'
+      ? description(plugin)
+      : (english ? 'Copying the command does not install the plugin. Run it in a terminal on the computer where DeepSeek Harness is installed.' : '复制命令不会自动安装。请在运行 DeepSeek Harness 的电脑上打开终端并执行。');
     dialog.querySelector('[data-install-command]').textContent = plugin.install;
     dialog.querySelector('[data-install-repo]').href = plugin.url;
     dialog.querySelector('[data-install-evidence]').innerHTML = '<b>' + escapeHtml(manifestLabel(plugin)) + '</b><p>' + (manifestChecked
       ? (patchStatus === 'exists'
-        ? (english ? 'The root package.json matched dsh.bundle and the referenced patch file existed at synchronization time. Installation was not run or tested.' : '同步时，仓库根目录 package.json 符合 dsh.bundle 格式，且引用的 Patch 文件存在；本站没有运行或测试安装。')
-        : (english ? 'The root package.json matched dsh.bundle, but the referenced patch file was not confirmed. Installation was not run or tested.' : '仓库根目录 package.json 符合 dsh.bundle 格式，但引用的 Patch 文件尚未确认；本站没有运行或测试安装。'))
+        ? (english ? 'The plugin’s package.json matched dsh.bundle and the referenced patch file existed at synchronization time. Installation was not run or tested.' : '同步时，插件目录的 package.json 符合 dsh.bundle 格式，且引用的 Patch 文件存在；本站没有运行或测试安装。')
+        : (english ? 'The plugin’s package.json matched dsh.bundle, but the referenced patch file was not confirmed. Installation was not run or tested.' : '插件目录的 package.json 符合 dsh.bundle 格式，但引用的 Patch 文件尚未确认；本站没有运行或测试安装。'))
       : (english ? 'This command came from the community catalog. The registry did not check the repository manifest or confirm that the command installs successfully.' : '这条命令来自社区目录；本站没有检查仓库 Manifest，也没有确认命令能够成功安装。')) + '</p>' + commitLine;
     var copyButton = dialog.querySelector('[data-install-copy]');
     copyButton.textContent = english ? 'Copy install command' : '复制安装命令';

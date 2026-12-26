@@ -135,7 +135,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   }
 
   function bundleTerm(english) {
-    var tip = english ? 'The install manifest declared in the root package.json via dsh.bundle.patch.' : '插件在仓库根目录 package.json 中通过 dsh.bundle.patch 声明的安装清单。';
+    var tip = english ? 'The install manifest declared in the plugin’s package.json via dsh.bundle.patch.' : '插件通过其 package.json 的 dsh.bundle.patch 字段声明安装清单。';
     return '<span class="term" tabindex="0">dsh.bundle<i class="term-q">?</i><span class="term-tip" role="tooltip">' + tip + '</span></span>';
   }
 

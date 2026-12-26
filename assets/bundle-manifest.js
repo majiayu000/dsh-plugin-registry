@@ -1,4 +1,4 @@
-import { INSTALL_PROFILES } from './install-command.js'
+import { BUNDLE_PROFILES } from './install-command.js'
 
 const PINNED_COMMIT_SHA = /^[0-9a-f]{40}$/
 // Query and fragment delimiters retarget the contents API; whitespace and controls do not survive a path segment.
@@ -102,7 +102,7 @@ export function validateBundleManifest(value) {
   }
 
   const profile = bundle.profile
-  if (profile !== undefined && !INSTALL_PROFILES.includes(profile)) {
+  if (profile !== undefined && !BUNDLE_PROFILES.includes(profile)) {
     return { valid: false, reason_code: 'profile_invalid', reason: 'dsh.bundle.profile must be web, tui, or headless.' }
   }
 

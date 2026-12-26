@@ -315,7 +315,7 @@ export function prerenderPluginDetail(template, plugin, related, categories) {
     : '本站没有检查这个仓库的 Manifest，请先在仓库中确认安装说明。')
   page = replaceContents(page, 'evidence-title', manifestChecked ? 'Manifest 格式检查通过' : '来源记录为社区目录')
   page = replaceContents(page, 'evidence-copy', manifestChecked
-    ? '同步时，仓库根目录 package.json 符合 dsh.bundle 格式，Patch 文件检查结果单独展示；本站没有运行插件、测试安装或审计安全性。'
+    ? '同步时，插件目录的 package.json 符合 dsh.bundle 格式，Patch 文件检查结果单独展示；本站没有运行插件、测试安装或审计安全性。'
     : '该条目同步自公开社区目录；本站没有检查 Manifest、运行插件、测试安装或审计安全性。')
   page = replaceContents(page, 'topic-list', (plugin.topics || []).map(topic => `<span class="topic-chip">${escapeHtml(topic)}</span>`).join('') || '<span class="topic-chip">dsh-plugin</span>')
   page = setAttribute(page, 'repo-button', 'href', plugin.url)

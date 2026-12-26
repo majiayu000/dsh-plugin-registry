@@ -39,6 +39,14 @@ GitHub 确认改名后的仓库为同一公开仓库，且精选与自动发现�
 - 在 `sources/overrides.json` 中按小写 `owner/repo` 修正 `name`、`description`、`category`、`icon`、`install`、`special` 或展示用的 `recommendationSource` 标记。底层来源、可信等级和仓库身份不能被覆盖。
 - `npm run backfill:categories` 仅回填分类。已发布条目优先使用小写完整 ID 对应的修正记录；若没有该记录，再查仓库级记录。选中的记录未指定分类时仍按规则推断。待审核条目不应用人工分类修正。
 
+### 2026-12-26 · [FinShield 智安盾 #202](https://github.com/majiayu000/dsh-plugin-registry/issues/202)
+
+在 Windows 或 macOS 上，按[作者的安装步骤](https://github.com/finogeeks/finsafe/blob/8855bbb8b52aacace680c96437a6478e9acca02d/integrations/dsh/README-zh.md)打开 DSH Desktop「插件 → 添加插件」，输入 `@finogeeks2026/finshield-dsh`，启用后按提示重启，检查当前会话的防护状态。只输入包名可能获取更新版本。[Windows 首次启用](https://github.com/finogeeks/finsafe/blob/8855bbb8b52aacace680c96437a6478e9acca02d/integrations/dsh/windows/OPERATIONS-zh.md#L6-L20)可能联网下载原生组件并请求安装授权。移除插件后这些组件可能仍然保留。
+
+目录另附固定 npm 版本的包管理命令。按 [DSH 0.3.0-rc.2 文档](https://github.com/deepseek-ai/deepseek-harness/blob/3c8592f5417a5cb74e52832ac656260f3a3b58ee/apps/desktop/README.md#bundled-command-runtime)，须先启动一次 Desktop，再完全退出，使用 Desktop 自带的 `dsh`。npm 安装的 `dsh` 无法操作 Desktop 的专用配置。包管理成功不能证明已经启用防护。该条目不进入仅收录 Web Git 目标的 Discover 索引。
+
+审核时核对了 npm 0.12.7 和 0.12.10 发布包的 SHA-512 完整性，两版均通过清单和 Patch 检查。0.12.10 包内的 `package.json`、`cordis.patch.yml`、`LICENSE.rtf` 和 `README.md` 与 [integrations/dsh](https://github.com/finogeeks/finsafe/tree/8855bbb8b52aacace680c96437a6478e9acca02d/integrations/dsh) 逐字节一致，npm 未提供 `gitHead`。要求 Node.js `>=24.9.0`、DSH `>=0.2.1-rc.5 <0.3.0 || 0.3.0-rc.2`。未运行插件、测试安装或验证沙箱效果。
+
 ## 写入门禁
 
 同步在写文件之前先执行注册表契约校验。若上一份快照是完整发现，未认证的局部发现不能覆盖它；完整同步的插件总数下降超过 20%，或精选源（`curatedSource`，含因契约失败降级的条目）下降超过 15%，也会停止写入。GitHub GraphQL 批量校验返回部分数据的比例超过 5% 时同样中止（可用 `DSH_MAX_PARTIAL_RATIO` 调整），避免静默发布不完整的验证结果。

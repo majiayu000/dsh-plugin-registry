@@ -28,3 +28,22 @@ test('vendored override keys match the lowercase IDs used by applyGovernance', a
     assert.equal(key, key.toLowerCase(), `Unreachable override key: ${key}`)
   }
 })
+
+test('FinShield uses its Desktop package and license and stays out of Web Discover', async () => {
+  const { normalizeCurated, applyGovernance, toPublicPlugin, bundleDirectoryFromUrl } = await import('../scripts/registry-core.mjs')
+  const { exportPluginIndex } = await import('../scripts/export-plugin-index.mjs')
+  const curated = JSON.parse(await readFile('sources/curated.json', 'utf8'))
+  const overrides = JSON.parse(await readFile('sources/overrides.json', 'utf8'))
+  const source = curated.plugins.find(row => row.id === 'finogeeks/finsafe#dsh')
+  assert.equal(bundleDirectoryFromUrl(source.url), 'integrations/dsh')
+  const child = normalizeCurated(source, { license: 'NOASSERTION' }, {
+    checked: true, manifestShapeValid: true, patchExists: true, profile: 'web', verifiedCommit: 'a'.repeat(40),
+  })
+  const plugin = toPublicPlugin(applyGovernance([child], {}, overrides).plugins[0])
+  assert.equal(plugin.origin, 'issue')
+  assert.equal(plugin.license, 'SEE LICENSE IN LICENSE.rtf')
+  assert.equal(plugin.profile, 'desktop')
+  assert.equal(plugin.install, 'dsh plugin --profile desktop add @finogeeks2026/finshield-dsh@0.12.10')
+  const result = await exportPluginIndex({ snapshot: { plugins: [plugin] }, fetchImpl: () => assert.fail('no Web export') })
+  assert.deepEqual(result.stats.skipped, { not_web: 1 })
+})
