@@ -53,9 +53,10 @@ const { findPluginById, readPluginDocument } = await import('/assets/plugin-deta
   document.getElementById('avatar-slot').appendChild(HR.avatar(plugin, 'lg'));
   document.getElementById('install-command').textContent = plugin.install || '';
   var installCopyStatus = document.getElementById('install-copy-status');
-  installCopyStatus.textContent = english
-    ? 'Copying this command does not install the plugin. Run it in a terminal to start installation.'
-    : '复制命令不会安装插件；只有在终端执行后，安装才会开始。';
+  var desktop = plugin.profile === 'desktop';
+  installCopyStatus.textContent = desktop
+    ? HR.desktopInstallNote(false)
+    : (english ? 'Copying this command does not install the plugin. Run it in a terminal to start installation.' : '复制命令不会安装插件；只有在终端执行后，安装才会开始。');
   document.getElementById('plugin-stars').textContent = plugin.stars.toLocaleString();
   document.getElementById('plugin-forks').textContent = plugin.forks == null ? '—' : plugin.forks.toLocaleString();
   document.getElementById('maintainer').textContent = '@' + plugin.owner;
@@ -163,9 +164,13 @@ const { findPluginById, readPluginDocument } = await import('/assets/plugin-deta
     document.getElementById('copy-btn').addEventListener('click', function () {
       HR.copyText(this, plugin.install).then(function (copied) {
         if (copied) HR.track(plugin.id, 'copy');
-        installCopyStatus.textContent = copied
-          ? (english ? 'Command copied. The plugin is not installed yet. Paste and run it in your terminal.' : '命令已复制，插件尚未安装。请粘贴到终端并执行。')
-          : (english ? 'Copy failed. Select the command above and copy it manually.' : '复制失败，请选中上方命令手动复制。');
+        if (!copied) {
+          installCopyStatus.textContent = english ? 'Copy failed. Select the command above and copy it manually.' : '复制失败，请选中上方命令手动复制。';
+          return;
+        }
+        installCopyStatus.textContent = desktop
+          ? HR.desktopInstallNote(true)
+          : (english ? 'Command copied. The plugin is not installed yet. Paste and run it in your terminal.' : '命令已复制，插件尚未安装。请粘贴到终端并执行。');
       });
     });
   }
