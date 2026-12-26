@@ -28,6 +28,7 @@ import {
   validateHealth,
   verificationCacheKey,
 } from './registry-core.mjs'
+import { normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const CURATED_SOURCE = resolve('sources/curated.json')
@@ -605,23 +606,22 @@ async function main() {
     if (TOKEN && !hydratedRepositories.has(key)) normalized.listingEligible = false
     return normalized
   })
+  const extraByRepository = Map.groupBy(extraTargets, target => target.full_name.toLowerCase())
+  const directoriesByRepository = Map.groupBy(allTargets.filter(target => target.directory), target => target.full_name.toLowerCase())
   const discoveredRoots = newCandidates.flatMap(repo => {
     const evidence = targetVerification(repo.full_name)
     const root = !TOKEN || evidence.checked ? [normalizeDiscovered(repo, evidence.manifestShapeValid, evidence.patchExists, evidence.verifiedCommit, {
       profile: evidence.profile,
       packageName: evidence.packageName,
     })] : []
-    const extras = extraTargets
-      .filter(target => target.full_name.toLowerCase() === repo.full_name.toLowerCase())
+    const targets = extraByRepository.get(repo.full_name.toLowerCase()) || []
+    const siblings = (directoriesByRepository.get(repo.full_name.toLowerCase()) || []).map(target => target.directory)
+    const extras = targets
       .flatMap(target => {
         const extra = targetVerification(target.full_name, target.directory)
         if (!extra.checked) return []
-        return [normalizeDiscovered(repo, extra.manifestShapeValid, extra.patchExists, extra.verifiedCommit, {
-          directory: target.directory,
-          profile: extra.profile,
-          packageName: extra.packageName,
-          url: repo.html_url,
-        })]
+        const child = normalizeDiscoveredChild(repo, target.directory, extra, siblings)
+        return child ? [child] : []
       })
     return [...root, ...extras]
   })
@@ -629,14 +629,12 @@ async function main() {
   // Preserve prior positive children only when that declaration could not be checked.
   const cachedChildren = TOKEN && manifestCacheCompatible ? newCandidates.flatMap(repo => {
     if (manifests.has(targetKey(repo.full_name))) return []
-    return (previous?.plugins || []).filter(plugin => (
+    return recoverDiscoveredChildren(repo, (previous?.plugins || []).filter(plugin => (
       plugin.source === 'discovered' && String(plugin.id).includes('#')
       && repositoryKey(plugin) === repo.full_name.toLowerCase()
       && plugin.pushedAt === pushedAtFor(repo.full_name)
       && plugin.verification?.manifest === 'shape_validated' && plugin.verification?.patch === 'exists'
-    )).map(plugin => normalizeDiscovered(repo, true, true, plugin.verifiedCommit, {
-      id: plugin.id, name: plugin.name, profile: plugin.profile, packageName: plugin.packageName,
-    }))
+    )))
   }) : []
   const normalizedCandidates = [...discoveredRoots, ...cachedChildren]
   const blocked = new Map((blocklist.repositories || []).map(entry => [String(entry.repo).toLowerCase(), entry]))
