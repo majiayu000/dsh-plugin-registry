@@ -16952,6 +16952,19 @@
       "license": "SEE LICENSE IN LICENSE.rtf",
       "icon": "https://github.com/finogeeks.png?size=96",
       "added": "2026-12-26"
+    },
+    {
+      "id": "alobe/dsh-git-graph-flow",
+      "name": "dsh-git-graph-flow",
+      "url": "https://github.com/alobe/dsh-git-graph-flow",
+      "description": {
+        "zh": "Git Graph Flow keeps commit history, changed files and side-by-side diffs in the DSH right sidebar. When you switch repositories it remembers the selected file and scroll position. It also supports staging, commits, stashes, branch comparisons and Git Flow.",
+        "en": "Git Graph Flow keeps commit history, changed files and side-by-side diffs in the DSH right sidebar. When you switch repositories it remembers the selected file and scroll position. It also supports staging, commits, stashes, branch comparisons and Git Flow."
+      },
+      "category": "ui",
+      "install": "dsh plugin --profile web add github:alobe/dsh-git-graph-flow",
+      "icon": "https://github.com/alobe.png?size=96",
+      "added": "2026-12-30"
     }
   ]
 }
