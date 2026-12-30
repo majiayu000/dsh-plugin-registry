@@ -16952,6 +16952,19 @@
       "license": "SEE LICENSE IN LICENSE.rtf",
       "icon": "https://github.com/finogeeks.png?size=96",
       "added": "2026-12-26"
+    },
+    {
+      "id": "mulan2022/dsh-kimi-mem",
+      "name": "dsh-kimi-mem",
+      "url": "https://github.com/mulan2022/dsh-kimi-mem",
+      "description": {
+        "zh": "dsh-kimi-mem 是一款模仿 Kimi 官端旧版记忆库的独立 DeepSeek Harness 插件，与 Kimi、月之暗面和 DeepSeek 官方均无隶属关系。它让用户在新窗口接着上一场聊天，同时保留已打开窗口的记忆快照。可以按原话找回用户和助手的发言，按需查前后文，也可以导入已有的 Kimi 记忆库。日常聊天和各项目的记忆分开整理。",
+        "en": "dsh-kimi-mem 是一款模仿 Kimi 官端旧版记忆库的独立 DeepSeek Harness 插件，与 Kimi、月之暗面和 DeepSeek 官方均无隶属关系。它让用户在新窗口接着上一场聊天，同时保留已打开窗口的记忆快照。可以按原话找回用户和助手的发言，按需查前后文，也可以导入已有的 Kimi 记忆库。日常聊天和各项目的记忆分开整理。"
+      },
+      "category": "memory",
+      "install": "dsh plugin --profile web add github:mulan2022/dsh-kimi-mem",
+      "icon": "https://github.com/mulan2022.png?size=96",
+      "added": "2026-12-30"
     }
   ]
 }
