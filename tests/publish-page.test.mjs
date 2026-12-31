@@ -54,3 +54,9 @@ test('repository field and result states have matching styles', async () => {
   assert.match(css, /\.submission-receipt\s*\{/)
   assert.match(css, /\.github-route\s*\{/)
 })
+
+test('no page promises a sync every two hours', async () => {
+  for (const file of ['index.html', 'dashboard.html', 'publish.html', 'policy.html', 'assets/i18n.js', 'assets/repository-checker.js']) {
+    assert.ok(!/每 ?2 ?小时|every (?:2|two) hours/i.test(await readFile(file, 'utf8')), file)
+  }
+})

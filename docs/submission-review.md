@@ -4,14 +4,16 @@
 
 ## 流程
 
-1. 浏览器检查公开仓库、`dsh-plugin` Topic、根目录 `package.json` 和仓库状态。
+1. 浏览器检查公开仓库、`dsh-plugin` Topic、根目录 `package.json` 和仓库状态，并从 `data/plugin-shards/` 里的一个静态小文件查询是否已经收录。
 2. 作者填写 GitHub 用户名、插件简介和可选说明。
 3. Cloudflare Turnstile 生成人机验证令牌。
 4. `POST /api/submissions` 在服务端再次验证输入、Turnstile 和 GitHub 仓库。
 5. Function 在 `majiayu000/dsh-plugin-registry` 创建并指派公开审核 Issue。
 6. 页面显示 Issue 编号和可追踪链接；重复提交返回现有审核记录。
 
-GitHub Issue 是审核记录，不改变当前每两小时一次的目录自动发现规则。
+GitHub Issue 是审核记录，不影响自动发现：符合条件的仓库不提交也会收录。同步任务排的是每两小时一次，但 GitHub 会跳过不少定时运行，实际每天数次，间隔通常在 6 小时左右。
+
+已经收录的仓库不显示提交表单，只给出详情页链接。检查结果先写在页面上，之后的步骤失败也不会清掉；站内提交失败时，页面上的 GitHub 链接会带上预检结果和简介。Issue 里的 GitHub 用户名由提交人自己填写，没有核实，所以写成代码样式，不会通知任何人。
 
 ## Cloudflare 配置
 
@@ -22,7 +24,7 @@ GitHub Issue 是审核记录，不改变当前每两小时一次的目录自动�
 - `TURNSTILE_SITE_KEY`：Turnstile 公共 site key。
 - `GITHUB_REGISTRY_REPOSITORY`：可选，默认 `majiayu000/dsh-plugin-registry`。
 - `GITHUB_REVIEWER`：可选，默认 `majiayu000`。
-- `TRACK_SALT`：加密 Secret。给 `/api/track` 的访问者摘要加盐。未配置时埋点直接跳过，不会回退到公共盐。
+- `TRACK_SALT`：加密 Secret。给 `/api/track` 的访问者摘要加盐。未配置时埋点直接跳过，不会回退到公共盐。事件和查询见 [analytics.md](analytics.md)。
 
 Turnstile Widget 需要允许 `plugin.dshdesk.com`。生产环境不要使用测试密钥。
 
@@ -46,12 +48,12 @@ npm run dev:cloudflare
 
 `.github/workflows/submission-intake.yml` 在提交 Issue 打开、编辑、重开或打上 `plugin-submission` 标签时运行。带这个标签、或标题以 `[Plugin submission]` 开头的 Issue 都算提交，因为模板提交的 Issue 曾经没有带上标签。维护者也可以在 Actions 里手动运行，填 Issue 编号，用来处理工作流上线前的提交。
 
-仓库需要在 **Settings → Actions → General** 里打开 “Allow GitHub Actions to create and approve pull requests”，否则开 PR 那一步会失败，Issue 下会留言说转人工审核。
+如果 **Settings → Actions → General** 里没有打开 “Allow GitHub Actions to create and approve pull requests”，工作流开不了 PR。这时预检结果照常发到 Issue 下，并附上收录分支的对比链接，由维护者打开链接手动创建 PR。打开这个选项也会允许 Actions 批准 PR，是否打开由站长决定。
 
 1. `scripts/intake-from-issue.mjs` 读取站内表单（`## 插件仓库`）或 GitHub 模板（`### Plugin repository`）里的仓库地址和简介。
 2. 在默认分支的当前提交上，用 `check:plugin` 的同一套代码检查 `package.json` 和每个 Patch 文件，同时检查仓库公开、未归档、不是 Fork，并记录许可证和 `dsh-plugin` Topic。
 3. 在 Issue 下发一条检查结果留言。之后每次重查都更新这同一条留言，不会叠加。
-4. 检查通过且仓库还不在 `sources/curated.json` 和 `sources/blocklist.json` 里时，在 `sources/curated.json` 末尾追加一条，在 `sources/overrides.json` 里按小写 `owner/repo` 标记 `origin: "issue"`，推到 `intake/issue-<编号>` 分支并开草稿 PR。PR 合并后关闭 Issue。
+4. 检查通过且仓库还不在 `sources/curated.json` 和 `sources/blocklist.json` 里时，在 `sources/curated.json` 末尾追加一条，在 `sources/overrides.json` 里按小写 `owner/repo` 标记 `origin: "issue"`，推到 `intake/issue-<编号>` 分支并开草稿 PR。PR 合并后关闭 Issue。仓库如果已经被自动收录，留言里会附上详情页链接。
 5. 如果收录分支上已经有维护者的提交，之后的重查只更新留言，不再覆盖这个分支。
 
 收录 PR 是草稿，合并前要做的事：
