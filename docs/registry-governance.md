@@ -92,7 +92,7 @@ GitHub 的每小时额度用完时，同步等到额度重置再继续。一次�
 
 快照文件每行一个插件，方便在 git diff 中看出变化。`plugins.json` 接近 GitHub 单文件 100 MiB 的上限时（达到八成），日志会告警。
 
-每次部署后运行 `npm run check:deployment`，从线上读取构建标记、首页及其脚本、一个插件页和 `plugin-index.json`。没有通过的项目最多再试两轮。检查失败会让作业失败，但不会重新部署；定时同步还会写入告警 Issue。线上仍是旧版本、插件页退回静态模板（多半是 Functions 额度用完）、或 Cloudflare 要求浏览器验证时，只告警。
+每次部署后运行 `npm run check:deployment`。它先等线上换成刚部署的版本，最多两分钟，再读取首页及其脚本、一个静态插件页、一个由 Function 返回的插件页和 `plugin-index.json`。没有通过的项目最多再试两轮。检查失败会让作业失败，但不会重新部署；定时同步还会写入告警 Issue。线上仍是旧版本、Functions 没有运行（多半是额度用完）、或 Cloudflare 要求浏览器验证时，只告警。
 
 定时同步失败时，工作流会自动开启（或追加评论到）标题为 `[registry-sync] Scheduled sync failed` 的 GitHub Issue，恢复成功后自动关闭；站点顶栏也会展示"数据更新于 X 小时前"，超过 24 小时转为警示色。作业结论为 `cancelled` 时同样告警：超过 `timeout-minutes` 的作业以 `cancelled` 而不是 `failure` 结束，此前这类运行不会开 Issue。
 

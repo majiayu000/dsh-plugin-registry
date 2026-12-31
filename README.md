@@ -87,7 +87,7 @@ The GitHub Actions workflow is scheduled every two hours, but GitHub skips many 
 
 A sync also records the latest published DSH release in `harness`, the state of each npm install command in `plugin.npm`, and in `plugin.firstSeenAt` when a plugin was first listed. Entries listed before tracking began have no `firstSeenAt`. These checks keep their previous result when npm is unavailable and never stop a sync.
 
-After each deployment, `npm run check:deployment` reads the build marker, the homepage and its script, one plugin page, and `plugin-index.json` from the live site. A failure marks the run as failed and never deploys again.
+After each deployment, `npm run check:deployment` waits up to two minutes until the live site serves the new build. Then it reads the homepage and its script, one static plugin page, one plugin page that needs a Function, and `plugin-index.json`. A failure marks the run as failed and never deploys again. If the new build does not appear, or if Functions are not running, it only warns.
 
 ## Detail delivery on Cloudflare Pages
 
