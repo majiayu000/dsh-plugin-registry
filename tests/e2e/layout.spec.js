@@ -36,7 +36,14 @@ const positions = page => page.evaluate(() => Object.fromEntries(
 test('on a desktop screen neither the translation nor a longer result note moves the page', async ({ page }) => {
   await serveRegistry(page, { prerendered: true })
   await chooseLanguage(page, 'en-US')
-  for (const width of [1200, 1440]) {
+  // Windows and Linux have narrower digits and wider letters than macOS, which moved a limit in ch.
+  await page.route('**/assets/registry.css*', async route => {
+    const response = await route.fetch()
+    await route.fulfill({ response, body: `${await response.text()}\n:root { --font-display: ${font}; --font-body: ${font}; }` })
+  })
+  let font
+  for (const [width, family] of [[1200, 'Arial, sans-serif'], [1440, 'Arial, sans-serif'], [1200, 'system-ui, sans-serif']]) {
+    font = family
     await page.setViewportSize({ width, height: 850 })
     const translate = Promise.withResolvers()
     await page.route('**/assets/i18n.js*', async route => { await translate.promise; await route.continue() })

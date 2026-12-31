@@ -64,13 +64,16 @@ test('load more keeps the existing rows and moves focus to the first new one', a
   await page.locator('#load-more').scrollIntoViewIfNeeded()
   await page.locator('#load-more').hover()
   // Off-screen rows have estimated heights, so compare what the visitor sees rather than scrollY.
+  // Playwright may scroll to the button first, so the starting point is the moment of the click.
   const lastRowTop = () => rows.nth(59).evaluate(row => row.getBoundingClientRect().top)
-  const before = await lastRowTop()
+  await page.locator('#load-more').evaluate(button => button.addEventListener('click', () => {
+    button.dataset.rowTop = document.querySelectorAll('#list .prow')[59].getBoundingClientRect().top
+  }, { capture: true, once: true }))
   await page.locator('#load-more').click()
   await expect(rows).toHaveCount(120)
   await expect(rows.first()).toHaveAttribute('data-kept', 'yes')
   await expect(rows.nth(60).locator('.prow-name a')).toBeFocused()
-  expect(Math.abs(await lastRowTop() - before)).toBeLessThan(5)
+  expect(Math.abs(await lastRowTop() - await page.locator('#load-more').getAttribute('data-row-top'))).toBeLessThan(5)
   await page.locator('#load-more').press('Enter')
   await expect(rows).toHaveCount(150)
   await expect(page.locator('#load-more')).toBeHidden()
