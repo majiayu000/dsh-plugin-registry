@@ -251,3 +251,19 @@ test('public validator rejects missing or empty bilingual category labels', asyn
   const valid = await validate()
   assert.match(valid.stdout, /Registry contract valid: 1 plugins, 0 warnings/)
 })
+
+test('npm status, first-seen date, and DSH release are optional but checked when present', () => {
+  const npmInstall = 'dsh plugin --profile web add @acme/plugin@1.2.3'
+  const errors = (plugin, top = {}) => validateRegistry({ ...registry(plugin), ...top }).errors
+  assert.deepEqual(errors({ install: npmInstall, npm: { status: 'published', version: '1.2.3-rc.1' }, firstSeenAt: '2026-12-31T10:32:25.000Z' },
+    { harness: { version: '0.4.0-rc.2', checkedAt: '2026-12-31T10:32:25.000Z' } }), [])
+  assert.deepEqual(errors({ install: npmInstall, npm: { status: 'missing' } }), [])
+  for (const npm of [null, 'published', { status: 'unknown' }, { status: 'published' }, { status: 'deprecated', version: '' }, { status: 'missing', version: '1.0.0' }]) {
+    assert.match(errors({ install: npmInstall, npm }).join(' '), /plugins\[0\]\.npm /, JSON.stringify(npm))
+  }
+  assert.match(errors({ npm: { status: 'missing' } }).join(' '), /npm applies only to npm install commands/)
+  for (const firstSeenAt of [null, '2026-12-31', 'yesterday', 0]) assert.match(errors({ firstSeenAt }).join(' '), /firstSeenAt must be an ISO date-time/)
+  for (const harness of [null, {}, { version: 'latest', checkedAt: '2026-12-31T10:32:25Z' }, { version: '0.4.0' }]) {
+    assert.match(errors({}, { harness }).join(' '), /harness must provide/)
+  }
+})

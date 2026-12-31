@@ -73,6 +73,14 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
           pushed_at: repository.pushedAt, topics: repository.repositoryTopics.nodes.map(node => node.topic.name),
         })) }) }
       }
+      if (url.startsWith('https://registry.npmjs.org/')) {
+        if (scenario.npm === 'down') throw new TypeError('fetch failed')
+        if (url.endsWith('/-/package/@deepseek-ai%2fdsh/dist-tags')) return { ok: true, status: 200, json: async () => ({ latest: scenario.dsh || '0.4.0' }) }
+        const name = decodeURIComponent(url.slice('https://registry.npmjs.org/'.length))
+        const version = scenario.npm === 'deprecated' ? { deprecated: 'Renamed' } : {}
+        return scenario.npm === 'missing' ? { ok: false, status: 404 }
+          : { ok: true, status: 200, json: async () => ({ name, 'dist-tags': { latest: '1.2.3' }, versions: { '1.2.3': version } }) }
+      }
       if (url !== 'https://api.github.com/graphql') throw new Error('Unexpected network request: ' + url)
       const { query, variables } = JSON.parse(options.body)
       if (query.includes('RegistryRepositoryDiscovery')) {
@@ -537,4 +545,25 @@ test('same basename discovered children use distinct full qualifiers and unsafe 
   assert.deepEqual(children.map(p => p.id), ['acme/dsh-plugin-2#one/sample', 'acme/dsh-plugin-2#two/sample'])
   const warm = await fixture.sync({ ...scenario, partialmanifest: ['acme/dsh-plugin-2'] })
   assert.deepEqual(warm.document.plugins.filter(p => p.id.startsWith('acme/dsh-plugin-2#')), children)
+})
+
+test('sync records npm package states and the DSH release, and an npm outage keeps the last ones', async t => {
+  const fixture = await syncFixture(t, { count: 3, curatedInstall: 'dsh-fixture-plugin' })
+  const row = result => result.document.plugins.find(plugin => plugin.id === 'acme/dsh-plugin-0')
+  const first = await fixture.sync()
+  assert.deepEqual(row(first).npm, { status: 'published', version: '1.2.3' })
+  assert.equal(first.document.harness.version, '0.4.0')
+  assert.equal(first.document.harness.checkedAt, first.document.generatedAt)
+  assert.equal(first.document.plugins.filter(plugin => plugin.npm).length, 1)
+
+  const deprecated = await fixture.sync({ npm: 'deprecated', dsh: '0.5.0-rc.1' })
+  assert.deepEqual(row(deprecated).npm, { status: 'deprecated', version: '1.2.3' })
+  assert.match(deprecated.stderr, /::warning title=npm install commands need review::missing: none; deprecated: acme\/dsh-plugin-0/)
+
+  const outage = await fixture.sync({ npm: 'down' })
+  assert.deepEqual(row(outage).npm, row(deprecated).npm)
+  assert.deepEqual(outage.document.harness, deprecated.document.harness)
+
+  const missing = await fixture.sync({ npm: 'missing' })
+  assert.deepEqual(row(missing).npm, { status: 'missing' })
 })

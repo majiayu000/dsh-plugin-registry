@@ -39,6 +39,7 @@ for (const count of [1_000, 1_002]) {
         repositoryTopics: { nodes: [{ topic: { name: 'dsh-plugin' } }] },
       }))
       globalThis.fetch = async (url, options) => {
+        if (url.startsWith('https://registry.npmjs.org/')) return { ok: true, status: 200, json: async () => ({ latest: '0.4.0' }) }
         if (url === 'https://awesome-dsh-plugin.com/plugins.json') return { ok: true, json: async () => ({ updated: '2026-11-07', count: 0, plugins: [] }) }
         if (url !== 'https://api.github.com/graphql') throw new Error('Unexpected network request: ' + url)
         const { query, variables } = JSON.parse(options.body)

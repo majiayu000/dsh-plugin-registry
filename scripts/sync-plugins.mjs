@@ -31,6 +31,7 @@ import {
 } from './registry-core.mjs'
 import { normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
 import { fetchJson, GITHUB_API, sleep, TOKEN } from './github-fetch.mjs'
+import { checkNpm } from './npm-registry.mjs'
 import { formatSnapshot, warnBeforeGitFileLimit } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
@@ -618,7 +619,8 @@ async function main() {
     console.warn(`Skipping ${unpublishable.length} installable plugins with an unpublishable GitHub identity: ${unpublishable.map(plugin => plugin.id || plugin.url || '(missing)').join(', ')}`)
   }
   const governed = applyGovernance(mergePlugins(curated, discovered), blocklist, overrides)
-  const plugins = governed.plugins.map(toPublicPlugin)
+  const generatedAt = new Date().toISOString()
+  const { plugins, harness } = await checkNpm(governed.plugins.map(toPublicPlugin), { previous, checkedAt: generatedAt })
   const quarantined = [...new Map([...candidateQuarantined, ...governed.quarantined].map(plugin => [plugin.id.toLowerCase(), plugin])).values()]
   const publishedCurated = plugins.filter(plugin => plugin.source === 'curated').length
   const publishedDiscovered = plugins.filter(plugin => plugin.source === 'discovered').length
@@ -627,7 +629,8 @@ async function main() {
 
   const document = {
     schemaVersion: 2,
-    generatedAt: new Date().toISOString(),
+    generatedAt,
+    ...(harness ? { harness } : {}),
     categories: mergeRegistryCategories(curatedRegistry.categories),
     stats: {
       topicCandidates: uniqueRepositories.filter(repo => topicKeys.has(repo.full_name.toLowerCase())).length,
@@ -660,7 +663,7 @@ async function main() {
 
   const audit = {
     schemaVersion: 1,
-    generatedAt: document.generatedAt,
+    generatedAt,
     stats: {
       pendingReview: pendingReview.length,
       quarantined: quarantined.length,
@@ -676,7 +679,7 @@ async function main() {
   await writeFile(OUTPUT, snapshot)
   await writeFile(AUDIT_OUTPUT, formatSnapshot(audit))
   // 极小的版本戳：浏览器用它做新鲜度门控，避免每次导航都重新拉取并解析整份快照。
-  await writeFile(VERSION_OUTPUT, `${JSON.stringify({ schemaVersion: 1, generatedAt: document.generatedAt })}\n`)
+  await writeFile(VERSION_OUTPUT, `${JSON.stringify({ schemaVersion: 1, generatedAt })}\n`)
   console.log(`Registry synced: ${plugins.length} published (${publishedCurated} curated + ${publishedDiscovered} manifest verified), ${pendingReview.length} pending review, ${quarantined.length} quarantined, ${contract.warnings.length} description warnings.`)
 }
 
