@@ -68,7 +68,7 @@ test('registry-valid qualifier characters are encoded without rejecting the redi
   assert.equal(response.headers.get('location'), 'https://plugin.dshdesk.com/plugins/acme/repo/~weird~name/')
 })
 
-test('missing or malformed plugin ids keep the legacy page behavior', async () => {
+test('missing or malformed plugin ids lead to the directory, not to an empty page', async () => {
   for (const url of [
     'https://plugin.dshdesk.com/plugin-detail',
     'https://plugin.dshdesk.com/plugin-detail?plugin=../secrets',
@@ -76,8 +76,9 @@ test('missing or malformed plugin ids keep the legacy page behavior', async () =
   ]) {
     const { context, wasContinued } = legacyContext(url)
     const response = await handleLegacyPluginDetail(context)
-    assert.equal(await response.text(), 'legacy page')
-    assert.equal(wasContinued(), true)
+    assert.equal(response.status, 302)
+    assert.equal(response.headers.get('location'), 'https://plugin.dshdesk.com/')
+    assert.equal(wasContinued(), false)
   }
 })
 
