@@ -1,6 +1,6 @@
 /*
  * 真实数据排序对比：加载 public/data/plugins.json，跑"纯 stars 旧排序"与"智能推荐新排序"，
- * 打印对照报告，并断言数据无关的不变量（不写死任何插件名，数据每 2 小时刷新后依然有效）。
+ * 打印对照报告，并断言数据无关的不变量（不写死任何插件名，数据刷新后依然有效）。
  * 调整 RANKING_CONFIG 或排序/多样性逻辑后必须跑：bun run check:ranking
  */
 import { readFile } from 'node:fs/promises'
