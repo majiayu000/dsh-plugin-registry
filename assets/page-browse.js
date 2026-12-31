@@ -36,11 +36,13 @@ import { listenToSearchInput } from './search-input.js';
   };
   var list = document.getElementById('list');
   var note = document.getElementById('list-note');
+  var moreNote = document.getElementById('load-more-note');
+  // 进度和失败写在刚操作的地方：点「加载更多」时，列表上方的说明在屏幕外很远。
+  var status = note;
   var clearBtn = document.getElementById('clear-filters');
   var moreBtn = document.getElementById('load-more');
   var results = createResultList(list, function (plugin, index) { return HR.row(plugin, index); }, function () { return window.HRI18N.locale === 'en-US'; });
-  // 一次浏览里按同一时刻算分：数万条的推荐分只算一次，翻页时顺序也不会变。
-  var rankedAt = Date.now();
+  // 屏幕上的列表符合当前条件；换条件没加载成功时为 false。
   var upToDate = false;
   var publishedIndex = [], pendingIndex = [], hydrated = false;
   var pendingLoad = null, pendingReady = false, refreshVersion = 0, facetsKey = null;
@@ -88,9 +90,17 @@ import { listenToSearchInput } from './search-input.js';
     });
   }
 
+  /* 控件里没有的值（打错的，或者已经取消的选项）改回默认，也就是第一项。 */
+  function syncSelect(id) {
+    var select = document.getElementById(id);
+    if (![...select.options].some(function (option) { return option.value === state[id]; })) state[id] = select.options[0].value;
+    select.value = state[id];
+  }
+
   function populateFacets() {
     var pool = listingPool();
     var chips = document.getElementById('chips');
+    var focused = chips.contains(document.activeElement) && document.activeElement.dataset.cat;
     chips.innerHTML = '';
     var all = document.createElement('button');
     all.className = 'chip'; all.type = 'button'; all.dataset.cat = 'all';
@@ -105,6 +115,8 @@ import { listenToSearchInput } from './search-input.js';
     });
     if (state.cat !== 'all' && !HR.registry.categories[state.cat]) state.cat = 'all';
     syncCategorySelection();
+    // 按钮是重新生成的，用键盘选分类的人不能因此回到页首。
+    if (focused) [...chips.children].find(function (chip) { return chip.dataset.cat === focused; })?.focus({ preventScroll: true });
 
     var languageSelect = document.getElementById('language');
     var languageCounts = pool.reduce(function (counts, plugin) {
@@ -118,12 +130,7 @@ import { listenToSearchInput } from './search-input.js';
       languageSelect.appendChild(option);
     });
     languageSelect.disabled = !Object.keys(languageCounts).length;
-    if (state.language !== 'all' && !languageCounts[state.language]) state.language = 'all';
-    ['source', 'manifest', 'listing', 'language', 'sort'].forEach(function (id) {
-      var select = document.getElementById(id);
-      if ([...select.options].some(function (option) { return option.value === state[id]; })) select.value = state[id];
-      else state[id] = id === 'sort' ? 'relevance' : id === 'listing' ? 'standard' : 'all';
-    });
+    syncSelect('language');
   }
 
   async function hydrate(includePending) {
@@ -180,7 +187,7 @@ import { listenToSearchInput } from './search-input.js';
   }
 
   function order(plugins) {
-    return state.sort === 'relevance' && state.q ? plugins : orderPlugins(plugins, state.sort, { now: rankedAt });
+    return state.sort === 'relevance' && state.q ? plugins : orderPlugins(plugins, state.sort, HR.registry);
   }
 
   function apply() {
@@ -221,7 +228,7 @@ import { listenToSearchInput } from './search-input.js';
   }
 
   /* 默认列表的开头是构建时生成的小文件，点分类和加载更多不必等完整目录。 */
-  async function firstScreen() {
+  async function firstScreen(rows) {
     var prefix = document.documentElement.dataset.registryViews;
     if (hydrated || !prefix || state.q || state.listing !== 'standard'
       || state.source !== 'all' || state.manifest !== 'all' || state.language !== 'all') return null;
@@ -233,12 +240,13 @@ import { listenToSearchInput } from './search-input.js';
       }));
     }
     var view = await views.get(suffix);
-    return view && view.plugins.length >= Math.min(state.limit, view.total) ? view : null;
+    return view && view.plugins.length >= Math.min(rows, view.total) ? view : null;
   }
 
   function setBusy(busy) {
     list.setAttribute('aria-busy', String(busy));
     moreBtn.setAttribute('aria-busy', String(busy));
+    moreNote.textContent = '';
     if (busy) return;
     clearTimeout(waitTimer);
     waitTimer = null; waitExplained = false;
@@ -248,14 +256,15 @@ import { listenToSearchInput } from './search-input.js';
     var english = window.HRI18N.locale === 'en-US';
     setBusy(true);
     // Typing on during one long download must not hide what is taking so long.
-    if (!waitExplained) note.textContent = state.q ? (english ? 'Searching…' : '正在搜索…') : (english ? 'Loading…' : '正在加载…');
+    if (waitExplained) status.textContent = english ? 'Downloading the full directory. This is only slow the first time…' : '正在下载完整目录，只有第一次会慢…';
+    else status.textContent = state.q ? (english ? 'Searching…' : '正在搜索…') : (english ? 'Loading…' : '正在加载…');
   }
 
   function explainLongWait() {
     if (waitTimer) return;
     waitTimer = setTimeout(function () {
       waitExplained = true;
-      note.textContent = window.HRI18N.locale === 'en-US' ? 'Downloading the full directory. This is only slow the first time…' : '正在下载完整目录，只有第一次会慢…';
+      showLoading();
     }, 2000);
   }
 
@@ -264,39 +273,59 @@ import { listenToSearchInput } from './search-input.js';
     // A deployment replaces the data files, so an old tab can only reload.
     var outdated = error && error.status === 404;
     setBusy(false);
-    note.innerHTML = (outdated
+    status.innerHTML = (outdated
       ? (english ? 'The directory was just updated.' : '目录刚更新过。')
+      : status === moreNote ? (english ? 'Loading failed.' : '加载失败。')
       : (english ? 'Loading failed. This is still the previous list.' : '加载失败，下面仍是之前的列表。'))
       + ' <button class="fb-link" type="button" data-retry-load' + (outdated ? '="reload"' : '') + '>'
       + (outdated ? (english ? 'Reload the page' : '刷新页面') : (english ? 'Try again' : '重试')) + '</button>';
   }
 
-  async function refresh() {
-    var version = ++refreshVersion;
+  /* rows 是「加载更多」要的总行数，加载成功才记入 state。画出了新列表就返回 true。 */
+  async function refresh(rows) {
+    var version = ++refreshVersion, limit = rows || state.limit;
     typing.cancel();
-    upToDate = false;
+    status = rows ? moreNote : note;
+    if (!rows) upToDate = false;
     if (!hydrated || (state.manifest === 'not_validated' && !pendingReady)) showLoading();
     try {
-      var view = await firstScreen();
-      if (version !== refreshVersion) return;
+      var view = await firstScreen(limit);
+      if (version !== refreshVersion) return false;
+      if (!view) {
+        if (!hydrated) explainLongWait();
+        await hydrate(state.manifest === 'not_validated');
+        if (version !== refreshVersion) return false;
+      }
+      state.limit = limit;
       if (view) {
         HR.registry.categories = view.categories;
         HR.registry.harness = view.harness;
         render({ rows: view.plugins, exact: view.plugins.length, total: view.total, hidden: view.hidden, query: '' });
-      } else {
-        if (!hydrated) explainLongWait();
-        await hydrate(state.manifest === 'not_validated');
-        if (version !== refreshVersion) return;
-        apply();
-      }
+      } else apply();
       setBusy(false);
       // "partial": the list is right, but HR.PUBLISHED is not loaded yet.
       document.documentElement.dataset.registryHydration = view ? 'partial' : 'ready';
+      return true;
     } catch (error) {
-      if (version !== refreshVersion) return;
+      if (version !== refreshVersion) return false;
       document.documentElement.dataset.registryHydration = 'failed';
       showFailure(error);
+      return false;
     }
+  }
+
+  async function loadMore() {
+    var from = results.shown || list.querySelectorAll('.prow').length;
+    var limit = upToDate ? state.limit + 60 : Math.max(60, state.limit);
+    // 「重试」一按就消失，先把焦点还给旁边的按钮。
+    if (moreNote.contains(document.activeElement)) moreBtn.focus();
+    if (upToDate && results.loaded >= Math.min(limit, results.total)) {
+      state.limit = limit;
+      results.more(limit);
+      document.getElementById('load-more-wrap').hidden = results.total <= limit;
+    } else if (!await refresh(limit)) return;
+    // 等待下载时访客可能已经去做别的，不要抢走焦点。
+    if (document.activeElement === moreBtn || document.activeElement === document.body) results.focusRow(from);
   }
 
   /* 列表多半在屏幕外：点了条件就把分类和结果带到眼前。 */
@@ -308,10 +337,10 @@ import { listenToSearchInput } from './search-input.js';
 
   var searchBox = document.getElementById('q');
   if (!early.composing) searchBox.value = state.q;
-  ['source', 'manifest', 'listing', 'language', 'sort'].forEach(function (id) {
-    var select = document.getElementById(id);
-    if ([...select.options].some(function (option) { return option.value === state[id]; })) select.value = state[id];
-  });
+  ['source', 'manifest', 'listing', 'sort'].forEach(syncSelect);
+  // 候选仓库的语言要等数据到了才知道，所以这里只显示，不核对。
+  var languages = document.getElementById('language');
+  if ([...languages.options].some(function (option) { return option.value === state.language; })) languages.value = state.language;
   syncCategorySelection();
   // Typing usually follows, so the download can start with the click.
   searchBox.addEventListener('focus', function () { HR.startRegistryLoad().catch(function () {}); });
@@ -325,14 +354,22 @@ import { listenToSearchInput } from './search-input.js';
     refresh();
   }
   document.getElementById('listing').addEventListener('change', function (event) { setListing(event.target.value); });
-  note.addEventListener('click', function (event) {
-    if (event.target.closest('[data-show-all-listings]')) setListing('all');
+  function savePosition() { if (results.total) rememberPosition(list.querySelectorAll('.prow'), state.limit); }
+  window.addEventListener('pagehide', savePosition);
+  function onRetry(event, again) {
     var retry = event.target.closest('[data-retry-load]');
     if (!retry) return;
-    if (retry.dataset.retryLoad !== 'reload') { refresh(); return; }
+    if (retry.dataset.retryLoad !== 'reload') { again(); return; }
     syncUrl();
+    // Chromium loses what pagehide saves when a script reloads the page.
+    savePosition();
     location.reload();
+  }
+  note.addEventListener('click', function (event) {
+    if (event.target.closest('[data-show-all-listings]')) { focusList(); setListing('all'); }
+    onRetry(event, function () { focusList(); refresh(); });
   });
+  moreNote.addEventListener('click', function (event) { onRetry(event, loadMore); });
   document.getElementById('language').addEventListener('change', function (event) { state.language = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('sort').addEventListener('change', function (event) { state.sort = event.target.value; state.limit = 60; refresh(); });
   function clearFilters() {
@@ -349,17 +386,8 @@ import { listenToSearchInput } from './search-input.js';
     if (event.target.closest('[data-search-everywhere]')) clearFilters();
     else if (event.target.closest('[data-show-all-listings]')) { focusList(); setListing('all'); }
   });
-  moreBtn.addEventListener('click', async function () {
-    var from = results.shown || list.querySelectorAll('.prow').length;
-    state.limit = state.limit < 60 ? 60 : state.limit + 60;
-    if (upToDate && results.loaded >= Math.min(state.limit, results.total)) {
-      results.more(state.limit);
-      document.getElementById('load-more-wrap').hidden = results.total <= state.limit;
-    } else await refresh();
-    // 等待下载时访客可能已经去做别的，不要抢走焦点。
-    if (document.activeElement === moreBtn || document.activeElement === document.body) results.focusRow(from);
-  });
-  window.addEventListener('pagehide', function () { if (results.total) rememberPosition(list.querySelectorAll('.prow'), state.limit); });
+  // 正在加载时按钮是灰的，再点不重复加。
+  moreBtn.addEventListener('click', function () { if (moreBtn.getAttribute('aria-busy') !== 'true') loadMore(); });
   document.getElementById('chips').addEventListener('click', function (event) {
     var chip = event.target.closest('.chip'); if (!chip) return;
     state.cat = chip.dataset.cat; state.limit = 60;
@@ -388,9 +416,14 @@ import { listenToSearchInput } from './search-input.js';
   document.getElementById('typer').textContent = 'dsh plugin --profile web add github:owner/plugin';
   HR.updateFreshness({ generatedAt: document.documentElement.dataset.generatedAt });
   var prerendered = document.documentElement.dataset.registryPrerendered === 'true';
-  if (!prerendered || early.more || (saved && saved.limit > 8) || state.q || state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all'
-    || state.language !== 'all' || state.listing !== 'standard' || state.sort !== 'relevance') refresh();
-  else { saved = null; state.limit = document.querySelectorAll('#list .prow').length; }
+  if (!prerendered || (saved && saved.limit > 8) || state.q || filtered() || state.listing !== 'standard' || state.sort !== 'relevance') refresh();
+  else {
+    saved = null; state.limit = document.querySelectorAll('#list .prow').length;
+    // 链接里的条件可能在脚本就绪前已经取消，地址和统计都要跟上。
+    syncUrl();
+    HR.trackSearch({ query: '', category: 'all' });
+    if (early.more) loadMore();
+  }
   if (early.reveal) revealResults();
   if (early.install) openInstall(early.install);
 })();

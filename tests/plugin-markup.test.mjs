@@ -62,6 +62,8 @@ test('stars of a plugin in a subdirectory are labelled as those of the repositor
 test('avatars are requested at the size they are shown', () => {
   assert.equal(avatarUrl('https://avatars.githubusercontent.com/u/1?v=4'), 'https://avatars.githubusercontent.com/u/1?v=4&s=120')
   assert.equal(avatarUrl('https://avatars.githubusercontent.com/u/1?s=460&v=4'), 'https://avatars.githubusercontent.com/u/1?s=120&v=4')
+  // The browse files drop u=; a prerendered row must ask for the same picture.
+  assert.equal(avatarUrl('https://avatars.githubusercontent.com/u/1?u=0123abcd&v=4'), avatarUrl('https://avatars.githubusercontent.com/u/1?v=4'))
   assert.equal(avatarUrl('https://github.com/acme.png?size=96'), 'https://github.com/acme.png?size=96')
   assert.equal(avatarUrl('not a url'), '')
   assert.doesNotMatch(avatarMarkup({ ...base, icon: 'not a url' }), /<img/)

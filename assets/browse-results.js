@@ -96,12 +96,21 @@ export function createResultList(list, createRow, isEnglish) {
     list.append(fragment)
   }
 
+  /* 完整数据接手时前面的行不变，只往后补就行：全部重画会让屏幕跳走，图片也要重新加载。 */
+  function startsWithShown(next) {
+    const plain = ({ match = 'all', exact }) => match === 'all' && exact >= shown
+    return shown > 0 && plain(result) && plain(next)
+      && result.rows.slice(0, shown).every((plugin, index) => plugin.id === next.rows[index].id)
+  }
+
   return {
     get shown() { return shown },
     get loaded() { return result.rows.length },
     get total() { return result.total ?? result.rows.length },
     show(next, limit) {
+      const kept = startsWithShown(next) && shown <= limit
       result = next
+      if (kept) { append(limit); return }
       shown = 0
       list.replaceChildren()
       if (!result.rows.length) { list.append(emptyState(result, isEnglish())); return }

@@ -1,5 +1,5 @@
 import { pluginRoute } from '../assets/plugin-route.js'
-import { rankPlugins } from '../assets/registry-ranking.js'
+import { orderPlugins } from '../assets/plugin-order.js'
 import { freshnessLabel, isStale, snapshotTime } from '../assets/freshness.js'
 import { partitionListing, totalRepositoryStars } from '../assets/listing-quality.js'
 import { detailFields } from '../assets/detail-view.js'
@@ -68,7 +68,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage, v
   // 首页默认列表与浏览端一致：隐藏低信号条目，统计只计默认列表。
   const listing = partitionListing(registry.plugins || [])
   const summary = registrySummary(registry, listing.standard)
-  const ranked = rankPlugins(listing.standard)
+  const ranked = orderPlugins(listing.standard, 'relevance', registry)
   const visible = ranked.slice(0, 8)
   const categoryCounts = new Map()
   const languageCounts = new Map()

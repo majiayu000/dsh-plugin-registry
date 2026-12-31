@@ -57,6 +57,9 @@ async function openBuiltHomepage(page, { path = '/', locale = 'zh-CN', modules =
 
 const state = page => page.locator('html').getAttribute('data-registry-hydration')
 const rows = page => page.locator('#list .prow')
+// By keyboard: after a jump to the end of a long list its rows are still taking their real
+// height, and a mouse click can land on the row above the moving button.
+const loadMore = page => page.locator('#load-more').press('Enter')
 
 for (const locale of ['zh-CN', 'en-US']) {
   test(`choices made before the scripts are ready show at once and are applied in ${locale}`, async ({ page }) => {
@@ -167,20 +170,20 @@ test('categories and the first pages use small files; the complete list loads on
   const requests = await openBuiltHomepage(page)
   await page.waitForFunction(() => window.HR)
   const first = await page.locator('#list .prow-name a').allTextContents()
-  await page.locator('#load-more').click()
+  await loadMore(page)
   await expect(rows(page)).toHaveCount(60)
   expect((await page.locator('#list .prow-name a').allTextContents()).slice(0, 8)).toEqual(first)
   await page.locator('.chip[data-cat="tools"]').click()
   await expect(page.locator('#list-note')).toHaveText('150 个结果')
   await expect(rows(page)).toHaveCount(60)
-  await page.locator('#load-more').click()
+  await loadMore(page)
   await expect(rows(page)).toHaveCount(120)
   expect(await state(page)).toBe('partial')
   expect(await page.evaluate(() => HR.PUBLISHED.length)).toBe(0)
   expect(requests).toEqual(['view-all-relevance.json', 'view-tools-relevance.json'])
 
   const partial = await page.locator('#list .prow-name a').allTextContents()
-  await page.locator('#load-more').click()
+  await loadMore(page)
   await expect(rows(page)).toHaveCount(150)
   expect(await state(page)).toBe('ready')
   expect(await page.evaluate(() => HR.PUBLISHED.length)).toBe(160)
@@ -221,6 +224,139 @@ test('an old tab whose data files are gone offers a reload that keeps the choice
   await expect(page).toHaveURL(/\?category=memory$/)
 })
 
+/** Show the 120 rows that the small file holds; the next click needs the complete data. */
+async function openAtEndOfSmallFile(page) {
+  await openBuiltHomepage(page, { path: '/?category=tools' })
+  await expect(rows(page)).toHaveCount(60)
+  await loadMore(page)
+  await expect(rows(page)).toHaveCount(120)
+}
+
+test('loading more reports the wait and a failure next to its button, and retries from there', async ({ page }) => {
+  await openAtEndOfSmallFile(page)
+  const summary = await page.locator('#list-note').textContent()
+  const arrived = Promise.withResolvers()
+  let status = 503
+  await page.route('**/data/browse-*.json', async route => {
+    await arrived.promise
+    return status ? route.fulfill({ status, body: 'unavailable' }) : route.fallback()
+  })
+  await rows(page).first().evaluate(row => { row.dataset.kept = 'yes' })
+  const more = page.locator('#load-more'), note = page.locator('#load-more-note')
+  const lastRowTop = () => rows(page).nth(119).evaluate(row => row.getBoundingClientRect().top)
+  await loadMore(page)
+  await expect(note).toHaveText('正在加载…')
+  await expect(note).toHaveText('正在下载完整目录，只有第一次会慢…')
+  await expect(note).toBeInViewport()
+  arrived.resolve()
+  await expect(note).toContainText('加载失败')
+  await expect(more).toHaveAttribute('aria-busy', 'false')
+  await expect(page.locator('#list-note')).toHaveText(summary)
+  await loadMore(page)
+  await expect(note).toContainText('加载失败')
+  await expect(rows(page)).toHaveCount(120)
+
+  status = 0
+  const before = await lastRowTop()
+  await note.getByRole('button', { name: '重试' }).press('Enter')
+  await expect(rows(page)).toHaveCount(150)
+  await expect(note).toHaveText('')
+  // The rows on screen stay where they are, and the keyboard continues at the first new one.
+  await expect(rows(page).first()).toHaveAttribute('data-kept', 'yes')
+  expect(Math.abs(await lastRowTop() - before)).toBeLessThan(5)
+  await expect(rows(page).nth(120).locator('.prow-name a')).toBeFocused()
+})
+
+test('loading more in an old tab offers a reload that comes back to the same rows', async ({ page }) => {
+  await openAtEndOfSmallFile(page)
+  let gone = true
+  await page.route('**/data/browse-*.json', route => gone ? route.fulfill({ status: 404, body: '' }) : route.fallback())
+  await loadMore(page)
+  await expect(page.locator('#load-more-note')).toContainText('目录刚更新过')
+  gone = false
+  await page.locator('#load-more-note').getByRole('button', { name: '刷新页面' }).click()
+  await expect(rows(page)).toHaveCount(120)
+  await expect(rows(page).nth(119)).toBeInViewport()
+  await expect(page).toHaveURL(/\?category=tools$/)
+})
+
+test('a category chosen by keyboard during the first complete download keeps the focus', async ({ page }) => {
+  await openBuiltHomepage(page)
+  await page.waitForFunction(() => window.HR)
+  const arrived = Promise.withResolvers()
+  await page.route('**/data/browse-*.json', async route => { await arrived.promise; await route.fallback() })
+  await page.locator('#language').selectOption('TypeScript')
+  await page.locator('.chip[data-cat="memory"]').press('Enter')
+  arrived.resolve()
+  await expect(rows(page)).toHaveCount(10)
+  await expect(page.locator('.chip[data-cat="memory"]')).toBeFocused()
+})
+
+test('failed attempts to load more do not add up', async ({ page }) => {
+  await openBuiltHomepage(page)
+  await page.waitForFunction(() => window.HR)
+  let broken = true
+  await page.route('**/data/browse-*.json', route => broken ? route.fulfill({ status: 503, body: '' }) : route.fallback())
+  await page.locator('.chip[data-cat="tools"]').click()
+  await expect(page.locator('#list-note')).toContainText('加载失败')
+  for (let i = 0; i < 2; i += 1) {
+    await page.locator('#load-more').click()
+    await expect(page.locator('#load-more-note')).toContainText('加载失败')
+  }
+  broken = false
+  await page.locator('#list-note').getByRole('button', { name: '重试' }).click()
+  await expect(rows(page)).toHaveCount(60)
+  await expect(page.locator('#load-more-note')).toHaveText('')
+  await expect(page.locator('#list')).toBeFocused()
+})
+
+test('an early click on load more is answered next to the button', async ({ page }) => {
+  const ready = Promise.withResolvers()
+  await openBuiltHomepage(page, { modules: ready.promise })
+  const summary = await page.locator('#list-note').textContent()
+  await page.locator('#load-more').click()
+  await expect(page.locator('#load-more-note')).toHaveText('正在加载…')
+  await expect(page.locator('#list-note')).toHaveText(summary)
+  ready.resolve()
+  await expect(rows(page)).toHaveCount(60)
+  await expect(page.locator('#load-more-note')).toHaveText('')
+  await expect(rows(page).nth(8).locator('.prow-name a')).toBeFocused()
+})
+
+for (const { name, path, undo } of [
+  { name: 'a category', path: '/?category=memory&lang=zh', undo: page => page.locator('.chip[data-cat="all"]').click() },
+  { name: 'a search', path: '/?q=plugin&lang=zh', undo: page => page.locator('#q').fill('') },
+]) {
+  test(`undoing ${name} from the link before the scripts are ready also clears the address`, async ({ page }) => {
+    const ready = Promise.withResolvers()
+    const requests = await openBuiltHomepage(page, { path, modules: ready.promise })
+    await undo(page)
+    ready.resolve()
+    await page.waitForFunction(() => window.HR)
+    await expect(page).toHaveURL(/\/\?lang=zh$/)
+    await expect(page.locator('[data-prerendered-row]')).toHaveCount(8)
+    expect(requests).toEqual([])
+    // Usage events must not claim that the visitor came from the link's category or search.
+    const event = page.waitForEvent('console', message => message.text().startsWith('[track] queued'))
+    await page.evaluate(() => HR.track('owner-0/plugin-0', 'copy'))
+    expect((await event).text()).toContain('"origin":"list"')
+  })
+}
+
+for (const query of ['sort=manifest', 'manifest=not_checked']) {
+  test(`a link with the removed option ${query} opens the default list`, async ({ page }) => {
+    const requests = await openBuiltHomepage(page, { path: `/?${query}` })
+    await page.waitForFunction(() => window.HR)
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('#sort')).toHaveValue('relevance')
+    await expect(page.locator('#manifest')).toHaveValue('all')
+    await expect(page.locator('[data-prerendered-row]')).toHaveCount(8)
+    await page.locator('.chip[data-cat="memory"]').click()
+    await expect(rows(page)).toHaveCount(10)
+    expect(requests).toEqual(['view-memory-relevance.json'])
+  })
+}
+
 test('when the scripts cannot load, retrying applies what was chosen', async ({ page }, testInfo) => {
   let broken = true
   await page.route('**/assets/registry-search.js*', route => broken ? route.abort() : route.fallback())
@@ -229,6 +365,8 @@ test('when the scripts cannot load, retrying applies what was chosen', async ({ 
   await page.locator('.chip[data-cat="memory"]').click()
   await expect(page.locator('.chip.on')).toHaveAttribute('data-cat', 'memory')
   await expect(page.locator('#list')).toHaveAttribute('aria-busy', 'false')
+  await page.locator('#load-more').click()
+  await expect(page.locator('#load-more-note').getByRole('button', { name: '重试' })).toBeVisible()
   if (!testInfo.project.name.startsWith('mobile')) {
     await page.route('**/plugins/owner-0/plugin-0/', route => route.fulfill({ contentType: 'text/html', body: '<h1>plugin-0</h1>' }))
     await page.locator('[data-install-plugin="owner-0/plugin-0"]').click()

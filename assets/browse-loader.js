@@ -32,17 +32,20 @@
 
   /* 列表变淡并写明正在做什么；条件改回默认时恢复原样。 */
   function show() {
-    var note = byId('list-note'), list = byId('list');
-    if (!note || !list || broken) return;
+    // The last control of the list; before the parser reaches it there is nothing to update.
+    var more = byId('load-more');
+    if (!more || broken) return;
+    var note = byId('list-note');
     var query = byId('q').value.trim();
     var chip = document.querySelector('#chips .chip.on');
-    var waiting = Boolean(query || early.more || (chip && chip.dataset.cat !== 'all')
+    var waiting = Boolean(query || (chip && chip.dataset.cat !== 'all')
       || SELECTS.some(function (id) { return byId(id) && byId(id).selectedIndex > 0; }));
     if (resultNote === null) resultNote = note.textContent;
-    list.setAttribute('aria-busy', String(waiting));
-    byId('load-more').setAttribute('aria-busy', String(early.more));
-    note.textContent = !waiting ? resultNote
-      : query ? (english ? 'Searching…' : '正在搜索…') : (english ? 'Loading…' : '正在加载…');
+    byId('list').setAttribute('aria-busy', String(waiting || early.more));
+    more.setAttribute('aria-busy', String(early.more));
+    var loading = english ? 'Loading…' : '正在加载…';
+    note.textContent = !waiting ? resultNote : query ? (english ? 'Searching…' : '正在搜索…') : loading;
+    byId('load-more-note').textContent = early.more ? loading : '';
   }
 
   function selectChip(category) {
@@ -80,6 +83,7 @@
       early.reveal = true;
     } else {
       early.more = true;
+      if (broken) explainFailure(byId('load-more-note'));
     }
     show();
   }
@@ -135,8 +139,13 @@
     root.dataset.registryHydration = 'failed';
     byId('list').setAttribute('aria-busy', 'false');
     byId('load-more').setAttribute('aria-busy', 'false');
-    var note = byId('list-note');
-    note.textContent = english ? 'Search and filters could not be loaded. ' : '搜索和筛选加载失败。';
+    explainFailure(byId('list-note'));
+    if (early.more) explainFailure(byId('load-more-note'));
+  }
+
+  function explainFailure(note) {
+    note.textContent = note.id === 'load-more-note' ? (english ? 'Loading failed. ' : '加载失败。')
+      : (english ? 'Search and filters could not be loaded. ' : '搜索和筛选加载失败。');
     var retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'fb-link';

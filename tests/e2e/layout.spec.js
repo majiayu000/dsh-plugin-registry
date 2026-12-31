@@ -28,6 +28,34 @@ for (const locale of ['zh-CN', 'en-US']) {
   })
 }
 
+/** Where the parts of the homepage are. Category names differ in length, so their row counts as one part. */
+const positions = page => page.evaluate(() => Object.fromEntries(
+  ['.discovery-row', '.intent-row', '.statstrip .ss', '#chips', '.filterbar .sel', '.section-label', '#list'].flatMap(selector => [...document.querySelectorAll(selector)]
+    .map((element, i) => [`${selector} ${i}`, ['x', 'y'].map(side => Math.round(element.getBoundingClientRect()[side] + (side === 'y' ? scrollY : 0))).join()]))))
+
+test('on a desktop screen neither the translation nor a longer result note moves the page', async ({ page }) => {
+  await serveRegistry(page, { prerendered: true })
+  await chooseLanguage(page, 'en-US')
+  for (const width of [1200, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    const translate = Promise.withResolvers()
+    await page.route('**/assets/i18n.js*', async route => { await translate.promise; await route.continue() })
+    await page.goto('/', { waitUntil: 'commit' })
+    await expect(page.locator('footer')).toBeAttached()
+    await expect(page.locator('.filterbar')).toHaveCSS('border-top-width', '1px')
+    const before = await positions(page)
+    translate.resolve()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
+    expect(await positions(page), `translated at ${width}`).toEqual(before)
+    await page.evaluate(() => {
+      document.getElementById('list-note').textContent = '1,714 results, 12 similar · 1,621 low-signal entries hidden — show all'
+      document.getElementById('clear-filters').hidden = false
+    })
+    expect(await positions(page), `filtered at ${width}`).toEqual(before)
+    await page.unroute('**/assets/i18n.js*')
+  }
+})
+
 test('a tap anywhere on a phone row opens the plugin', async ({ page }) => {
   await serveRegistry(page, { prerendered: true })
   await page.setViewportSize({ width: 390, height: 844 })

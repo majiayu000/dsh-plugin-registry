@@ -86,11 +86,17 @@ export function starsLabel(plugin, english) {
   return english ? 'Repo Stars' : '仓库 Stars'
 }
 
-/** GitHub serves avatars at 460 px unless asked; 120 px covers the largest one here on a 2x screen. */
+/**
+ * GitHub serves avatars at 460 px unless asked; 120 px covers the largest one here on a 2x screen.
+ * u= only busts caches. The browse files leave it out, so keeping it would download the picture twice.
+ */
 export function avatarUrl(icon) {
   let url
   try { url = new URL(icon) } catch { return '' }
-  if (url.hostname === 'avatars.githubusercontent.com') url.searchParams.set('s', '120')
+  if (url.hostname === 'avatars.githubusercontent.com') {
+    url.searchParams.delete('u')
+    url.searchParams.set('s', '120')
+  }
   return url.href
 }
 
