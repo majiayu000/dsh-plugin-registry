@@ -92,46 +92,44 @@
       </div>
     </div>
     <div class="filterbar">
-      <span class="fb-note" id="list-note" aria-live="polite"></span>
-      <div class="fb-r">
-        <button class="fb-clear" id="clear-filters" type="button" hidden>清除筛选</button>
-        <label class="sr-only" for="source">插件来源</label>
-        <select class="sel filter-source" id="source" aria-label="插件来源">
-          <option value="all">全部来源</option>
-          <option value="curated">社区目录</option>
-          <option value="discovered">GitHub 自动发现</option>
-        </select>
-        <label class="sr-only" for="manifest">Manifest 状态</label>
-        <select class="sel" id="manifest" aria-label="Manifest 状态">
-          <option value="all">全部 Manifest 状态</option>
-          <option value="shape_validated">格式检查通过</option>
-          <option value="not_validated">缺少有效 dsh.bundle</option>
-        </select>
-        <label class="sr-only" for="listing">列表范围</label>
-        <select class="sel" id="listing" aria-label="列表范围">
-          <option value="standard">默认列表（隐藏低信号）</option>
-          <option value="all">全部条目（含低信号）</option>
-          <option value="low_signal">仅低信号条目</option>
-        </select>
-        <label class="sr-only" for="language">编程语言</label>
-        <select class="sel" id="language" aria-label="编程语言">
-          <option value="all">全部语言</option>
-        </select>
-        <label class="sr-only" for="sort">排序方式</label>
-        <select class="sel" id="sort" aria-label="排序方式">
-          <option value="relevance">智能推荐（质量 + 维护 + 信任）</option>
-          <option value="stars">按 Stars</option>
-          <option value="forks">按 Forks</option>
-          <option value="new">按最近更新</option>
-          <option value="added">按最近收录</option>
-        </select>
-      </div>
+      <label class="sr-only" for="source">插件来源</label>
+      <select class="sel filter-source" id="source" aria-label="插件来源">
+        <option value="all">全部来源</option>
+        <option value="curated">社区目录</option>
+        <option value="discovered">GitHub 自动发现</option>
+      </select>
+      <label class="sr-only" for="manifest">Manifest 状态</label>
+      <select class="sel" id="manifest" aria-label="Manifest 状态">
+        <option value="all">全部 Manifest 状态</option>
+        <option value="shape_validated">格式检查通过</option>
+        <option value="not_validated">缺少有效 dsh.bundle</option>
+      </select>
+      <label class="sr-only" for="listing">列表范围</label>
+      <select class="sel" id="listing" aria-label="列表范围">
+        <option value="standard">默认列表（隐藏低信号）</option>
+        <option value="all">全部条目（含低信号）</option>
+        <option value="low_signal">仅低信号条目</option>
+      </select>
+      <label class="sr-only" for="language">编程语言</label>
+      <select class="sel" id="language" aria-label="编程语言">
+        <option value="all">全部语言</option>
+      </select>
+      <button class="fb-clear" id="clear-filters" type="button" hidden>清除筛选</button>
+      <label class="sr-only" for="sort">排序方式</label>
+      <select class="sel" id="sort" aria-label="排序方式">
+        <option value="relevance">智能推荐（质量 + 维护 + 信任）</option>
+        <option value="stars">按 Stars</option>
+        <option value="forks">按 Forks</option>
+        <option value="new">按最近更新</option>
+        <option value="added">按最近收录</option>
+      </select>
     </div>
   </section>
 
   <section>
     <div class="section-label">
       <h2>插件</h2>
+      <span class="fb-note" id="list-note" aria-live="polite"></span>
     </div>
     <div class="plist" id="list" role="list" aria-label="插件列表" tabindex="-1"></div>
     <div class="load-more-wrap" id="load-more-wrap"><button class="btn" id="load-more">加载更多</button></div>

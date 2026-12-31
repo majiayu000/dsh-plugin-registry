@@ -37,7 +37,7 @@
 .intent-row > span { color: var(--muted); font: 500 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; flex: none; }
 .intent-row button {
   flex: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill);
-  background: var(--bg); color: var(--fg-2); font: 12px var(--font-body); cursor: pointer;
+  background: var(--bg); color: var(--fg-2); font: 12px/17px var(--font-body); cursor: pointer;
 }
 .intent-row button:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
 
@@ -103,17 +103,16 @@
 .chip-count { display: none; margin-left: 7px; color: rgba(255, 255, 255, 0.66); font: 500 10px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .chip.on .chip-count { display: inline; }
 .filterbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   margin-top: 14px; padding: 12px 0;
   border-top: 1px solid var(--border-soft);
   border-bottom: 1px solid var(--border-soft);
 }
 .fb-note { font: 400 12px/1.5 var(--font-mono); color: var(--muted); letter-spacing: 0.04em; }
-.fb-r { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
 .fb-clear {
   border: 0; background: none; cursor: pointer; white-space: nowrap;
   padding: 8px 12px; border-radius: var(--radius-pill);
-  font: 500 12.5px var(--font-body); color: var(--muted);
+  font: 500 12.5px/1.4 var(--font-body); color: var(--muted);
   transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
 }
 .fb-clear:hover { color: var(--danger); background: rgba(220, 38, 38, 0.07); }
@@ -140,6 +139,18 @@
   border: 0; background: var(--surface); border-radius: var(--radius-pill);
   padding: 8px 14px; cursor: pointer;
 }
+/* Fixed sizes, wide enough for both languages: English replaces the Chinese labels
+   after the first paint, and the page must not move then. */
+.filterbar .sel { height: 34px; }
+@media (min-width: 961px) { .statstrip .ss { min-width: 170px; } }
+@media (min-width: 601px) {
+  .filterbar .sel { width: 170px; text-overflow: ellipsis; }
+  .filterbar #manifest { width: 205px; }
+  .filterbar #listing { width: 195px; }
+  .filterbar #sort { width: 240px; }
+}
+/* The button for clearing the filters appears in the gap this leaves. */
+@media (min-width: 1200px) { .filterbar #sort { margin-left: auto; } }
 .sel:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 13px var(--font-body); color: var(--fg-2); user-select: none; white-space: nowrap; }
 .switch input { display: none; }
@@ -149,7 +160,7 @@
 .switch input:checked + .sw::after { transform: translateX(15px); background: var(--blue); }
 
 /* ---------- 栏目标签 ---------- */
-.section-label { display: flex; align-items: baseline; gap: 16px; margin: 38px 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+.section-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 38px 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
 .section-label h2 { font-size: var(--text-2xl); }
 .section-label h2::before { content: '## '; color: var(--blue); font-family: var(--font-mono); font-weight: 400; font-size: 0.7em; }
 /* ---------- 插件头像 ---------- */
