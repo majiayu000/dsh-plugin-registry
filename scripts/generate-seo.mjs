@@ -212,6 +212,23 @@ export function createDetailShards(registry) {
   return shards
 }
 
+/**
+ * Subdirectory plugins by repository, in the shard of the repository itself.
+ * The publish page can then tell from one small file whether a repository is listed.
+ */
+export function createRepositoryShards(registry) {
+  const shards = new Map()
+  for (const { id, source } of registry.plugins) {
+    if (!id.includes('#')) continue
+    const repository = id.split('#')[0].toLowerCase()
+    const shardId = pluginShardFilename(repository)
+    if (!shards.has(shardId)) shards.set(shardId, {})
+    const repositories = shards.get(shardId)
+    ;(repositories[repository] ||= []).push({ id, source })
+  }
+  return shards
+}
+
 export async function generateSeoFiles({
   distDir = resolve('dist'),
   registryPath = resolve('public/data/plugins.json'),
@@ -267,13 +284,14 @@ export async function generateSeoFiles({
   }
 
   const shards = createDetailShards(registry)
+  const repositoryShards = createRepositoryShards(registry)
   for (const plugin of registry.plugins) {
     urls.push({ loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt })
   }
   const shardDir = join(distDir, 'data', 'plugin-shards')
   await mkdir(shardDir, { recursive: true })
   await Promise.all([...shards].map(([id, documents]) =>
-    writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents }))))
+    writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents, repositories: repositoryShards.get(id) }))))
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(({ loc, lastmod }) => `  <url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${xmlEscape(String(lastmod).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
   await Promise.all([

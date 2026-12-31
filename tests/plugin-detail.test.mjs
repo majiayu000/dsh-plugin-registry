@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { findPluginById, loadPluginDocument, pluginIdFromPath } from '../assets/plugin-detail.js'
+import { findPluginById, loadPluginDocument, loadRepositoryListings, pluginIdFromPath } from '../assets/plugin-detail.js'
 import { pluginRouteFromId, pluginShardFilename } from '../assets/plugin-route.js'
+import { createRepositoryShards } from '../scripts/generate-seo.mjs'
 
 const plugins = [
   { id: 'Acme/First' },
@@ -50,4 +51,35 @@ test('static shards answer lookups without a Function and never return another p
   await assert.rejects(loadPluginDocument('acme/tool', serve({}, 503)), /HTTP 503/)
   await assert.rejects(loadPluginDocument('acme/tool', serve({})), /Invalid plugin detail shard/)
   await assert.rejects(loadPluginDocument('acme/tool', serve({ documents: { 'acme/tool': { plugin: { id: 'other/tool' } } } })), /Invalid plugin detail record/)
+})
+
+test('a repository lookup lists its root plugin and those in subdirectories', async () => {
+  const requests = []
+  const serve = shard => async path => { requests.push(path); return new Response(JSON.stringify(shard)) }
+  const documents = { 'acme/mono': { plugin: { id: 'Acme/Mono', source: 'discovered', stars: 3 } } }
+  const packages = [{ id: 'Acme/Mono#packages/a', source: 'curated' }, { id: 'Acme/Mono#b', source: 'curated' }]
+  const root = { id: 'Acme/Mono', source: 'discovered' }
+  assert.deepEqual(await loadRepositoryListings('ACME/mono', serve({ documents, repositories: { 'acme/mono': packages } })), [root, ...packages])
+  assert.deepEqual(requests, [`data/plugin-shards/${pluginShardFilename('acme/mono')}.json`])
+  assert.deepEqual(await loadRepositoryListings('acme/mono', serve({ documents: {}, repositories: { 'acme/mono': packages } })), packages)
+  // Shards built before the repository field existed still answer for root plugins.
+  assert.deepEqual(await loadRepositoryListings('acme/mono', serve({ documents })), [root])
+  assert.deepEqual(await loadRepositoryListings('acme/other', serve({ documents, repositories: { 'acme/mono': packages } })), [])
+  await assert.rejects(loadRepositoryListings('acme/mono', async () => new Response('{}', { status: 404 })), /HTTP 404/)
+})
+
+test('the build files subdirectory plugins under the shard of their repository', async () => {
+  const plugins = [
+    { id: 'Acme/Tool', source: 'discovered' },
+    { id: 'Acme/Mono#packages/a', source: 'curated', stars: 9 },
+    { id: 'acme/mono#b', source: 'curated' },
+  ]
+  const shards = createRepositoryShards({ plugins })
+  assert.deepEqual([...shards.keys()], [pluginShardFilename('acme/mono')])
+  const serve = async path => new Response(JSON.stringify({ documents: {}, repositories: shards.get(path.match(/([0-9a-f]{2})\.json$/)[1]) }))
+  assert.deepEqual(await loadRepositoryListings('Acme/Mono', serve), [
+    { id: 'Acme/Mono#packages/a', source: 'curated' },
+    { id: 'acme/mono#b', source: 'curated' },
+  ])
+  assert.deepEqual(await loadRepositoryListings('Acme/Tool', serve), [])
 })
