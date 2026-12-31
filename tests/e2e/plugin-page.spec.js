@@ -217,7 +217,7 @@ test.describe('list rows', () => {
       const drawn = await tip.evaluate(node => {
         node.style.pointerEvents = 'auto'
         const { x, y, width, height } = node.getBoundingClientRect()
-        const hit = [y + 4, y + height - 4].every(top => node.contains(document.elementFromPoint(x + width / 2, top)))
+        const hit = [0.1, 0.3, 0.5, 0.7, 0.9].every(left => [y + 4, y + height - 4].every(top => node.contains(document.elementFromPoint(x + width * left, top))))
         node.style.pointerEvents = ''
         return hit
       })

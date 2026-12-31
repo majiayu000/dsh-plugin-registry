@@ -107,6 +107,8 @@
 .pill-term .term-tip { display: none; left: 0; transform: none; }
 .pill-term:hover .term-tip, .pill-term:focus .term-tip { display: block; transform: none; }
 .pill-term .term-tip::after { content: none; }
+/* An open explanation covers the pills of the rows after it. */
+.prow .prow-name .term.pill-term:is(:hover, :focus) { z-index: 3; }
 .term.dismissed .term-tip { display: none; }
 .term-tip.below { top: calc(100% + 10px); bottom: auto; }
 /* content-visibility clips whatever leaves the row; lift it while an explanation can be open. */
