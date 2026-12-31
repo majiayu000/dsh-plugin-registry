@@ -39,8 +39,6 @@ import { listenToSearchInput } from './search-input.js';
   var clearBtn = document.getElementById('clear-filters');
   var moreBtn = document.getElementById('load-more');
   var results = createResultList(list, function (plugin, index) { return HR.row(plugin, index); }, function () { return window.HRI18N.locale === 'en-US'; });
-  // 一次浏览里按同一时刻算分：数万条的推荐分只算一次，翻页时顺序也不会变。
-  var rankedAt = Date.now();
   var upToDate = false;
   var publishedIndex = [], pendingIndex = [], hydrated = false;
   var pendingLoad = null, pendingReady = false, refreshVersion = 0, facetsKey = null;
@@ -180,7 +178,7 @@ import { listenToSearchInput } from './search-input.js';
   }
 
   function order(plugins) {
-    return state.sort === 'relevance' && state.q ? plugins : orderPlugins(plugins, state.sort, { now: rankedAt });
+    return state.sort === 'relevance' && state.q ? plugins : orderPlugins(plugins, state.sort, HR.registry);
   }
 
   function apply() {

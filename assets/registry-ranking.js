@@ -37,7 +37,8 @@ export const RANKING_CONFIG = {
 
 function daysSince(value, now) {
   if (!value) return null
-  const time = Date.parse(value)
+  // 浏览数据的时间只到分钟，构建时也按分钟算，两边的分数才一样。
+  const time = Math.floor(Date.parse(value) / 60_000) * 60_000
   if (Number.isNaN(time)) return null
   return Math.max(0, (now - time) / 86_400_000)
 }

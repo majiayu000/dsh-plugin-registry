@@ -42,7 +42,7 @@ const VIEW_ROWS = 120
  * click does not wait for the complete document. One digest names the whole
  * set: a page needs a single reference and each name still follows the content.
  */
-export function createBrowseViews(registry, { now = Date.now(), rows = VIEW_ROWS } = {}) {
+export function createBrowseViews(registry, { rows = VIEW_ROWS } = {}) {
   const plugins = registry.plugins || []
   const lowSignal = classifyLowSignal(plugins)
   const isHidden = plugin => lowSignal.has(String(plugin.id || '').toLowerCase())
@@ -52,7 +52,7 @@ export function createBrowseViews(registry, { now = Date.now(), rows = VIEW_ROWS
     const listed = pool.filter(plugin => !isHidden(plugin))
     for (const sort of PLUGIN_SORTS) {
       const text = JSON.stringify({
-        ...toBrowseDocument({ ...registry, stats: {}, plugins: orderPlugins(listed, sort, { now }).slice(0, rows) }, lowSignal),
+        ...toBrowseDocument({ ...registry, stats: {}, plugins: orderPlugins(listed, sort, registry).slice(0, rows) }, lowSignal),
         total: listed.length,
         hidden: pool.length - listed.length,
       })

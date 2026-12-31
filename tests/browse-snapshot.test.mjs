@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { BROWSE_PLUGIN_FIELDS, fromBrowseDocument, loadBrowseRegistry, loadBrowseView, toBrowseDocument } from '../assets/browse-snapshot.js'
 import { classifyLowSignal, partitionListing } from '../assets/listing-quality.js'
 import { orderPlugins, PLUGIN_SORTS } from '../assets/plugin-order.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
 import { createBrowseSnapshot, createBrowseViews } from '../scripts/browse-files.mjs'
+import { prerenderRegistryHome } from '../scripts/prerender-pages.mjs'
 
 const verification = { manifest: 'shape_validated', patch: 'exists', installation: 'not_tested' }
 
@@ -209,25 +211,24 @@ test('a list above the Pages cap keeps all rows while every deployed part stays 
 })
 
 test('views hold the start of every category in every order, with the size of the whole list', async () => {
-  const now = Date.parse('2026-12-19T00:00:00Z')
   const hidden = Array.from({ length: 50 }, (_, i) => plugin(i, { id: `farm/p${i}`, owner: 'farm', stars: 0, category: 'tools' }))
   const listed = Array.from({ length: 30 }, (_, i) => plugin(i + 100, {
     owner: `owner-${i % 7}`, id: `owner-${i % 7}/tool-${i}`, forks: 90 - i, category: i % 3 ? 'tools' : 'memory',
     pushedAt: `2026-12-${String(i % 28 + 1).padStart(2, '0')}T00:00:00Z`, addedAt: i % 4 ? null : `2026-11-${String(i % 28 + 1).padStart(2, '0')}`,
   }))
   const source = { ...registry, plugins: [...hidden, ...listed] }
-  const views = createBrowseViews(source, { now, rows: 10 })
+  const views = createBrowseViews(source, { rows: 10 })
   assert.match(views.prefix, /^browse-[0-9a-f]{12}$/)
   assert.equal(views.files.length, 3 * PLUGIN_SORTS.length)
-  assert.deepEqual(views, createBrowseViews(source, { now, rows: 10 }))
-  assert.notEqual(views.prefix, createBrowseViews({ ...source, plugins: source.plugins.slice(1) }, { now, rows: 10 }).prefix)
+  assert.deepEqual(views, createBrowseViews(source, { rows: 10 }))
+  assert.notEqual(views.prefix, createBrowseViews({ ...source, plugins: source.plugins.slice(1) }, { rows: 10 }).prefix)
 
   const files = transport(views)
   for (const category of ['all', 'tools', 'memory']) {
     const pool = listed.filter(entry => category === 'all' || entry.category === category)
     for (const sort of PLUGIN_SORTS) {
       const view = await loadBrowseView(new URL(`${views.prefix}-${category}-${sort}.json`, files.url), files.fetcher)
-      assert.deepEqual(view.plugins.map(entry => entry.id), orderPlugins(pool, sort, { now }).slice(0, 10).map(entry => entry.id), `${category} ${sort}`)
+      assert.deepEqual(view.plugins.map(entry => entry.id), orderPlugins(pool, sort, source).slice(0, 10).map(entry => entry.id), `${category} ${sort}`)
       assert.equal(view.total, pool.length)
       assert.equal(view.hidden, category === 'memory' ? 0 : 50)
       assert.deepEqual(view.categories, registry.categories)
@@ -235,6 +236,43 @@ test('views hold the start of every category in every order, with the size of th
     }
   }
   await assert.rejects(loadBrowseView(new URL('browse-000000000000-all-stars.json', files.url), files.fetcher), /Browse view HTTP 404/)
+})
+
+test('the complete data continues every first screen in the same order, however late it is opened', async t => {
+  // Pushes and releases seconds apart, and new listings whose score falls every day.
+  const listed = Array.from({ length: 60 }, (_, i) => plugin(i, {
+    id: `owner-${i}/tool-${i}`, owner: `owner-${i}`, stars: (i * 37) % 60 * (i % 5 ? 3 : 400), forks: i % 9, category: i % 3 ? 'tools' : 'memory',
+    pushedAt: `2026-12-${18 - i % 2}T10:0${i % 3}:${String((i * 7) % 60).padStart(2, '0')}Z`,
+    latestRelease: i % 4 ? null : { tag: 'v1', publishedAt: `2026-12-${10 + i % 8}T09:30:${String((i * 11) % 60).padStart(2, '0')}Z` },
+    addedAt: i % 5 ? null : `2026-12-${String(i % 18 + 1).padStart(2, '0')}`,
+  }))
+  // Equal but for the second of the last push, which only the build knows.
+  listed.push(...['05', '50'].map((second, i) => plugin(100 + i, {
+    id: `twin-${i}/tool`, owner: `twin-${i}`, stars: 900, category: 'tools', pushedAt: `2026-12-17T08:00:${second}Z`,
+  })))
+  const source = { ...registry, generatedAt: '2026-12-18T12:00:00.000Z', plugins: listed }
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T12:05:00Z') })
+  const views = createBrowseViews(source, { rows: 40 }), files = transport(views)
+  const home = prerenderRegistryHome('<div id="list"></div>', source, 'browse.json', 'https://example.com/')
+
+  t.mock.timers.setTime(Date.parse('2026-12-28T12:00:00Z'))
+  const snapshot = transport(createBrowseSnapshot(source))
+  const complete = await loadBrowseRegistry(snapshot.url, snapshot.fetcher)
+  const { standard } = partitionListing(complete.plugins)
+  const ids = plugins => plugins.map(entry => entry.id)
+  for (const category of ['all', 'tools', 'memory']) {
+    const pool = standard.filter(entry => category === 'all' || entry.category === category)
+    for (const sort of PLUGIN_SORTS) {
+      const view = await loadBrowseView(new URL(`${views.prefix}-${category}-${sort}.json`, files.url), files.fetcher)
+      assert.deepEqual(ids(view.plugins), ids(orderPlugins(pool, sort, complete)).slice(0, view.plugins.length), `${category} ${sort}`)
+    }
+  }
+  assert.deepEqual([...home.matchAll(/data-install-plugin="([^"]+)"/g)].map(match => match[1]), ids(orderPlugins(standard, 'relevance', complete)).slice(0, 8))
+})
+
+test('the sort menu offers exactly the orders that have first-screen files', async () => {
+  const menu = (await readFile('index.html', 'utf8')).match(/<select[^>]* id="sort"[\s\S]*?<\/select>/)[0]
+  assert.deepEqual([...menu.matchAll(/value="([^"]+)"/g)].map(match => match[1]), PLUGIN_SORTS)
 })
 
 test('recently listed prefers the review date and falls back to the first discovery', () => {
