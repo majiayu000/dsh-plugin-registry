@@ -172,9 +172,9 @@ test('submission precheck skips contents when the default branch sha cannot be p
   assert.equal(response.status, 201)
   const createCall = calls.find(call => call.url.endsWith('/repos/majiayu000/dsh-plugin-registry/issues') && call.init.method === 'POST')
   const issue = JSON.parse(createCall.init.body)
-  assert.match(issue.body, /- \[ \] 声明有效的 dsh\.bundle/)
-  assert.match(issue.body, /- \[ \] Patch 文件是顶层 YAML 数组/)
-  assert.match(issue.body, /The default branch could not be pinned to a commit/)
+  assert.match(issue.body, /- \[ \] 声明有效的 dsh\.bundle（未检查）/)
+  assert.match(issue.body, /- \[ \] Patch 文件是顶层 YAML 数组（未检查）/)
+  assert.match(issue.body, /> Manifest：GitHub 没有给出默认分支的最新提交/)
   assert.equal(contentUrls(calls).length, 0)
   assert.equal(result.issueNumber, 42)
 })
@@ -192,6 +192,42 @@ test('submission precheck treats a non-sha branch commit as unpinned', async () 
   assert.match(issue.body, /- \[ \] Patch 文件是顶层 YAML 数组/)
   assert.equal(contentUrls(calls).length, 0)
   assert.equal(calls.some(call => new URL(call.url).searchParams.get('ref') === 'main'), false)
+})
+
+async function createdIssueBody(options) {
+  const calls = []
+  const response = await handleSubmission({
+    request: submissionRequest(),
+    env: { GITHUB_SUBMISSIONS_TOKEN: 'secret-token', TURNSTILE_SECRET_KEY: 'secret-turnstile-key' },
+  }, precheckFetcher({ calls, ...options }))
+  assert.equal(response.status, 201)
+  return JSON.parse(calls.find(call => call.init.method === 'POST' && new URL(call.url).pathname.endsWith('/issues')).init.body).body
+}
+
+test('submission precheck reads a SHA-256 repository', async () => {
+  const body = await createdIssueBody({ branchSha: '0123456789abcdef'.repeat(4) })
+  assert.match(body, /- \[x\] 声明有效的 dsh\.bundle/)
+  assert.match(body, /- \[x\] Patch 文件是顶层 YAML 数组/)
+})
+
+test('the review issue does not call an unchecked bundle broken', async () => {
+  const bundles = await createdIssueBody({ packageBody: { dsh: { bundles: ['./plugins/a'] } } })
+  assert.match(bundles, /dsh\.bundle（未检查）/)
+  assert.match(bundles, /> Manifest：根目录的 dsh\.bundles 声明了子目录里的插件/)
+  // The patch is never read when the manifest fails, so it must not be called missing.
+  const invalid = await createdIssueBody({ packageBody: 'not json' })
+  assert.match(invalid, /> Manifest：package\.json 不是有效的 JSON/)
+  assert.match(invalid, /Patch 文件是顶层 YAML 数组（未检查）/)
+  assert.doesNotMatch(invalid, /不存在/)
+  assert.match(await createdIssueBody({ patchStatus: 404 }), /> Patch：引用的 Patch 文件在仓库中不存在/)
+})
+
+test('an encoded at sign in the submitted text notifies nobody', () => {
+  const summary = '这个插件由 &#64;octocat 和 &commat;hubot 一起维护，用于整理 R&D 笔记。'
+  const body = buildIssueBody(validateSubmissionPayload({ ...validPayload, summary, notes: '&#x40;octocat' }).value, {})
+  assert.match(body, /&amp;#64;octocat 和 &amp;commat;hubot/)
+  assert.match(body, /&amp;#x40;octocat/)
+  assert.match(body, /R&D/)
 })
 
 test('non-404 branch lookup errors keep the existing GitHub error path', async () => {

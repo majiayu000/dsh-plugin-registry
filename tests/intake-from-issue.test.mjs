@@ -15,6 +15,7 @@ import {
   normalizeRepository,
   parseSubmission,
   runCheck,
+  safeMarkdown,
 } from '../scripts/intake-from-issue.mjs'
 
 const SHA = '0123456789abcdef0123456789abcdef01234567'
@@ -114,7 +115,7 @@ async function fixtureRoot({ curated = [], blocklist = [], discovered = [] } = {
   return root
 }
 
-function fakeGitHub({ body = TEMPLATE_BODY, packageJson = { name: 'dsh-demo', dsh: { bundle: { patch: './cordis.patch.yml' } } }, branchCommits = null, repo = {} } = {}) {
+function fakeGitHub({ body = TEMPLATE_BODY, packageJson = { name: 'dsh-demo', dsh: { bundle: { patch: './cordis.patch.yml' } } }, branchCommits = null, repo = {}, sha = SHA, branch = 'main', tag = 'v0.1.3' } = {}) {
   return async (input, init = {}) => {
     const url = new URL(String(input))
     const path = decodeURIComponent(url.pathname)
@@ -124,17 +125,17 @@ function fakeGitHub({ body = TEMPLATE_BODY, packageJson = { name: 'dsh-demo', ds
     }
     if (path === '/repos/Acme/dsh-demo') {
       return Response.json({
-        full_name: 'Acme/dsh-demo', name: 'dsh-demo', default_branch: 'main', private: false, archived: false, fork: false,
+        full_name: 'Acme/dsh-demo', name: 'dsh-demo', default_branch: branch, private: false, archived: false, fork: false,
         topics: ['dsh-plugin'], license: { spdx_id: 'MIT' }, description: 'Repo description.', ...repo,
       })
     }
-    if (path === '/repos/Acme/dsh-demo/branches/main') return Response.json({ commit: { sha: SHA } })
+    if (path === `/repos/Acme/dsh-demo/branches/${branch}`) return Response.json({ commit: { sha } })
     if (path === '/repos/Acme/dsh-demo/contents/package.json') {
-      assert.equal(url.searchParams.get('ref'), SHA)
+      assert.equal(url.searchParams.get('ref'), sha)
       return new Response(JSON.stringify(packageJson))
     }
     if (path === '/repos/Acme/dsh-demo/contents/cordis.patch.yml') return new Response('- insert:\n    - id: demo\n')
-    if (path === '/repos/Acme/dsh-demo/releases/latest') return Response.json({ tag_name: 'v0.1.3' })
+    if (path === '/repos/Acme/dsh-demo/releases/latest') return Response.json({ tag_name: tag })
     throw new Error(`Unexpected request: ${init.method || 'GET'} ${url}`)
   }
 }
@@ -225,37 +226,86 @@ test('a report links every plugin already listed from the repository, and only t
   assert.doesNotMatch((await check(await fixtureRoot(), fakeGitHub())).report, /已收录的插件/)
 })
 
-test('the check report survives a repository that forbids Actions from opening pull requests', { skip: process.platform === 'win32' }, async () => {
+test('the report names a pull request only when there is one', { skip: process.platform === 'win32' }, async () => {
   const workflow = await readFile('.github/workflows/submission-intake.yml', 'utf8')
-  const step = workflow.slice(workflow.indexOf('- name: Open or refresh the draft pull request'), workflow.indexOf('- name: Post the result on the issue'))
-  const script = step.slice(step.indexOf('run: |\n') + 'run: |\n'.length).replace(/^ {10}/gm, '')
-  const stubs = `git() { :; }
+  const stepScript = name => {
+    const step = workflow.slice(workflow.indexOf(`- name: ${name}`)).split('\n\n')[0]
+    return step.slice(step.indexOf('run: |\n') + 'run: |\n'.length).replace(/^ {10}/gm, '')
+  }
+  const stubs = `node() { :; }
+git() { [ "$1" != "$FAILING" ]; }
 gh() {
+  [ "$1 $2" != "$FAILING" ] || return 1
   case "$1 $2" in
     "pr list") printf '%s' "$EXISTING_PR" ;;
     "pr edit") : ;;
-    "pr create") [ "$CREATE_STATUS" = 0 ] && echo https://github.com/acme/registry/pull/9; return "$CREATE_STATUS" ;;
+    "pr create") echo https://github.com/acme/registry/pull/9 ;;
     *) return 97 ;;
   esac
 }
 `
-  for (const [existing, status, expected] of [
-    ['', 0, /收录 PR \/ Pull request: https:\/\/github\.com\/acme\/registry\/pull\/9\n$/],
-    ['https://github.com/acme/registry/pull/8', 1, /收录 PR \/ Pull request: https:\/\/github\.com\/acme\/registry\/pull\/8\n$/],
-    ['', 1, /由维护者手动创建[^\n]*https:\/\/github\.com\/acme\/registry\/compare\/main\.\.\.intake\/issue-7\?expand=1\n$/],
-  ]) {
+  const report = async (FAILING, EXISTING_PR = '') => {
     const temp = await mkdtemp(join(tmpdir(), 'dsh-intake-step-'))
-    await writeFile(join(temp, 'report.md'), 'checked\n')
-    const run = spawnSync('bash', ['-e', '-c', stubs + script], {
+    await writeFile(join(temp, 'report.md'), buildReport({ repository: 'acme/dsh-demo', outcome: 'pr' }))
+    const run = (name, env) => spawnSync('bash', ['-e', '-c', stubs + stepScript(name)], {
       encoding: 'utf8',
-      env: { PATH: process.env.PATH, RUNNER_TEMP: temp, ISSUE: '7', GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'acme/registry', EXISTING_PR: existing, CREATE_STATUS: String(status) },
+      env: { PATH: process.env.PATH, RUNNER_TEMP: temp, ISSUE: '7', GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'acme/registry', GITHUB_RUN_ID: '55', ...env },
     })
-    assert.equal(run.status, 0, run.stderr)
-    const report = await readFile(join(temp, 'report.md'), 'utf8')
-    assert.match(report, /^checked\n/)
-    assert.match(report, expected)
+    const step = run('Open or refresh the draft pull request', { FAILING, EXISTING_PR })
+    const post = run('Post the result on the issue', { PULL_REQUEST: step.status ? 'failure' : 'success' })
+    assert.equal(post.status, 0, post.stderr)
+    return { status: step.status, text: await readFile(join(temp, 'report.md'), 'utf8') }
   }
-  // Even a failed push must not swallow the report, nor add "did not finish" to a posted one.
+  for (const [failing, existing, expected] of [
+    ['', '', /等维护者审核[^\n]*https:\/\/github\.com\/acme\/registry\/pull\/9\n$/],
+    ['pr create', 'https://github.com/acme/registry/pull/8', /等维护者审核[^\n]*https:\/\/github\.com\/acme\/registry\/pull\/8\n$/],
+    ['pr create', '', /由维护者手动创建[^\n]*https:\/\/github\.com\/acme\/registry\/compare\/main\.\.\.intake\/issue-7\?expand=1\n$/],
+  ]) {
+    const { status, text } = await report(failing, existing)
+    assert.equal(status, 0, failing)
+    assert.match(text, /检查通过/)
+    assert.match(text, expected)
+  }
+  // The author still gets the check result, without a claim that the change is waiting for review.
+  for (const [failing, existing] of [['push', ''], ['pr list', ''], ['pr edit', 'https://github.com/acme/registry/pull/8']]) {
+    const { status, text } = await report(failing, existing)
+    assert.notEqual(status, 0, failing)
+    assert.match(text, /检查通过[\s\S]*没有准备好[^\n]*https:\/\/github\.com\/acme\/registry\/actions\/runs\/55\n$/, failing)
+    assert.doesNotMatch(text, /已备好|is ready/, failing)
+  }
+  assert.match(workflow, /id: pull_request\n/)
+  assert.match(workflow, /PULL_REQUEST: \$\{\{ steps\.pull_request\.outcome \}\}/)
   assert.match(workflow, /id: report\n\s+if: \$\{\{ !cancelled\(\) && \(steps\.check\.outputs\.rc == '0' \|\| steps\.check\.outputs\.rc == '3'\) \}\}/)
   assert.match(workflow, /if: \$\{\{ failure\(\) && steps\.report\.outcome != 'success' \}\}/)
+})
+
+test('a SHA-256 repository is checked like any other', async () => {
+  const sha = '0123456789abcdef'.repeat(4)
+  const { code, bodyOut } = await check(await fixtureRoot(), fakeGitHub({ sha }))
+  assert.equal(code, 0)
+  const body = await readFile(bodyOut, 'utf8')
+  assert.match(body, new RegExp(`at \`${sha}\``))
+  assert.match(body, /the sync cannot pin/)
+})
+
+test('a branch without a readable commit is reported as not checked', async () => {
+  const { code, report } = await check(await fixtureRoot(), fakeGitHub({ sha: null }))
+  assert.equal(code, 3)
+  assert.match(report, /没有给出默认分支的最新提交/)
+  assert.doesNotMatch(report, /还不能收录|not ready to list|修好|- \[ \]/)
+})
+
+test('names from the submitted repository cannot leave their code span', async () => {
+  const { code, bodyOut } = await check(await fixtureRoot(), fakeGitHub({ tag: 'v1`@octocat`<!--', branch: 'main`@octocat' }))
+  assert.equal(code, 0)
+  const body = await readFile(bodyOut, 'utf8')
+  assert.match(body, /Latest GitHub Release: `v1'@octocat'<!--`\./)
+  assert.match(body, /default branch `main'@octocat`/)
+  // Outside code spans nothing is left that GitHub could read as a mention.
+  assert.doesNotMatch(body.replace(/`[^`\n]*`/g, ''), /@/)
+})
+
+test('an encoded at sign is neutralized too', () => {
+  for (const value of ['&#64;octocat', '&#x40;octocat', '&commat;octocat']) assert.equal(safeMarkdown(value), value.replace('&', '&amp;'))
+  assert.equal(safeMarkdown('R&D & notes'), 'R&D & notes')
 })

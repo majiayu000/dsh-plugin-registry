@@ -60,6 +60,7 @@ jobs:
           [ "$rc" = 0 ] || [ "$rc" = 3 ]
 
       - name: Open or refresh the draft pull request
+        id: pull_request
         if: steps.check.outputs.rc == '0'
         run: |
           branch="intake/issue-$ISSUE"
@@ -77,17 +78,23 @@ jobs:
           # The branch is already pushed, so link it for the maintainer instead.
           elif ! pr=$(gh pr create --draft --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"); then
             echo "::warning::Could not open the intake pull request; the report links the branch instead."
-            printf '\n收录改动（PR 要由维护者手动创建）/ Listing change (a maintainer opens the pull request): %s\n' \
+            printf '\n收录改动已备好，PR 由维护者手动创建 / The listing change is ready; a maintainer opens the pull request: %s\n' \
               "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" >> "$RUNNER_TEMP/report.md"
             exit 0
           fi
-          printf '\n收录 PR / Pull request: %s\n' "$pr" >> "$RUNNER_TEMP/report.md"
+          printf '\n收录 PR 已备好，等维护者审核 / The listing pull request is ready for maintainer review: %s\n' "$pr" >> "$RUNNER_TEMP/report.md"
 
       # The author gets the check result even when preparing the pull request failed.
       - name: Post the result on the issue
         id: report
         if: ${{ !cancelled() && (steps.check.outputs.rc == '0' || steps.check.outputs.rc == '3') }}
+        env:
+          PULL_REQUEST: ${{ steps.pull_request.outcome }}
         run: |
+          if [ "$PULL_REQUEST" = failure ]; then
+            printf '\n收录 PR 没有准备好，维护者会人工处理。运行日志 / The listing pull request could not be prepared, so a maintainer will handle it by hand. Run log: %s\n' \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$RUNNER_TEMP/report.md"
+          fi
           node scripts/intake-from-issue.mjs comment --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" \
             --body-file "$RUNNER_TEMP/report.md"
 

@@ -10,6 +10,8 @@
 .policy-section .codeblock { margin: 20px 0 0; }
 .policy-requirements { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 24px; list-style: none; background: var(--border); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
 .policy-requirements li { min-width: 0; padding: 18px; background: var(--bg); }
+/* An odd last item fills its row, or the grid's own background shows as an empty cell. */
+.policy-requirements li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .policy-requirements strong { display: block; font-weight: 500; }
 .policy-requirements strong::before { content: '✓ '; color: var(--success); font-family: var(--font-mono); }
 .policy-requirements span { display: block; margin-top: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
@@ -149,6 +151,9 @@
 #troubleshooting { scroll-margin-top: 88px; }
 .panel h3::before, .panel-title::before { content: '## '; color: var(--blue); font-family: var(--font-mono); font-weight: 400; font-size: 0.68em; }
 .panel .psub { font: 11px var(--font-mono); color: var(--muted); margin: 8px 0 22px; }
+.psub a, .policy-content a { color: var(--blue); text-underline-offset: 3px; }
+.psub a:hover, .policy-content a:hover { color: var(--blue-hover); }
+.repo-checker .form-hint { white-space: pre-line; overflow-wrap: anywhere; }
 .dash-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 16px; margin-top: 16px; }
 .chart-x { display: flex; justify-content: space-between; font: 10px var(--font-mono); color: var(--muted); margin-top: 12px; }
 .hbar-row { display: grid; grid-template-columns: minmax(56px, 30%) minmax(0, 1fr) 60px; align-items: center; gap: 14px; padding: 9px 0; font-size: var(--text-sm); }

@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { githubContentsUrl, isPinnedCommitSha, unpinnedRefCheck, validateBundleManifest } from '../assets/bundle-manifest.js'
+import { githubContentsUrl, isCommitSha, isSkippedCheck, unpinnedRefCheck, validateBundleManifest } from '../assets/bundle-manifest.js'
 import { validateBundlePatch } from '../assets/bundle-patch.js'
 
 function printResult(label, result) {
-  const status = result.valid ? 'pass' : 'fail'
+  const status = result.valid ? 'pass' : isSkippedCheck(result) ? 'skip' : 'fail'
   const detail = result.valid
     ? (result.patch?.join(', ') || result.names?.join(', ') || 'ok')
     : `${result.reason_code}: ${result.reason}`
@@ -65,7 +65,7 @@ export async function checkGitHubPlugin(repository, fetcher = fetch) {
       return githubStatusResult(branchResponse, 'default branch')
     }
   }
-  if (!isPinnedCommitSha(sha)) {
+  if (!isCommitSha(sha)) {
     return { ok: false, manifest: unpinnedRefCheck(), patch: unpinnedRefCheck() }
   }
   const packageResponse = await fetcher(githubContentsUrl(repository, 'package.json', sha), { headers: rawHeaders })

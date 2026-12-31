@@ -341,13 +341,13 @@ test('repository pre-check returns structured signals and enables GitHub submiss
   for (const url of requested) expect(new URL(url).searchParams.get('ref')).toBe(PINNED_SHA)
 })
 
-test('repository pre-check leaves the patch row failed when the patch path smuggles a ref', async ({ page }) => {
+test('repository pre-check never reads a patch path that smuggles a ref', async ({ page }) => {
   const requested = await mockCheckedRepository(page, {
     packageManifest: { name: 'dsh-plugin', dsh: { bundle: { patch: './ok.yml?ref=deadbeef' } } },
   })
   await submitRepositoryCheck(page)
   await expect(page.locator('[data-check="bundle"]')).toHaveClass(/fail/)
-  await expect(page.locator('[data-check="patch"]')).toHaveClass(/fail/)
+  await expect(page.locator('[data-check="patch"]')).toHaveClass('check-row')
   await expect(page.locator('#check-message')).toContainText('dsh.bundle.patch')
   expect(requested.map(url => new URL(url).pathname)).toEqual(['/repos/acme/dsh-plugin/contents/package.json'])
   expect(requested.some(url => url.includes('deadbeef'))).toBe(false)
@@ -361,9 +361,9 @@ test('repository pre-check skips contents when the default branch cannot be pinn
     patchBody: '- insert:\n    - id: hello\n      name: dsh-plugin\n',
   })
   await submitRepositoryCheck(page)
-  await expect(page.locator('[data-check="bundle"]')).toHaveClass(/fail/)
-  await expect(page.locator('[data-check="patch"]')).toHaveClass(/fail/)
-  await expect(page.locator('#check-message')).toContainText('could not be pinned to a commit')
+  await expect(page.locator('#check-message')).toContainText('GitHub did not return the latest commit of the default branch')
+  await expect(page.locator('[data-check="bundle"]')).toHaveClass('check-row')
+  await expect(page.locator('[data-check="patch"]')).toHaveClass('check-row')
   expect(requested).toEqual([])
 })
 

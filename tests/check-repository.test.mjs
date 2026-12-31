@@ -112,6 +112,17 @@ test('github plugin check skips contents when the branch sha cannot be pinned', 
   assert.equal(calls.some(url => url.includes('/contents/')), false)
 })
 
+test('github plugin check reads a SHA-256 repository at its commit', async () => {
+  const branchSha = '0123456789abcdef'.repeat(4)
+  const calls = []
+  const result = await checkGitHubPlugin('acme/plugin', githubFetcher({ calls, branchSha, packageBody: { dsh: { bundle: { patch: './cordis.patch.yml' } } } }))
+  assert.equal(result.ok, true)
+  assert.equal(result.commit, branchSha)
+  const contents = calls.filter(url => url.includes('/contents/'))
+  assert.equal(contents.length, 2)
+  for (const url of contents) assert.equal(new URL(url).searchParams.get('ref'), branchSha)
+})
+
 test('github plugin check reports non-404 branch errors without reading contents', async () => {
   const calls = []
   const result = await checkGitHubPlugin('acme/plugin', githubFetcher({

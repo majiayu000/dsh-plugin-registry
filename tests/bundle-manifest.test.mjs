@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { githubContentsUrl, listBundleDirectories, validateBundleManifest } from '../assets/bundle-manifest.js'
+import { githubContentsUrl, isCommitSha, isPinnedCommitSha, isSkippedCheck, listBundleDirectories, validateBundleManifest } from '../assets/bundle-manifest.js'
 
 test('bundle manifest returns the validated patch path and default profile', () => {
   assert.deepEqual(
@@ -123,7 +123,7 @@ test('patch paths keep safe punctuation and non-ASCII names', () => {
   )
 })
 
-test('githubContentsUrl encodes segments and pins only a 40-character lowercase sha', () => {
+test('githubContentsUrl encodes segments and pins only a complete lowercase sha', () => {
   const sha = '0123456789abcdef0123456789abcdef01234567'
   assert.equal(
     githubContentsUrl('octo/dsh.plugin', './packages/foo/', sha),
@@ -151,7 +151,7 @@ test('githubContentsUrl encodes segments and pins only a 40-character lowercase 
   const decodedPlus = new URL(githubContentsUrl('octo/plugin', './a%2Bb.yml', sha))
   assert.equal(decodedPlus.pathname, '/repos/octo/plugin/contents/a%2Bb.yml')
 
-  for (const ref of [undefined, '', 'main', 'deadbeef', sha.slice(0, 39), sha.toUpperCase(), `${sha} `]) {
+  for (const ref of [undefined, '', 'main', 'deadbeef', sha.slice(0, 39), `${sha}0`, 'a'.repeat(63), sha.toUpperCase(), `${sha} `]) {
     const url = new URL(githubContentsUrl('octo/plugin', './cordis.patch.yml', ref))
     assert.equal(url.search, '', `ref ${String(ref)}`)
     assert.equal(url.pathname, '/repos/octo/plugin/contents/cordis.patch.yml')
@@ -163,4 +163,21 @@ test('bundle manifest explains malformed package data', () => {
   assert.equal(validateBundleManifest({ dsh: { bundle: [] } }).reason_code, 'bundle_not_object')
   assert.equal(validateBundleManifest({ dsh: { bundle: {} } }).reason_code, 'patch_missing')
   assert.equal(validateBundleManifest({ dsh: { bundle: { patch: '../outside.yml' } } }).reason_code, 'patch_unsafe')
+})
+
+test('files can be read at a SHA-256 commit, but install commands keep to SHA-1', () => {
+  const sha256 = '0123456789abcdef'.repeat(4)
+  assert.equal(new URL(githubContentsUrl('octo/plugin', 'package.json', sha256)).searchParams.get('ref'), sha256)
+  assert.equal(isCommitSha(sha256), true)
+  assert.equal(isPinnedCommitSha(sha256), false)
+  assert.equal(isPinnedCommitSha(sha256.slice(0, 40)), true)
+})
+
+test('a root that only declares dsh.bundles is skipped unless no entry is usable', () => {
+  const usable = validateBundleManifest({ dsh: { bundles: ['./plugins/a'] } })
+  assert.deepEqual([usable.valid, usable.declaresBundles, usable.reason_code, isSkippedCheck(usable)], [false, true, 'bundles_only', true])
+  const unusable = validateBundleManifest({ dsh: { bundles: ['plugins/a'] } })
+  assert.deepEqual([unusable.declaresBundles, unusable.reason_code, isSkippedCheck(unusable)], [true, 'bundles_unsafe', false])
+  // A broken root bundle next to dsh.bundles is still the author's mistake.
+  assert.equal(validateBundleManifest({ dsh: { bundle: null, bundles: ['./plugins/a'] } }).reason_code, 'bundle_not_object')
 })

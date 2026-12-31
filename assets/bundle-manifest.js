@@ -1,6 +1,8 @@
 import { BUNDLE_PROFILES } from './install-command.js'
 
 const PINNED_COMMIT_SHA = /^[0-9a-f]{40}$/
+// GitHub also hosts repositories whose commits use SHA-256 names.
+const COMMIT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 // Query and fragment delimiters retarget the contents API; whitespace and controls do not survive a path segment.
 const FORBIDDEN_DECODED_SEGMENT = /[?#&=[\]\s\u0000-\u001F\u007F]/u
 
@@ -23,16 +25,27 @@ function isSafeDecodedPathSegment(segment) {
     && !FORBIDDEN_DECODED_SEGMENT.test(decoded)
 }
 
+/** A commit that an install command may name. */
 export function isPinnedCommitSha(value) {
   return typeof value === 'string' && PINNED_COMMIT_SHA.test(value)
+}
+
+/** A commit that files can be read at. */
+export function isCommitSha(value) {
+  return typeof value === 'string' && COMMIT_SHA.test(value)
 }
 
 export function unpinnedRefCheck() {
   return {
     valid: false,
     reason_code: 'ref_unpinned',
-    reason: 'The default branch could not be pinned to a commit.',
+    reason: 'GitHub did not return the latest commit of the default branch, so package.json and the patch files were not checked.',
   }
+}
+
+/** Whether a check never looked at the author's bundle, so that nothing is known to be wrong with it. */
+export function isSkippedCheck(check) {
+  return check?.reason_code === 'ref_unpinned' || check?.reason_code === 'bundles_only'
 }
 
 export function githubContentsUrl(repository, relativePath, ref) {
@@ -44,7 +57,7 @@ export function githubContentsUrl(repository, relativePath, ref) {
   const normalized = String(relativePath).replace(/^\.\//, '').replace(/\/+$/, '')
   const encodedPath = normalized.split('/').map(segment => encodeURIComponent(decodeURIComponent(segment))).join('/')
   const url = new URL(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`)
-  if (isPinnedCommitSha(ref)) url.searchParams.set('ref', ref)
+  if (isCommitSha(ref)) url.searchParams.set('ref', ref)
   return url.href
 }
 
@@ -87,10 +100,13 @@ export function validateBundleManifest(value) {
 
   const bundle = manifest?.dsh?.bundle
   if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
-    const failure = { valid: false, reason_code: 'bundle_not_object', reason: 'dsh.bundle must be an object.' }
     const directories = manifest?.dsh?.bundles
-    if (bundle === undefined && Array.isArray(directories) && directories.length) failure.declaresBundles = true
-    return failure
+    if (bundle === undefined && Array.isArray(directories) && directories.length) {
+      return listBundleDirectories(manifest).length
+        ? { valid: false, declaresBundles: true, reason_code: 'bundles_only', reason: 'The root declares plugins in subdirectories with dsh.bundles. Check each of those directories on its own.' }
+        : { valid: false, declaresBundles: true, reason_code: 'bundles_unsafe', reason: 'dsh.bundles must list safe relative directories beginning with "./".' }
+    }
+    return { valid: false, reason_code: 'bundle_not_object', reason: 'dsh.bundle must be an object.' }
   }
 
   const patch = Array.isArray(bundle.patch) ? bundle.patch : [bundle.patch]

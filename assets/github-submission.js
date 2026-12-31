@@ -7,6 +7,7 @@ const SIGNAL_LABELS = {
     repository_status: '仓库未归档且不是 Fork',
     passed: '通过',
     failed: '未通过',
+    notChecked: '未检查',
   },
   'en-US': {
     repository_public: 'Public repository is accessible',
@@ -16,6 +17,7 @@ const SIGNAL_LABELS = {
     repository_status: 'Repository is unarchived and not a fork',
     passed: 'passed',
     failed: 'failed',
+    notChecked: 'not checked',
   },
 }
 
@@ -26,8 +28,8 @@ export function buildGitHubSubmissionUrl({ registryRepository, repository, check
   const english = locale === 'en-US'
   const labels = SIGNAL_LABELS[english ? 'en-US' : 'zh-CN']
   const signalLines = (check?.signals || []).map(item => {
-    const passed = Boolean(item?.signal?.passed)
-    return `- [${passed ? 'x' : ' '}] ${labels[item.signal_type] || item.signal_type} — ${passed ? labels.passed : labels.failed}`
+    const { passed } = item.signal
+    return `- [${passed ? 'x' : ' '}] ${labels[item.signal_type] || item.signal_type} — ${passed === null ? labels.notChecked : passed ? labels.passed : labels.failed}`
   })
   const listing = check?.listing?.listed
     ? (english ? `Already listed via: ${check.listing.source}` : `当前已收录，来源：${check.listing.source}`)

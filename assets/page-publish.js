@@ -1,5 +1,5 @@
 await import('/assets/i18n.js');
-const { githubContentsUrl, isPinnedCommitSha, unpinnedRefCheck, validateBundleManifest } = await import('/assets/bundle-manifest.js');
+const { githubContentsUrl, isCommitSha, unpinnedRefCheck, validateBundleManifest } = await import('/assets/bundle-manifest.js');
 const { validateBundlePatch } = await import('/assets/bundle-patch.js');
 const { buildGitHubSubmissionUrl } = await import('/assets/github-submission.js');
 const { loadRepositoryListings } = await import('/assets/plugin-detail.js');
@@ -24,6 +24,7 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
   var channelRequested = false;
   var turnstileToken = '';
   var turnstileWidgetId = null;
+  var submissionFailure = '';
   var dynamicCopy = english ? {
     connecting: 'Connecting to the on-site review channel…', unavailable: 'On-site submission is unavailable right now. Use the GitHub link below; it carries your check results and summary.', ready: 'Complete the fields and verification, then submit without leaving this page.', submitting: 'Submitting to the review queue…', invalid: 'Complete the required fields and confirmations.', failed: 'The submission did not go through.', kept: 'Your check results and details are still on this page. Try again, or use the GitHub link below.', received: 'Review issue #{number} has been created and assigned to the maintainer. You will not be notified automatically, so open it and choose Subscribe to follow the review.', duplicate: 'This repository is already tracked in review issue #{number}.', submit: 'Submit for review', retry: 'Try again', openListing: 'Open the page for {id}'
   } : {
@@ -39,7 +40,7 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
     });
   }
   function disableSubmission() {
-    checkedRepository = null; checkedResult = null; reviewFields.hidden = true; submissionActions.hidden = true; listedPanel.hidden = true;
+    checkedRepository = null; checkedResult = null; submissionFailure = ''; reviewFields.hidden = true; submissionActions.hidden = true; listedPanel.hidden = true;
     document.getElementById('submission-receipt').hidden = true; setStep('check');
   }
   function enableSubmission(repository, check) {
@@ -63,10 +64,10 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
   document.getElementById('repo-input').addEventListener('input', disableSubmission);
   function setCheck(key, ok) {
     var row = document.querySelector('[data-check="' + key + '"]');
-    row.classList.toggle('ok', ok);
-    row.classList.toggle('fail', !ok);
-    row.querySelector('.check-ic').textContent = ok ? '✓' : '×';
-    row.querySelector('.check-state').textContent = ok ? copy.passed : copy.failed;
+    row.classList.toggle('ok', ok === true);
+    row.classList.toggle('fail', ok === false);
+    row.querySelector('.check-ic').textContent = ok === null ? '—' : ok ? '✓' : '×';
+    row.querySelector('.check-state').textContent = ok === null ? copy.notChecked : ok ? copy.passed : copy.failed;
   }
   function resetChecks() {
     document.querySelectorAll('.check-row').forEach(function (row) {
@@ -96,8 +97,8 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
   function updateSubmissionState() {
     if (!checkedRepository) return;
     var valid = Boolean(channel && channel.enabled && turnstileToken && detailsValid());
-    reviewSubmit.disabled = !valid; reviewSubmit.querySelector('span').textContent = dynamicCopy.submit;
-    submissionHelp.textContent = !channel ? dynamicCopy.connecting : channel.enabled ? dynamicCopy.ready : dynamicCopy.unavailable;
+    reviewSubmit.disabled = !valid; reviewSubmit.querySelector('span').textContent = submissionFailure ? dynamicCopy.retry : dynamicCopy.submit;
+    submissionHelp.textContent = submissionFailure || (!channel ? dynamicCopy.connecting : channel.enabled ? dynamicCopy.ready : dynamicCopy.unavailable);
     submitLink.href = buildGitHubSubmissionUrl({ registryRepository: REGISTRY_REPOSITORY, repository: checkedRepository, check: checkedResult, summary: document.getElementById('summary-input').value.trim(), locale: locale });
     setStep(detailsValid() ? 'submit' : 'details');
   }
@@ -116,7 +117,7 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
   document.getElementById('summary-input').addEventListener('input', function () { document.getElementById('summary-count').textContent = String(this.value.length); });
   reviewSubmit.addEventListener('click', async function () {
     if (!detailsValid() || !turnstileToken || !checkedRepository) { submissionHelp.textContent = dynamicCopy.invalid; return; }
-    reviewSubmit.disabled = true; reviewSubmit.querySelector('span').textContent = dynamicCopy.submitting; submissionHelp.textContent = dynamicCopy.submitting;
+    submissionFailure = ''; reviewSubmit.disabled = true; reviewSubmit.querySelector('span').textContent = dynamicCopy.submitting; submissionHelp.textContent = dynamicCopy.submitting;
     try {
       var response = await fetch('/api/submissions', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ repository: checkedRepository, submitter: document.getElementById('submitter-input').value, summary: document.getElementById('summary-input').value, notes: document.getElementById('notes-input').value, website: document.getElementById('website-input').value, ownershipConfirmed: document.getElementById('ownership-confirmed').checked, publicReviewConfirmed: document.getElementById('public-review-confirmed').checked, turnstileToken: turnstileToken }) });
       var result = await response.json().catch(function () { return {}; });
@@ -125,11 +126,11 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
       var receipt = document.getElementById('submission-receipt'); receipt.hidden = false;
       document.getElementById('receipt-copy').textContent = (result.duplicate ? dynamicCopy.duplicate : dynamicCopy.received).replace('{number}', result.issueNumber);
       document.getElementById('receipt-link').href = result.issueUrl; receipt.focus({ preventScroll: true }); receipt.scrollIntoView({ block: 'nearest' });
-      resetTurnstile();
+      checkedRepository = null; resetTurnstile();
     } catch (error) {
+      /* Resetting the widget verifies again and calls back within a second, so the message has to outlast that. */
+      submissionFailure = (error instanceof TypeError ? dynamicCopy.failed : error.message) + ' ' + dynamicCopy.kept;
       resetTurnstile(); updateSubmissionState();
-      submissionHelp.textContent = (error instanceof TypeError ? dynamicCopy.failed : error.message) + ' ' + dynamicCopy.kept;
-      reviewSubmit.querySelector('span').textContent = dynamicCopy.retry;
     }
   });
   async function fetchGitHub(url, accept) {
@@ -150,16 +151,16 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
         sha = branchData && branchData.commit ? branchData.commit.sha : null;
       }
     }
-    if (!isPinnedCommitSha(sha)) return { repository: data, bundleCheck: unpinnedRefCheck(), patchCheck: unpinnedRefCheck() };
+    if (!isCommitSha(sha)) return { repository: data, bundleCheck: unpinnedRefCheck(), patchCheck: unpinnedRefCheck() };
     var raw = 'application/vnd.github.raw+json';
-    var bundleCheck = { valid: false, reason_code: 'package_missing', reason: copy.packageMissing };
-    var patchCheck = { valid: false, reason_code: 'patch_file_missing', reason: copy.patch_file_missing };
+    var bundleCheck = { valid: false, reason_code: 'package_missing' };
+    var patchCheck = null;
     var packageResponse = await fetchGitHub(githubContentsUrl(repo, 'package.json', sha), raw);
     if (packageResponse.ok) bundleCheck = validateBundleManifest(await packageResponse.text());
     if (bundleCheck.valid) {
       for (var patchPath of bundleCheck.patch) {
         var patchResponse = await fetchGitHub(githubContentsUrl(repo, patchPath, sha), raw);
-        patchCheck = patchResponse.ok ? validateBundlePatch(await patchResponse.text()) : { valid: false, reason_code: 'patch_file_missing', reason: copy.patch_file_missing };
+        patchCheck = { ...(patchResponse.ok ? validateBundlePatch(await patchResponse.text()) : { valid: false, reason_code: 'patch_file_missing' }), path: patchPath };
         if (!patchCheck.valid) break;
       }
     }
@@ -208,7 +209,7 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
       if (listings && !listings.length && currentName && currentName.toLowerCase() !== repo.toLowerCase()) listings = await lookUpListings(currentName);
       var registryEntry = listings && (findRegistryEntry({ plugins: listings }, repo) || listings[0]) || null;
       var check = evaluateRepository({ ...inspection, registryEntry: registryEntry, listingKnown: Boolean(listings) });
-      message.textContent = checkOutcomeMessage(check, inspection.bundleCheck, locale);
+      message.textContent = checkOutcomeMessage(check, locale);
       if (check.listing.listed) showListings(listings);
       else enableSubmission(repo, check);
     } catch (error) {

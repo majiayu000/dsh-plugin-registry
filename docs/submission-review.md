@@ -50,8 +50,10 @@ npm run dev:cloudflare
 
 如果 **Settings → Actions → General** 里没有打开 “Allow GitHub Actions to create and approve pull requests”，工作流开不了 PR。这时预检结果照常发到 Issue 下，并附上收录分支的对比链接，由维护者打开链接手动创建 PR。打开这个选项也会允许 Actions 批准 PR，是否打开由站长决定。
 
+推送分支或开 PR 的命令出错时（例如 GitHub 临时故障），检查结果仍会发到 Issue 下，并写明收录 PR 没有准备好、附上运行日志；这次运行本身标记为失败。重新运行工作流，或手动处理。
+
 1. `scripts/intake-from-issue.mjs` 读取站内表单（`## 插件仓库`）或 GitHub 模板（`### Plugin repository`）里的仓库地址和简介。
-2. 在默认分支的当前提交上，用 `check:plugin` 的同一套代码检查 `package.json` 和每个 Patch 文件，同时检查仓库公开、未归档、不是 Fork，并记录许可证和 `dsh-plugin` Topic。
+2. 在默认分支的当前提交上，用 `check:plugin` 的同一套代码检查 `package.json` 和每个 Patch 文件，同时检查仓库公开、未归档、不是 Fork，并记录许可证和 `dsh-plugin` Topic。提交号可以是 40 位（SHA-1）或 64 位（SHA-256）；安装命令只能固定到 40 位的提交，所以 SHA-256 仓库的安装命令不带提交号。根目录只声明了 `dsh.bundles`，或 GitHub 没有给出默认分支的最新提交时，写“没有检查”，不写“没通过”。
 3. 在 Issue 下发一条检查结果留言。之后每次重查都更新这同一条留言，不会叠加。
 4. 检查通过且仓库还不在 `sources/curated.json` 和 `sources/blocklist.json` 里时，在 `sources/curated.json` 末尾追加一条，在 `sources/overrides.json` 里按小写 `owner/repo` 标记 `origin: "issue"`，推到 `intake/issue-<编号>` 分支并开草稿 PR。PR 合并后关闭 Issue。仓库如果已经被自动收录，留言里会附上详情页链接。
 5. 如果收录分支上已经有维护者的提交，之后的重查只更新留言，不再覆盖这个分支。
@@ -63,4 +65,4 @@ npm run dev:cloudflare
 - `install` 用 `github:owner/repo`，同步时固定到它验证过的提交。要改成固定 npm 版本或 Release 包时，在合并前修改。
 - 用 `GITHUB_TOKEN` 开的 PR 不会自动触发 `Pull request checks`。改写简介后推上去的提交会触发它，也可以在 Actions 里对这个分支手动运行。
 
-Issue 内容一律当作不可信数据：只在脚本里解析，不进入 shell 命令。提交仓库里的任何代码都不会执行。格式检查不等于安全背书。
+Issue 内容一律当作不可信数据：只在脚本里解析，不进入 shell 命令。写回 GitHub 的文字不能 @ 到别人：`@` 后面加零宽空格，`&#64;` 这类实体转义（GitHub 会先解码实体再识别提及），Release 标签和分支名放进代码样式并去掉反引号。提交仓库里的任何代码都不会执行。格式检查不等于安全背书。
