@@ -140,14 +140,16 @@ function relevance(entry, query) {
     if (fieldHits[0]) named += 1
   }
   const score = total / query.terms.length
-  // 多个词都在名字里，或连在一起出现，比散落各处更像用户要找的东西。
-  const together = query.terms.length > 1 && (named === query.terms.length || entry.text.includes(query.phrase))
+  // 多个词都在名字里，或连在一起出现，比散落各处更像用户要找的东西。单个通用词则看是否正好是全名。
+  const together = query.terms.length > 1
+    ? named === query.terms.length || entry.text.includes(query.phrase)
+    : query.generic && entry.full.includes(query.compact)
   return together ? score + PHRASE_BONUS : score
 }
 
-// 输入的就是某个插件的全名（含 dsh- 前缀）：无论热度如何都排最前。
+// 输入的就是某个插件的全名：无论热度如何都排最前。terminal 这类通用词更可能是在找一类插件，只加分。
 function isExactName(entry, query) {
-  return query.compact !== '' && entry.full.includes(query.compact)
+  return query.compact !== '' && !query.generic && entry.full.includes(query.compact)
 }
 
 function compareScored(a, b) {
@@ -168,6 +170,7 @@ function parseQuery(text) {
     terms,
     phrase: normalizeText(String(text).normalize('NFKC')),
     compact: compactText(String(text).normalize('NFKC')),
+    generic: terms.length === 1 && terms[0].strong.length > 0,
   }
 }
 
@@ -182,11 +185,13 @@ export function compareDefaultPluginOrder(a, b) {
 }
 
 function passesFilters(options) {
-  const { category = 'all', source = 'all', manifest = 'all' } = options
+  const { category = 'all', source = 'all', manifest = 'all', language = 'all', only } = options
   return function ({ plugin }) {
     return (category === 'all' || plugin.category === category)
       && (!options.curatedOnly || plugin.source === 'curated')
       && (source === 'all' || plugin.source === source)
+      && (language === 'all' || plugin.language === language)
+      && (!only || only(plugin))
       && (manifest === 'all' || Boolean(plugin.verification && plugin.verification.manifest === manifest))
   }
 }
@@ -286,10 +291,12 @@ function findSimilar(index, passes, query, known) {
  *   similar    没有完全匹配，只命中了一部分词
  *   none       什么都没有
  * plugins 的前 exact 个是完全匹配，之后是相近结果；完全匹配足够多时不附相近结果。
+ * options.hide 命中的条目不进结果，完全匹配里被它挡掉的数目记在 hidden；直接粘贴地址时不隐藏。
  * unlisted 是输入里明确指向、但目录没有收录的仓库。
  */
 export function searchPlugins(index, options = {}) {
   const passes = passesFilters(options)
+  const hide = options.hide || function () { return false }
   const text = String(options.query || '').trim()
   const reference = parseReference(text)
   let unlisted = null
@@ -297,26 +304,34 @@ export function searchPlugins(index, options = {}) {
     const found = findReferenced(index, reference)
     if (found.length) {
       const plugins = found.filter(passes).map(function (entry) { return entry.plugin })
-      return { match: 'repository', plugins, exact: plugins.length }
+      return { match: 'repository', plugins, exact: plugins.length, hidden: 0, unlisted }
     }
     unlisted = reference.id || null
   }
   // 查不到地址时退回仓库名，可能是改名或换了作者。
   const renamed = Boolean(reference?.explicit)
   const words = renamed ? reference.id?.split('/')[1] || reference.packageName || reference.owner : text
-  const strict = filterPluginSearchIndex(index, { ...options, query: words })
-  if (!text) return { match: 'all', plugins: strict, exact: strict.length }
   const query = parseQuery(words)
-
-  if (!strict.length) {
+  let match = 'all'
+  let corrected
+  let matched = filterPluginSearchIndex(index, { ...options, query: words })
+  if (text && !matched.length) {
     // 目录里有、只是被筛选条件挡住：如实返回空，由页面提示放宽筛选。
-    if (!renamed && index.some(function (entry) { return matchesAll(entry, query.terms) })) return { match: 'all', plugins: [], exact: 0 }
-    const corrected = correctSpelling(index, query.terms)
-    const plugins = corrected ? filterPluginSearchIndex(index, { ...options, query: corrected }) : []
-    if (plugins.length) return { match: 'corrected', corrected, plugins, exact: plugins.length, unlisted }
+    if (!renamed && index.some(function (entry) { return matchesAll(entry, query.terms) })) return { match, plugins: [], exact: 0, hidden: 0, unlisted: null }
+    corrected = correctSpelling(index, query.terms)
+    matched = corrected ? filterPluginSearchIndex(index, { ...options, query: corrected }) : []
+    if (matched.length) match = 'corrected'
   }
-  const similar = strict.length < ENOUGH_RESULTS ? findSimilar(index, passes, query, new Set(strict)) : []
-  const plugins = strict.concat(similar)
-  if (renamed) return { match: plugins.length ? 'similar' : 'none', plugins, exact: 0, unlisted }
-  return { match: strict.length ? 'all' : similar.length ? 'similar' : 'none', plugins, exact: strict.length, unlisted: strict.length ? null : unlisted }
+  const shown = matched.filter(function (plugin) { return !hide(plugin) })
+  const hidden = matched.length - shown.length
+  if (match === 'corrected') return { match, corrected, plugins: shown, exact: shown.length, hidden, unlisted }
+
+  // 输入的就是某个插件的名字时已经找到了，不再附相近结果。
+  const named = !query.generic && index.some(function (entry) { return query.compact === entry.full[0] || query.compact === entry.core.replaceAll(' ', '') })
+  const similar = text && !named && matched.length < ENOUGH_RESULTS
+    ? findSimilar(index, function (entry) { return passes(entry) && !hide(entry.plugin) }, query, new Set(matched)) : []
+  const plugins = shown.concat(similar)
+  if (renamed || (!shown.length && similar.length)) match = plugins.length ? 'similar' : 'none'
+  else if (text && !matched.length) match = 'none'
+  return { match, plugins, exact: match === 'similar' ? 0 : shown.length, hidden, unlisted: match === 'all' ? null : unlisted }
 }

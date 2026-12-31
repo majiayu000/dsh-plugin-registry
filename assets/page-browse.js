@@ -3,22 +3,30 @@ window.HR_DEFER_REGISTRY = true;
 async function startBrowsePage() {
 await import('/assets/i18n.js');
 await import('/assets/plugins.js');
-const { createPluginSearchIndex, filterPluginSearchIndex } = await import('/assets/registry-search.js');
+const { createPluginSearchIndex, searchContext, searchPlugins } = await import('/assets/registry-search.js');
 const { rankPlugins } = await import('/assets/registry-ranking.js');
 const { partitionListing, totalRepositoryStars } = await import('/assets/listing-quality.js');
+const { createResultList, resultCount } = await import('/assets/browse-results.js');
+const { rememberPosition, restoreScroll, savedPosition } = await import('/assets/browse-position.js');
+const { listenToSearchInput } = await import('/assets/search-input.js');
 
 (function () {
   'use strict';
 
   var params = new URLSearchParams(location.search);
+  var saved = savedPosition();
   var state = {
     q: params.get('q') || document.getElementById('q').value.trim() || '', cat: params.get('category') || 'all', source: params.get('source') || 'all',
     manifest: params.get('manifest') || 'all', language: params.get('language') || 'all', listing: params.get('listing') || 'standard',
-    sort: params.get('sort') || 'relevance', limit: document.documentElement.dataset.registryPrerendered === 'true' ? 8 : 60
+    sort: params.get('sort') || 'relevance', limit: saved ? saved.limit : document.documentElement.dataset.registryPrerendered === 'true' ? 8 : 60
   };
   var list = document.getElementById('list');
   var note = document.getElementById('list-note');
   var clearBtn = document.getElementById('clear-filters');
+  var results = createResultList(list, function (plugin, index) { return HR.row(plugin, index); }, function () { return window.HRI18N.locale === 'en-US'; });
+  // 一次浏览里按同一时刻算分：数万条的推荐分只算一次，翻页时顺序也不会变。
+  var rankedAt = Date.now();
+  var upToDate = false;
   var publishedIndex = [], pendingIndex = [], hydrated = false;
   var pendingLoad = null, refreshVersion = 0, facetsKey = null;
   var listing = { standard: [], lowSignal: [], reasons: new Map() };
@@ -32,9 +40,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     return state.manifest === 'not_validated' ? published.concat(HR.PENDING) : published;
   }
 
-  function searchableText(plugin) {
-    return plugin.id + ' ' + HR.description(plugin) + ' ' + plugin.owner + ' ' + HR.categoryName(plugin.category) + ' ' + (plugin.language || '') + ' ' + (plugin.topics || []).join(' ') + ' ' + (plugin.packageName || '') + ' ' + (plugin.profile || '');
-  }
+  function searchableText(plugin) { return searchContext(plugin, HR.registry.categories); }
 
   function setText(id, value) {
     var element = document.getElementById(id);
@@ -148,7 +154,24 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     if (state.language !== 'all') next.set('language', state.language);
     if (state.listing !== 'standard') next.set('listing', state.listing);
     if (state.sort !== 'relevance') next.set('sort', state.sort);
-    history.replaceState(null, '', location.pathname + (next.size ? '?' + next.toString() : '') + location.hash);
+    history.replaceState(history.state, '', location.pathname + (next.size ? '?' + next.toString() : '') + location.hash);
+  }
+
+  function filtered() {
+    return state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all' || state.language !== 'all' || state.listing === 'low_signal';
+  }
+
+  function order(plugins) {
+    if (state.sort === 'relevance') return state.q ? plugins : rankPlugins(plugins, { now: rankedAt });
+    // ISO 时间按字符串直接比较；localeCompare 在几万条上要慢几十倍。
+    function newest(a, b) { return a < b ? 1 : a > b ? -1 : 0; }
+    return plugins.slice().sort(function (a, b) {
+      var delta = state.sort === 'forks' ? (b.forks || 0) - (a.forks || 0)
+        : state.sort === 'new' ? newest(String(a.pushedAt || ''), String(b.pushedAt || ''))
+          : state.sort === 'added' ? newest(String(a.addedAt || a.firstSeenAt || ''), String(b.addedAt || b.firstSeenAt || ''))
+            : state.sort === 'manifest' ? Number(HR.manifestShapeValidated(b)) - Number(HR.manifestShapeValidated(a)) : 0;
+      return delta || (b.stars || 0) - (a.stars || 0);
+    });
   }
 
   function apply() {
@@ -160,37 +183,33 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
       facetsKey = state.listing + ':' + state.manifest;
     }
     var searchIndex = state.manifest === 'not_validated' ? publishedIndex.concat(pendingIndex) : publishedIndex;
-    var rows = filterPluginSearchIndex(searchIndex, { category: state.cat, source: state.source, manifest: state.manifest, query: state.q });
-    if (state.language !== 'all') rows = rows.filter(function (plugin) { return plugin.language === state.language; });
-    var hiddenCount = 0;
-    if (state.listing === 'low_signal') rows = rows.filter(isLowSignal);
-    else if (state.listing === 'standard') rows = rows.filter(function (plugin) { if (!isLowSignal(plugin)) return true; hiddenCount += 1; return false; });
-    if (!state.q && state.sort === 'relevance') rows = rankPlugins(rows);
-    else if (state.sort !== 'relevance' || !state.q) rows.sort(function (a, b) {
-      if (state.sort === 'forks') return b.forks - a.forks;
-      if (state.sort === 'new') return String(b.pushedAt || '').localeCompare(String(a.pushedAt || ''));
-      if (state.sort === 'added') return String(b.addedAt || '').localeCompare(String(a.addedAt || ''));
-      if (state.sort === 'manifest') {
-        var manifestDelta = Number(HR.manifestShapeValidated(b)) - Number(HR.manifestShapeValidated(a));
-        if (manifestDelta) return manifestDelta;
-      }
-      return (b.stars || 0) - (a.stars || 0);
-    });
-    list.innerHTML = '';
-    if (!rows.length) list.innerHTML = '<div class="prow-empty">' + (window.HRI18N.locale === 'en-US' ? 'No matching plugins.' : '没有匹配的插件 —— 试试换个关键词。') + '</div>';
-    else rows.slice(0, state.limit).forEach(function (plugin, index) { list.appendChild(HR.row(plugin, index)); });
+    var only = state.listing === 'low_signal' ? isLowSignal : null;
+    var hide = state.listing === 'standard' ? isLowSignal : null;
+    var found = searchPlugins(searchIndex, { category: state.cat, source: state.source, manifest: state.manifest, language: state.language, only: only, hide: hide, query: state.q });
+    // 相近结果始终排在完全匹配之后，排序只在各自内部进行。
+    var rows = order(found.plugins.slice(0, found.exact)).concat(order(found.plugins.slice(found.exact)));
+    var hiddenCount = found.hidden;
+    var elsewhere = !rows.length && state.q && filtered()
+      ? searchPlugins(publishedIndex, { query: state.q, hide: isLowSignal }).exact : 0;
+    var result = { ...found, rows: rows, query: state.q, elsewhere: elsewhere };
+    results.show(result, state.limit);
+    upToDate = true;
     var pendingCount = rows.filter(HR.pendingReview).length;
     var english = window.HRI18N.locale === 'en-US';
-    note.innerHTML = rows.length.toLocaleString() + (english ? ' results' : ' 个结果') + (pendingCount ? ' · ' + pendingCount + (english ? ' candidates need a valid ' : ' 个候选仓库待补充 ') + bundleTerm(english) : '')
+    note.innerHTML = resultCount(result, english) + (pendingCount ? ' · ' + pendingCount + (english ? ' candidates need a valid ' : ' 个候选仓库待补充 ') + bundleTerm(english) : '')
       + (hiddenCount ? ' · <button class="fb-link" type="button" data-show-all-listings>' + hiddenCount.toLocaleString() + (english ? ' low-signal entries hidden — show all' : ' 个低信号条目已隐藏，显示全部') + '</button>' : '');
     clearBtn.textContent = english ? 'Clear filters' : '清除筛选';
-    clearBtn.hidden = state.source === 'all' && state.manifest === 'all' && state.language === 'all' && state.listing === 'standard';
+    clearBtn.hidden = !filtered() && state.listing === 'standard';
     document.getElementById('load-more-wrap').hidden = rows.length <= state.limit;
     syncUrl();
+    if (saved) restoreScroll(list.querySelectorAll('.prow'), saved);
+    saved = null;
   }
 
   async function refresh() {
     var version = ++refreshVersion;
+    typing.cancel();
+    upToDate = false;
     note.textContent = window.HRI18N.locale === 'en-US' ? 'Loading search index…' : '正在加载搜索索引…';
     try {
       await hydrate(state.manifest === 'not_validated');
@@ -205,7 +224,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   }
 
   document.getElementById('q').value = state.q;
-  document.getElementById('q').addEventListener('input', function (event) { state.q = event.target.value.trim(); state.limit = 60; refresh(); });
+  var typing = listenToSearchInput(document.getElementById('q'), function (value) { state.q = value; state.limit = 60; upToDate = false; }, refresh);
   document.getElementById('source').addEventListener('change', function (event) { state.source = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('manifest').addEventListener('change', function (event) { state.manifest = event.target.value; state.limit = 60; refresh(); });
   function setListing(value) {
@@ -217,12 +236,29 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   note.addEventListener('click', function (event) { if (event.target.closest('[data-show-all-listings]')) setListing('all'); });
   document.getElementById('language').addEventListener('change', function (event) { state.language = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('sort').addEventListener('change', function (event) { state.sort = event.target.value; state.limit = 60; refresh(); });
-  clearBtn.addEventListener('click', function () {
-    state.source = 'all'; state.manifest = 'all'; state.language = 'all'; state.listing = 'standard'; state.limit = 60;
+  function clearFilters() {
+    state.cat = 'all'; state.source = 'all'; state.manifest = 'all'; state.language = 'all'; state.listing = 'standard'; state.limit = 60;
     ['source', 'manifest', 'language', 'listing'].forEach(function (id) { document.getElementById(id).value = state[id]; });
+    syncCategorySelection();
+    // 按钮用完就消失，焦点交回搜索框，否则键盘用户会被送回页首。
+    document.getElementById('q').focus({ preventScroll: true });
     refresh();
+  }
+  clearBtn.addEventListener('click', clearFilters);
+  list.addEventListener('click', function (event) {
+    if (event.target.closest('[data-search-everywhere]')) clearFilters();
+    else if (event.target.closest('[data-show-all-listings]')) { document.getElementById('q').focus({ preventScroll: true }); setListing('all'); }
   });
-  document.getElementById('load-more').addEventListener('click', function () { state.limit += 60; refresh(); });
+  document.getElementById('load-more').addEventListener('click', async function () {
+    var from = results.shown || list.querySelectorAll('.prow').length;
+    state.limit += 60;
+    if (upToDate) {
+      results.more(state.limit);
+      document.getElementById('load-more-wrap').hidden = results.total <= state.limit;
+    } else await refresh();
+    results.focusRow(from);
+  });
+  window.addEventListener('pagehide', function () { if (results.total) rememberPosition(list.querySelectorAll('.prow'), state.limit); });
   document.getElementById('chips').addEventListener('click', function (event) {
     var chip = event.target.closest('.chip'); if (!chip) return;
     state.cat = chip.dataset.cat; state.limit = 60;
@@ -249,7 +285,8 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
   document.getElementById('typer').textContent = 'dsh plugin --profile web add github:owner/plugin';
   HR.updateFreshness({ generatedAt: document.documentElement.dataset.generatedAt });
   var needsImmediateResults = state.q || state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all' || state.language !== 'all' || state.listing !== 'standard' || state.sort !== 'relevance';
-  if (needsImmediateResults || document.documentElement.dataset.registryPrerendered !== 'true') refresh();
+  if (needsImmediateResults && !saved) state.limit = 60;
+  if (needsImmediateResults || (saved && saved.limit > 8) || document.documentElement.dataset.registryPrerendered !== 'true') refresh();
 })();
 }
 

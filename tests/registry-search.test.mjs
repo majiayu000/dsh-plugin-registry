@@ -112,6 +112,8 @@ test('whole sentences match all their words, and scarce results are topped up wi
   assert.equal(player.match, 'all')
   assert.equal(player.exact, 1)
   assert.equal(player.plugins[0].id, 'talk/dsh-music-player')
+  // Typing a plugin's own name is already the answer.
+  assert.deepEqual(ids('music-player'), ['talk/dsh-music-player'])
   const partial = find('导出周计划表')
   assert.equal(partial.match, 'similar')
   assert.equal(partial.exact, 0)
@@ -124,7 +126,7 @@ test('misspelled names are corrected only when nothing matches as typed', () => 
   assert.equal(found.corrected, 'sidebar')
   assert.equal(found.plugins[0].id, 'side/DSH-better-sidebar')
   assert.equal(find('vision').match, 'all')
-  assert.deepEqual(find('zzzzqq'), { match: 'none', plugins: [], exact: 0, unlisted: null })
+  assert.deepEqual(find('zzzzqq'), { match: 'none', plugins: [], exact: 0, hidden: 0, unlisted: null })
 })
 
 test('repository links open the listed entries and report unlisted ones', () => {
@@ -139,5 +141,20 @@ test('repository links open the listed entries and report unlisted ones', () => 
 })
 
 test('filters that hide every full match are not replaced by looser matches', () => {
-  assert.deepEqual(find('通知', { category: 'memory' }), { match: 'all', plugins: [], exact: 0 })
+  assert.deepEqual(find('通知', { category: 'memory' }), { match: 'all', plugins: [], exact: 0, hidden: 0, unlisted: null })
+})
+
+test('hidden entries are counted, not shown, unless their address was pasted', () => {
+  const hide = plugin => plugin.id === 'acme/dsh-attic'
+  const found = find('记忆', { hide })
+  assert.equal(found.hidden, 1)
+  assert.ok(!found.plugins.some(hide))
+  assert.deepEqual(ids('github.com/acme/dsh-attic', { hide }), ['acme/dsh-attic'])
+  assert.equal(find('', { hide }).hidden, 1)
+})
+
+test('language and custom filters apply before similar results are added', () => {
+  const only = plugin => plugin.owner === 'talk'
+  assert.ok(find('导出周计划表', { only }).plugins.every(only))
+  assert.deepEqual(ids('', { language: 'Rust' }), [])
 })
