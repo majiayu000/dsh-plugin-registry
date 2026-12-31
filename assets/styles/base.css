@@ -166,6 +166,9 @@ h1, h2, h3 {
 .github-link svg { width: 16px; height: 16px; fill: currentColor; }
 .github-link:hover { border-color: var(--fg); background: var(--surface); color: var(--fg); transform: translateY(-1px); }
 .locale-switch { min-width: 34px; height: 28px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--bg); color: var(--fg); font: 500 11px var(--font-mono); cursor: pointer; transition: border-color var(--motion-fast), color var(--motion-fast), background var(--motion-fast); }
+/* Room for the switch until assets/i18n.js inserts it, so the header does not wrap again under the reader. */
+.topbar-r:not(:has(.locale-switch))::after { content: ''; width: 34px; height: 28px; }
+.topbar-r:not(:has(.locale-switch)) .cli-tag { order: 1; }
 .locale-switch:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
 .cli-tag {
   font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-2);

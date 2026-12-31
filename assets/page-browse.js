@@ -281,6 +281,7 @@ import { listenToSearchInput } from './search-input.js';
       if (version !== refreshVersion) return;
       if (view) {
         HR.registry.categories = view.categories;
+        HR.registry.harness = view.harness;
         render({ rows: view.plugins, exact: view.plugins.length, total: view.total, hidden: view.hidden, query: '' });
       } else {
         if (!hydrated) explainLongWait();
@@ -372,13 +373,9 @@ import { listenToSearchInput } from './search-input.js';
     // Focusing on a phone opens the keyboard over the results.
     if (matchMedia('(pointer: fine)').matches) searchBox.focus({ preventScroll: true });
   });
-  async function openInstall(button) {
+  function openInstall(button) {
     button.removeAttribute('aria-busy');
-    button.disabled = true; var original = button.textContent;
-    button.textContent = window.HRI18N.locale === 'en-US' ? 'Loading…' : '加载中…';
-    try { HR.openInstallDialog(await HR.loadPluginDetail(button.dataset.installPlugin)); button.textContent = original; }
-    catch (error) { button.textContent = window.HRI18N.locale === 'en-US' ? 'Unable to load' : '加载失败'; }
-    finally { button.disabled = false; }
+    HR.openInstallFrom(button, { id: button.dataset.installPlugin });
   }
   list.addEventListener('click', function (event) {
     var button = event.target.closest('[data-install-plugin]');

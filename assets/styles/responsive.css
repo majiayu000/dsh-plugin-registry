@@ -95,7 +95,6 @@
   .detail-cta { width: 100%; }
   .detail-cta .btn { flex: 1; min-width: 0; padding-inline: 12px; justify-content: center; white-space: normal; text-align: center; }
   .detail-title #source-pill { flex-basis: 100%; }
-  .detail-evidence-summary { grid-template-columns: 1fr; }
   .detail-evidence-summary > div { padding: 12px 14px; }
   .installbox { flex-wrap: wrap; padding: 15px 16px; }
   .installbox code { flex: 1 1 calc(100% - 28px); }
@@ -109,7 +108,20 @@
 /* ---------- 智能推荐徽标 ---------- */
 .pill-rank { color: var(--success); background: rgba(22, 163, 74, 0.08); box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.2); }
 .pill-new { color: #6d28d9; background: rgba(124, 58, 237, 0.08); box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.2); }
-.rank-pills { display: inline-flex; align-items: center; gap: 4px; cursor: help; }
+.pill-incompatible { color: #9a3412; background: rgba(234, 88, 12, 0.1); box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.28); }
+.pill-version { background: var(--blue-soft); color: var(--blue); box-shadow: 0 0 0 1px var(--blue-ring); }
+.pill-term { max-width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.pill-term:focus-visible .pill { box-shadow: var(--focus-ring); }
+/* Not rendered while closed, so it cannot widen a phone page; assets/plugins.js moves an open one back on screen. */
+.pill-term .term-tip { display: none; left: 0; transform: none; }
+.pill-term:hover .term-tip, .pill-term:focus .term-tip { display: block; transform: none; }
+.pill-term .term-tip::after { content: none; }
+/* An open explanation covers the pills of the rows after it. */
+.prow .prow-name .term.pill-term:is(:hover, :focus) { z-index: 3; }
+.term.dismissed .term-tip { display: none; }
+.term-tip.below { top: calc(100% + 10px); bottom: auto; }
+/* content-visibility clips whatever leaves the row; lift it while an explanation can be open. */
+.prow:nth-child(n + 9):hover, .prow:nth-child(n + 9):focus-within { content-visibility: visible; }
 
 .native-index { margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .native-index summary { cursor: pointer; }

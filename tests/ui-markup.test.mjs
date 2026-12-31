@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { detailFields } from '../assets/detail-view.js'
+import { pluginRowMarkup } from '../assets/plugin-markup.js'
 import { readStyles } from './helpers/styles.mjs'
+
+const listed = {
+  id: 'acme/tool', name: 'Tool', owner: 'acme', url: 'https://github.com/acme/tool', source: 'discovered', stars: 3, forks: 1,
+  install: 'dsh plugin --profile web add acme-tool', verification: { manifest: 'shape_validated', patch: 'exists' },
+}
+const candidate = { ...listed, trustLevel: 'pending_review', install: undefined, forks: null, verification: { manifest: 'not_validated' } }
 
 const pages = ['index.html', 'dashboard.html', 'plugin-detail.html', 'publish.html', 'policy.html']
 
@@ -55,34 +63,38 @@ test('homepage links to the registry GitHub repository', async () => {
 })
 
 test('plugin detail describes only verifiable registry signals', async () => {
-  const [html, script] = await Promise.all([
-    readFile('plugin-detail.html', 'utf8'),
-    readFile('assets/page-detail.js', 'utf8'),
-  ])
-  const detail = html + '\n' + script
+  const fields = [listed, { ...listed, source: 'curated', verification: { manifest: 'not_checked' } }]
+    .map(plugin => JSON.stringify(detailFields({ plugin, related: [], categories: {} })))
+  const html = await readFile('plugin-detail.html', 'utf8')
+  const detail = html + '\n' + fields.join('\n')
   assert.doesNotMatch(detail, /为什么被收录|人工精选且可安装|已通过社区精选库/)
   assert.doesNotMatch(detail, />README</)
   assert.match(detail, />插件信息</)
   assert.match(detail, /验证范围/)
   assert.match(detail, /本站不审计插件安全性/)
-  assert.match(detail, /本站没有检查 Manifest/)
+  assert.match(fields[1], /本站没有检查 Manifest/)
   assert.match(detail, /安装前请确认/)
 })
 
-test('plugin detail reads embedded plugin data and hides install actions for pending candidates', async () => {
-  const script = await readFile('assets/page-detail.js', 'utf8')
-  assert.match(script, /window\.HR_DEFER_REGISTRY = true/)
+test('plugin detail reads one plugin record and hides install actions for pending candidates', async () => {
+  const [html, script] = await Promise.all([readFile('plugin-detail.html', 'utf8'), readFile('assets/page-detail.js', 'utf8')])
   assert.match(script, /readPluginDocument\(document, requested\)/)
   assert.match(script, /await loadPluginDocument\(requested\)/)
-  assert.match(script, /var isPending = HR\.pendingReview\(plugin\)/)
-  assert.match(script, /document\.getElementById\('install-box'\)\.hidden = true/)
-  assert.match(script, /if \(!isPending\) \{/)
-  assert.match(script, /plugin\.forks == null \? '—' : plugin\.forks\.toLocaleString\(\)/)
+  assert.match(script, /if \(HR\.pendingReview\(plugin\)\) return/)
+  const shown = detailFields({ plugin: listed, related: [], categories: {} })
+  const pending = detailFields({ plugin: candidate, related: [], categories: {} })
+  for (const id of ['install-btn', 'install-box', 'install-copy-status']) {
+    assert.equal(shown[id].hidden, false, id)
+    assert.equal(pending[id].hidden, true, id)
+  }
+  assert.equal(pending['install-notices'].hidden, true)
+  assert.equal(shown['plugin-forks'].text, '1')
+  assert.equal(pending['plugin-forks'].text, '—')
 })
 
 test('dynamic i18n skips registry-rendered content marked data-dyn', async () => {
   const i18n = await readFile('assets/i18n.js', 'utf8')
-  const listing = await readFile('assets/plugins.js', 'utf8')
+  const listing = pluginRowMarkup(listed, 0)
   assert.match(i18n, /closest\('\[data-dyn\]'\) && !parent\.closest\('\.pill, \.prow-updated'\)\) return/)
   assert.match(listing, /prow-name" data-dyn/)
   assert.match(listing, /prow-desc" data-dyn/)
@@ -97,21 +109,18 @@ test('registry snapshot loads through the Cache API keyed by version.json', asyn
   assert.match(script, /HR\.startRegistryLoad = startRegistryLoad/)
 })
 
-test('plugin rows expose topics and update dates as decision signals', async () => {
-  const script = await readFile('assets/plugins.js', 'utf8')
-  assert.match(script, /prow-topic/)
-  assert.match(script, /prow-updated/)
-  assert.match(script, /plugin\.pushedAt/)
+test('plugin rows expose topics and update dates as decision signals', () => {
+  const plugin = { ...listed, topics: ['dsh', 'dsh-plugin', 'memory'], pushedAt: '2026-08-20T10:00:00Z' }
+  assert.match(pluginRowMarkup(plugin, 0), /<span class="prow-topic">#memory<\/span>.*<span class="prow-updated">更新于 2026-08-20<\/span>/)
+  assert.doesNotMatch(pluginRowMarkup(plugin, 0), /#dsh/)
+  assert.match(pluginRowMarkup(plugin, 0, { english: true }), /class="prow-updated">Updated 2026-08-20</)
 })
 
 test('special listings receive a distinct bilingual marker', async () => {
-  const [script, css] = await Promise.all([
-    readFile('assets/plugins.js', 'utf8'),
-    readStyles(),
-  ])
-  assert.match(script, /Special listing.*特别收录/)
-  assert.match(script, /Source: X recommendation.*来源：X 推荐/)
-  assert.match(css, /\.pill-special/)
+  const special = { ...listed, special: true, recommendationSource: 'x' }
+  assert.match(pluginRowMarkup(special, 0), /pill-special">特别收录<.*来源：X 推荐/)
+  assert.match(pluginRowMarkup(special, 0, { english: true }), /pill-special">Special listing<.*Source: X recommendation/)
+  assert.match(await readStyles(), /\.pill-special/)
 })
 
 test('pending GitHub candidates remain visible without exposing an install action', async () => {
@@ -122,10 +131,12 @@ test('pending GitHub candidates remain visible without exposing an install actio
   ])
   assert.match(script, /data\/registry-audit\.json/)
   assert.match(script, /pending_review/)
-  assert.match(script, /缺少有效 dsh\.bundle/)
-  assert.match(script, /查看仓库/)
-  assert.match(script, /var nameHref = isPending \? plugin\.url : detailHref\(plugin\)/)
-  assert.match(script, /target="_blank" rel="noopener"/)
+  const row = pluginRowMarkup(candidate, 0)
+  assert.match(row, /class="prow prow-pending"/)
+  assert.match(row, /缺少有效 dsh\.bundle/)
+  assert.match(row, /<div class="prow-name" data-dyn><a href="https:\/\/github\.com\/acme\/tool" target="_blank" rel="noopener">/)
+  assert.match(row, /<a class="btn btn-sm btn-repository"[^>]* target="_blank" rel="noopener">查看仓库</)
+  assert.doesNotMatch(row, /data-install-plugin/)
   assert.match(html, /value="not_validated">缺少有效 dsh\.bundle/)
   assert.match(css, /\.prow-pending/)
 })
@@ -137,26 +148,25 @@ test('directory places plugin results directly after the filters', async () => {
 })
 
 test('install actions open an accessible shared guide instead of silently copying', async () => {
-  const shared = await readFile('assets/plugins.js', 'utf8')
-  const [detailHtml, detailScript] = await Promise.all([
+  const [dialog, detailHtml, detailScript] = await Promise.all([
+    readFile('assets/install-dialog.js', 'utf8'),
     readFile('plugin-detail.html', 'utf8'),
     readFile('assets/page-detail.js', 'utf8'),
   ])
-  const detail = detailHtml + '\n' + detailScript
-  assert.match(shared, /document\.createElement\('dialog'\)/)
-  assert.match(shared, /aria-labelledby/)
-  assert.match(shared, /dialog\.showModal\(\)/)
-  assert.match(shared, /本站不审计插件安全性/)
-  assert.match(shared, /插件尚未安装/)
-  assert.match(shared, /Install steps.*安装步骤/)
-  assert.match(shared, /View install method.*查看安装方式/)
-  assert.match(shared, /Manifest 未检查/)
-  assert.match(shared, /openInstallDialog\(plugin\)/)
-  assert.match(detail, /HR\.openInstallDialog\(plugin\)/)
-  assert.match(detail, /id="install-btn">安装步骤<\/button>/)
-  assert.match(detail, /id="copy-btn"/)
-  assert.match(detail, /id="install-copy-status" role="status"/)
-  assert.match(detail, /命令已复制，插件尚未安装/)
+  assert.match(dialog, /document\.createElement\('dialog'\)/)
+  assert.match(dialog, /aria-labelledby/)
+  assert.match(dialog, /dialog\.showModal\(\)/)
+  assert.match(dialog, /本站不审计插件安全性/)
+  assert.match(dialog, /插件尚未安装/)
+  assert.match(detailScript, /HR\.openInstallFrom\(this, plugin\)/)
+  assert.match(detailHtml, /id="install-btn">安装步骤<\/button>/)
+  assert.match(detailHtml, /id="copy-btn"/)
+  assert.match(detailHtml, /id="install-copy-status" role="status"/)
+  const unchecked = { ...listed, verification: { manifest: 'not_checked' } }
+  assert.match(pluginRowMarkup(listed, 0), /data-install-plugin="acme\/tool">安装步骤</)
+  assert.match(pluginRowMarkup(listed, 0, { english: true }), /data-install-plugin="acme\/tool">Install steps</)
+  assert.match(pluginRowMarkup(unchecked, 0), /data-install-plugin="acme\/tool">查看安装方式</)
+  assert.match(pluginRowMarkup(unchecked, 0, { english: true }), /data-install-plugin="acme\/tool">View install method</)
 })
 
 test('listing policy stays inside the registry site', async () => {

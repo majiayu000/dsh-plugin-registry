@@ -1,16 +1,24 @@
+import { detailTitle } from '../assets/detail-view.js'
+import { categoryName } from '../assets/plugin-markup.js'
 import { pluginRoute } from '../assets/plugin-route.js'
-import { escapeHtml, prerenderPluginDetail } from './prerender-pages.mjs'
+import { escapeHtml, freshnessMarkup, prerenderPluginDetail } from './prerender-pages.mjs'
 
-function localizedDescription(plugin) {
-  return plugin.description?.zh || plugin.description?.en || `${plugin.name} — DeepSeek Harness community plugin.`
+/** Without an author's description, the known facts still tell same-named plugins apart. */
+function knownFacts(plugin, categories) {
+  return [
+    `@${plugin.owner} 发布的 DeepSeek Harness 插件 ${plugin.name}`,
+    plugin.category ? `分类：${categoryName(categories, plugin.category)}` : '',
+    plugin.language ? `开发语言：${plugin.language}` : '',
+    Number.isNaN(Date.parse(plugin.pushedAt)) ? '' : `最近更新：${plugin.pushedAt.slice(0, 10)}`,
+  ].filter(Boolean).join('，') + '。'
 }
 
 const graphemes = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter('en', { granularity: 'grapheme' })
   : null
 
-function descriptionSummary(plugin) {
-  const text = localizedDescription(plugin).replace(/\s+/g, ' ').trim()
+function descriptionSummary(plugin, categories) {
+  const text = (plugin.description?.zh || plugin.description?.en || knownFacts(plugin, categories)).replace(/\s+/g, ' ').trim()
   const limit = 180
   if (text.length <= limit) return text
   // Retain the UTF-16 budget, backing up to the start of a crossing grapheme.
@@ -24,11 +32,11 @@ function deploymentBasePath(template, homepage) {
   return new URL(homepage).pathname
 }
 
-export function renderPluginPage(template, plugin, homepage, { related = [], categories = {}, generatedAt = null } = {}) {
+export function renderPluginPage(template, plugin, homepage, { related = [], categories = {}, generatedAt = null, harness = null } = {}) {
   const route = pluginRoute(plugin)
   const canonical = new URL(route, homepage).href
-  const title = `${plugin.name} — DeepSeek Harness Plugin Registry`
-  const description = descriptionSummary(plugin)
+  const title = detailTitle(plugin)
+  const description = descriptionSummary(plugin, categories)
   const image = plugin.icon || new URL('assets/dsh-registry-logo.svg', homepage).href
   const basePath = deploymentBasePath(template, homepage)
   const structuredData = JSON.stringify({
@@ -82,12 +90,12 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
   }).replace(/</g, '\\u003c')
 
   const page = template
-    // The template's own base serves the unrendered fallback; this page sets its own.
+    // The template's own base serves the unrendered fallback; this page sets its own, ahead of every address it governs.
     .replace(/<base [^>]*>\n?/, '')
+    .replace(/<head>\n?/, () => `<head>\n<base href="${escapeHtml(basePath)}">\n`)
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, () => `<meta name="description" content="${escapeHtml(description)}" />`)
     .replace('</head>', () => [
-      `<base href="${escapeHtml(basePath)}">`,
       `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
       '<meta property="og:type" content="website" />',
       `<meta property="og:title" content="${escapeHtml(title)}" />`,
@@ -105,7 +113,10 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
       '</head>',
     ].join('\n'))
     .replace('<body>', () => `<body data-plugin-id="${escapeHtml(plugin.id)}">`)
-  const data = JSON.stringify({ schemaVersion: 1, generatedAt, categories, plugin, related }).replace(/</g, '\\u003c')
-  return prerenderPluginDetail(page, plugin, related, categories)
+    // A bare fragment would resolve against <base>, which is the homepage.
+    .replace('href="#main-content"', () => `href="${escapeHtml(route)}#main-content"`)
+    .replace('<span class="freshness" data-freshness hidden></span>', () => freshnessMarkup(generatedAt))
+  const data = JSON.stringify({ schemaVersion: 1, generatedAt, harness, categories, plugin, related }).replace(/</g, '\\u003c')
+  return prerenderPluginDetail(page, plugin, related, categories, harness)
     .replace('</body>', () => `<script id="plugin-data" type="application/json">${data}</script>\n</body>`)
 }

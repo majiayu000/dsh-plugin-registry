@@ -127,6 +127,7 @@ export function toBrowseDocument(registry, lowSignal = classifyLowSignal(registr
   return {
     schemaVersion: 3,
     generatedAt: registry.generatedAt ?? null,
+    ...(registry.harness && { harness: registry.harness }),
     categories: registry.categories || {},
     stats: registry.stats || {},
     ...packBrowseTable(registry.plugins || [], lowSignal),
@@ -147,6 +148,7 @@ function toRegistry(document, plugins) {
   return {
     schemaVersion: 2,
     generatedAt: document.generatedAt,
+    ...(document.harness && { harness: document.harness }),
     categories: document.categories || {},
     stats: document.stats || {},
     plugins,
@@ -198,7 +200,7 @@ export async function loadBrowseRegistry(url, fetcher = fetch) {
 /** The first rows of one category in one order, with the size of the whole list. */
 export async function loadBrowseView(url, fetcher = fetch) {
   const document = await (await fetchBrowseFile(url, fetcher, 'Browse view')).json()
-  const { plugins, categories } = fromBrowseDocument(document)
+  const { plugins, categories, harness } = fromBrowseDocument(document)
   if (!Number.isSafeInteger(document.total) || !Number.isSafeInteger(document.hidden)) throw new Error('Invalid browse view')
-  return { plugins, categories, total: document.total, hidden: document.hidden }
+  return { plugins, categories, harness, total: document.total, hidden: document.hidden }
 }

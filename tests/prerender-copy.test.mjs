@@ -8,7 +8,7 @@ import { renderPluginPage } from '../scripts/render-plugin-page.mjs'
 
 const homepage = 'https://example.com/'
 const template = `<html><head><title>Plugin</title><meta name="description" content="Generic" /></head>
-  <body><p id="plugin-desc"></p><p id="readme-desc"></p></body></html>`
+  <body><p id="plugin-desc"></p></body></html>`
 const plugin = { id: 'acme/usage', name: 'Usage', owner: 'acme', url: 'https://github.com/acme/usage' }
 
 test('listing and detail descriptions keep dollar amounts and escape HTML once', () => {
@@ -18,7 +18,6 @@ test('listing and detail descriptions keep dollar amounts and escape HTML once',
   const detail = renderPluginPage(template, entry, homepage)
   assert.ok(home.includes(`class="prow-desc" data-dyn>${expected}</div>`))
   assert.ok(detail.includes(`id="plugin-desc">${expected}</p>`))
-  assert.ok(detail.includes(`id="readme-desc">${expected}</p>`))
 })
 
 test('detail metadata and structured descriptions preserve literal dollar sequences', () => {
@@ -42,7 +41,7 @@ test('math delimiters in listing names and bundle IDs survive page insertion', (
   assert.equal(list.itemListElement[0].name, name)
 
   const detail = renderPluginPage(template, entry, homepage)
-  assert.ok(detail.includes('<title>公式 $$x+y$$ &amp; Tools — DeepSeek Harness Plugin Registry</title>'))
+  assert.ok(detail.includes('<title>公式 $$x+y$$ &amp; Tools（@acme）— DeepSeek Harness 插件</title>'))
   assert.ok(detail.includes('<body data-plugin-id="acme/usage#math-$$">'))
   assert.ok(detail.includes('href="https://example.com/plugins/acme/usage/math-%24%24/"'))
 })

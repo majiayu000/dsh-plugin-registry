@@ -1,6 +1,5 @@
 import { showFreshness, snapshotTime } from './freshness.js'
 
-window.HR_DEFER_REGISTRY = true;
 await import('/assets/i18n.js');
 (async function () {
   'use strict';

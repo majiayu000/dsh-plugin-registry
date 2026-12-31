@@ -21,6 +21,7 @@ The registry reports manifest and patch-file checks. [DSH Desk](https://github.c
 - Automatic discovery from the GitHub `dsh-plugin` topic and the community catalog at `https://awesome-dsh-plugin.com/plugins.json`.
 - Manifest verification: discovered repositories must declare a valid `dsh.bundle` object in `package.json`, and its referenced patch file must exist.
 - Supply-chain pinning: each verified plugin records the exact `verifiedCommit` HEAD its manifest was checked against.
+- Install steps for the web version, the desktop app, and the command line, with notices about unsupported DSH versions, missing npm packages, and commands that are not pinned to the checked commit.
 - A public JSON snapshot with schema validation, health gates, and a separate audit queue.
 - Snapshot freshness on every page, with a stale warning past 24 hours and an automatic GitHub issue when a scheduled sync fails.
 - Strict per-page Content-Security-Policy with icons restricted to GitHub-hosted domains.
