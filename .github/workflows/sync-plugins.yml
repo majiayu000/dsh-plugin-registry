@@ -21,12 +21,12 @@ jobs:
       registry_changed: ${{ steps.registry_changes.outputs.changed }}
       live_check: ${{ steps.live_check.outcome }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           # rebase 推送需要完整历史（仓库经 delta 压缩后很小）
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
