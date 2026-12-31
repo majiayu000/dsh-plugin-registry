@@ -140,7 +140,7 @@
   border: 0; background: var(--surface); border-radius: var(--radius-pill);
   padding: 8px 14px; cursor: pointer;
 }
-.sel:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sel:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font: 13px var(--font-body); color: var(--fg-2); user-select: none; white-space: nowrap; }
 .switch input { display: none; }
 .sw { width: 32px; height: 18px; background: var(--surface); position: relative; transition: background .18s; flex: none; border-radius: 999px; box-shadow: var(--elev-ring); }
