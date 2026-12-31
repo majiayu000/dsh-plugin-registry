@@ -90,8 +90,9 @@ test('dsh-TUI is classified as a client with confirmed manifest evidence', async
   await expect(row).toBeVisible()
   await expect(row.locator('.prow-name')).toContainText('dsh-TUI')
   await expect(row.locator('.prow-meta')).toContainText(/客户端与运行界面|Clients & Runtime Interfaces/)
-  await expect(row.locator('.pill-manifest')).toContainText(/Manifest 格式检查通过|Manifest format checked/)
-  await expect(row).not.toContainText(/Manifest 未检查|Manifest not checked/)
+  const id = await page.evaluate(() => HR.PLUGINS.find(plugin => plugin.name === 'dsh-TUI').id)
+  await page.goto('/plugin-detail.html?plugin=' + encodeURIComponent(id))
+  await expect(page.locator('#evidence-title')).toHaveText(/Manifest 格式检查通过|Manifest format checked/)
 })
 
 test('plugin details expose manifest, patch, and installation evidence', async ({ page }) => {
@@ -215,16 +216,18 @@ for (const locale of ['en-US', 'zh-CN']) {
     await expect(detail).toHaveText(note)
     await page.locator('#install-btn').click()
     const dialog = page.locator('dialog[open]')
-    await expect(dialog.locator('.install-steps')).toBeHidden()
+    const methods = dialog.locator('.install-method')
+    await expect(methods).toHaveCount(2)
+    await expect(methods.nth(1).locator('.install-steps')).toContainText(locale === 'en-US' ? /quit it fully.*dsh that comes with the desktop app.*Reopen/ : /完全退出.*桌面版自带的 dsh.*重新打开/)
+    await expect(methods.nth(1).locator('.install-steps')).not.toContainText('npx')
     const status = dialog.locator('[data-install-status]')
-    await expect(status).toHaveText(note)
     await dialog.locator('[data-install-copy]').click()
     await expect(status).toContainText(copied)
     await expect(status).toHaveText(note)
     await dialog.locator('[data-install-close]').click()
     await page.evaluate(web => HR.openInstallDialog(web), { ...plugin, profile: 'web', install: 'dsh plugin --profile web add demo' })
-    await expect(dialog.locator('.install-steps')).toBeVisible()
-    await expect(status).not.toHaveText(note)
+    await expect(methods.nth(1).locator('.install-steps')).toContainText('npx @deepseek-ai/dsh')
+    await expect(status).toBeEmpty()
   })
 
   test(`install dialog pin evidence matches the displayed command in ${locale}`, async ({ page }) => {
@@ -271,17 +274,15 @@ for (const locale of ['en-US', 'zh-CN']) {
       const dialog = page.locator('dialog[open]')
       await expect(dialog.locator('[data-install-command]')).toHaveText(current.install)
       const commit = dialog.locator('.install-dialog-commit')
+      const unpinned = dialog.locator('[data-install-notices] li', { hasText: locale === 'en-US' ? /not pinned|which may differ/ : /没有锁定|两者可能不同/ })
+      await expect(unpinned).toHaveCount(entry.pinned ? 0 : 1)
       if (entry.commit !== undefined) {
         await expect(commit).toHaveCount(0)
       } else {
         await expect(commit.locator('a')).toHaveAttribute('href', `${plugin.url}/commit/${PINNED_SHA}`)
-        await expect(commit).toContainText(locale === 'en-US' ? 'Manifest checked against HEAD commit' : 'Manifest 校验时的仓库 HEAD')
-        if (entry.pinned) {
-          await expect(commit).toContainText(locale === 'en-US' ? 'The command pins this commit' : '安装命令钉在这个 commit 上')
-        } else {
-          await expect(commit).toContainText(locale === 'en-US' ? 'The command is not pinned to this commit.' : '安装命令未钉在这个 commit 上。')
-          await expect(commit).not.toContainText(locale === 'en-US' ? 'The command pins this commit' : '安装命令钉在这个 commit 上')
-        }
+        const promise = locale === 'en-US' ? 'The command installs exactly this commit' : '命令只会安装这次提交'
+        if (entry.pinned) await expect(commit).toContainText(promise)
+        else await expect(commit).not.toContainText(promise)
       }
       await dialog.locator('[data-install-copy]').click()
       await expect.poll(() => page.evaluate(() => window.copiedCommand)).toBe(current.install)
