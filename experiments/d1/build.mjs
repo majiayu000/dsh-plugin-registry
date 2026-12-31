@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { buildSearchDocument } from '../shared/build-search-index.mjs'
 import { QUERY_COLUMN as C } from '../shared/query-index.js'
-import { blendSearchQuality } from '../../assets/registry-ranking.js'
+import { blendSearchQuality } from '../shared/literal-search.js'
 
 export const columns = {
   pos: 'INTEGER PRIMARY KEY', id: 'TEXT', owner: 'TEXT', category: 'TEXT', source: 'TEXT',

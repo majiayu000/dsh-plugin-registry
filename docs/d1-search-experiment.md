@@ -5,7 +5,9 @@ experiment under `experiments/d1`, not a production binding or browser change.
 
 Current merge scope: isolated experiment code, tests and evidence. Production
 SEO generation, browser behavior, Pages routes and bindings do not enable this
-API. Stable identities and compact derived ranks now prevent time-only content
+API. "Current results" and "existing search" below mean the literal search frozen
+in `experiments/shared/literal-search.js`; the live search has since changed.
+Stable identities and compact derived ranks now prevent time-only content
 rewrites; see the final section. Historical cloud results below used the earlier
 schema and are not acceptance measurements for the current implementation.
 
