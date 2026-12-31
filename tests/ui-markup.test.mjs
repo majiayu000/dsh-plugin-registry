@@ -160,7 +160,7 @@ test('install actions open an accessible shared guide instead of silently copyin
   assert.match(dialog, /dialog\.showModal\(\)/)
   assert.match(dialog, /本站不审计插件安全性/)
   assert.match(dialog, /插件尚未安装/)
-  assert.match(detailScript, /HR\.openInstallDialog\(plugin\)/)
+  assert.match(detailScript, /HR\.openInstallFrom\(this, plugin\)/)
   assert.match(detailHtml, /id="install-btn">安装步骤<\/button>/)
   assert.match(detailHtml, /id="copy-btn"/)
   assert.match(detailHtml, /id="install-copy-status" role="status"/)

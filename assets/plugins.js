@@ -39,7 +39,7 @@ import { pluginRoute } from './plugin-route.js'
     openInstallDialog(plugin, { english: isEnglish(), harnessVersion: harnessVersion() });
   }
 
-  /* Open the install dialog for a list button, loading the plugin's record first when the
+  /* Open the install dialog for a button, loading the plugin's record first when the
      compact snapshot left out its command. The button keeps its focus: a disabled one would
      lose it, and closing the dialog could not bring the visitor back to this row. */
   async function openInstallFrom(button, plugin) {
@@ -60,6 +60,7 @@ import { pluginRoute } from './plugin-route.js'
         button.removeAttribute('aria-disabled');
       }
     }
+    /* Safari does not focus a clicked button. */
     button.focus();
     openDialog(plugin);
   }

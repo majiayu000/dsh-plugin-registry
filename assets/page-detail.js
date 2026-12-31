@@ -102,7 +102,7 @@ import { loadPluginDocument, pluginIdFromPath, readPluginDocument } from './plug
   });
   /* Pending candidates have no verified install command, so their install controls stay hidden. */
   if (HR.pendingReview(plugin)) return;
-  document.getElementById('install-btn').addEventListener('click', function () { HR.openInstallDialog(plugin); });
+  document.getElementById('install-btn').addEventListener('click', function () { HR.openInstallFrom(this, plugin); });
   document.getElementById('copy-btn').addEventListener('click', function () {
     var status = document.getElementById('install-copy-status');
     HR.copyText(this, plugin.install).then(function (copied) {
