@@ -40,7 +40,7 @@
     'DeepSeek Harness': 'DeepSeek Harness', '注册表 JSON': 'Registry JSON', '返回插件库': 'Back to registry',
     '给 Harness 装上能力。': 'Give Harness new capabilities.',
     '社区目录与 GitHub 自动发现的插件都在这里。可安装条目会校验 dsh.bundle；GitHub 安装命令在有 verifiedCommit 时会钉到该 commit。': 'Community catalog and GitHub-discovered plugins in one place. Installable entries are checked for dsh.bundle; a GitHub install command pins that commit when a verifiedCommit exists.',
-    '描述你想让 Harness 做什么…': 'Describe what you want Harness to do…',
+    '插件名、功能或 GitHub 链接': 'Name, task or GitHub link',
     '试试': 'Try', '终端界面': 'Terminal UI', '消息通知': 'Notifications', '网页搜索': 'Web search', '工作流': 'Workflows',
     '收录插件': 'Plugins', '可浏览仓库': 'Browsable repositories', '可安装插件': 'Installable plugins', '全部': 'All', '工具': 'Tools', '检索': 'Retrieval', '路由': 'Routing', '评测': 'Evaluation',
     '安全': 'Security', '调试': 'Debugging', '集成': 'Integrations', '性能': 'Performance', '数据': 'Data',
@@ -117,7 +117,7 @@
   };
 
   var placeholders = {
-    '描述你想让 Harness 做什么…': 'Describe what you want Harness to do…', 'owner/repo 或 GitHub URL': 'owner/repo or GitHub URL', '例如：octocat': 'e.g. octocat',
+    '插件名、功能或 GitHub 链接': 'Name, task or GitHub link', 'owner/repo 或 GitHub URL': 'owner/repo or GitHub URL', '例如：octocat': 'e.g. octocat',
     '用一两句话说明插件解决什么问题、提供什么能力。': 'In one or two sentences, explain the problem and capability.',
     '可以补充已知限制、迁移说明或希望审核者重点关注的内容。': 'Add known limitations, migration notes, or anything reviewers should focus on.'
   };
