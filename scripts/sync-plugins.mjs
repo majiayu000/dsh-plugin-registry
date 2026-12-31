@@ -30,6 +30,7 @@ import {
   verificationCacheKey,
 } from './registry-core.mjs'
 import { normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
+import { trackFirstSeen } from './first-seen.mjs'
 import { fetchJson, GITHUB_API, sleep, TOKEN } from './github-fetch.mjs'
 import { checkNpm } from './npm-registry.mjs'
 import { formatSnapshot, warnBeforeGitFileLimit } from './snapshot-format.mjs'
@@ -620,7 +621,10 @@ async function main() {
   }
   const governed = applyGovernance(mergePlugins(curated, discovered), blocklist, overrides)
   const generatedAt = new Date().toISOString()
-  const { plugins, harness } = await checkNpm(governed.plugins.map(toPublicPlugin), { previous, checkedAt: generatedAt })
+  const { plugins: checkedPlugins, harness } = await checkNpm(governed.plugins.map(toPublicPlugin), { previous, checkedAt: generatedAt })
+  const { plugins, removed } = trackFirstSeen(checkedPlugins, {
+    previous, previousRemoved: previousAudit?.recentlyRemoved, complete: Boolean(TOKEN), seenAt: generatedAt,
+  })
   const quarantined = [...new Map([...candidateQuarantined, ...governed.quarantined].map(plugin => [plugin.id.toLowerCase(), plugin])).values()]
   const publishedCurated = plugins.filter(plugin => plugin.source === 'curated').length
   const publishedDiscovered = plugins.filter(plugin => plugin.source === 'discovered').length
@@ -670,6 +674,7 @@ async function main() {
     },
     pendingReview,
     quarantined,
+    recentlyRemoved: removed,
   }
 
   const snapshot = formatSnapshot(document)

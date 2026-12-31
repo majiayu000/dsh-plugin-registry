@@ -138,7 +138,7 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
           : (invalid ? 'key: value' : '[]')
         data['r' + index] = {
           object: partial || missing ? null : { text },
-          defaultBranchRef: { target: { oid: 'a'.repeat(40) } },
+          defaultBranchRef: { target: { oid: (scenario.ownCommits ? name.at(-1) : 'a').repeat(40) } },
         }
         if (partial) errors.push({ message: 'Temporary blob failure',
           ...(scenario.unattributedError ? {} : { path: ['r' + index, 'object'] }),
@@ -566,4 +566,26 @@ test('sync records npm package states and the DSH release, and an npm outage kee
 
   const missing = await fixture.sync({ npm: 'missing' })
   assert.deepEqual(row(missing).npm, { status: 'missing' })
+})
+
+test('sync dates a plugin when it first appears and keeps the date after a short absence', async t => {
+  const fixture = await syncFixture(t, { count: 10 })
+  const sync = scenario => fixture.sync({ ownCommits: true, ...scenario })
+  const dates = result => Object.fromEntries(result.document.plugins.filter(plugin => plugin.firstSeenAt).map(plugin => [plugin.id, plugin.firstSeenAt]))
+  const initial = await sync({ missingmanifest: ['acme/dsh-plugin-9'] })
+  assert.equal(initial.document.plugins.length, 9)
+  assert.deepEqual(dates(initial), {})
+
+  const added = await sync()
+  assert.deepEqual(dates(added), { 'acme/dsh-plugin-9': added.document.generatedAt })
+  assert.deepEqual(added.audit.recentlyRemoved, [])
+
+  const gone = await sync({ missingmanifest: ['acme/dsh-plugin-8', 'acme/dsh-plugin-9'], pushedAt: '2026-09-02T00:00:00Z' })
+  assert.deepEqual(dates(gone), {})
+  assert.equal(gone.audit.recentlyRemoved.length, 2)
+
+  const back = await sync({ pushedAt: '2026-09-03T00:00:00Z' })
+  assert.equal(back.document.plugins.length, 10)
+  assert.deepEqual(dates(back), dates(added))
+  assert.deepEqual(back.audit.recentlyRemoved, [])
 })
