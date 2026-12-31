@@ -140,3 +140,17 @@ test('a tab left in the background sends after five minutes and stays silent aft
   await leave(page)
   expect(await beacons(page)).toHaveLength(1)
 })
+
+test('a page restored by the Back button is a new visit', async ({ page }) => {
+  await openHomepage(page, '/?q=alpha')
+  const lifecycle = (type, persisted) => page.evaluate(([name, value]) => { window.dispatchEvent(new PageTransitionEvent(name, { persisted: value })) }, [type, persisted])
+  for (const visit of [1, 2]) {
+    await openInstall(page, 'acme/alpha')
+    await page.locator('[data-install-copy]').click()
+    await expect(page.locator('[data-install-copy].done')).toBeVisible()
+    await lifecycle('pagehide', true)
+    await lifecycle('pagehide', true)
+    expect(await beacons(page)).toHaveLength(visit)
+    await lifecycle('pageshow', true)
+  }
+})
