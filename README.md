@@ -29,7 +29,7 @@ The registry reports manifest and patch-file checks. [DSH Desk](https://github.c
 
 ## Query the registry data
 
-The generated snapshot lives at [`public/data/plugins.json`](public/data/plugins.json) and follows [`schema/registry.schema.json`](schema/registry.schema.json).
+The generated snapshot lives at [`public/data/plugins.json`](public/data/plugins.json) and follows [`schema/registry.schema.json`](schema/registry.schema.json). It holds one plugin per line, so a git diff shows which plugins changed. Read it with a JSON parser; the line layout is not part of the contract.
 
 ```bash
 jq '.stats | {published, curated, automaticallyDiscovered, pendingReview}' public/data/plugins.json
@@ -84,6 +84,10 @@ The live community catalog supplies repository identities only, so plugins witho
 
 The scheduled GitHub Actions workflow refreshes the snapshot every two hours. When the registry changes, the same workflow commits the snapshot and deploys its verified build artifact to Cloudflare Pages, so sync commits created with `GITHUB_TOKEN` do not depend on a second `push` event. Push and manual Pages deployments use the committed index. Index export changes take effect when the scheduled sync next writes it. A health gate prevents an unauthenticated partial discovery run, an unexpectedly smaller complete snapshot, or partially answered GitHub GraphQL batches from replacing healthy data. Repositories that GitHub reports as `NOT_FOUND` (deleted, renamed, or private) are treated as absent rather than as partial data; genuine partial responses log a warning above 3% of requests and stop the sync above 5%. If a scheduled sync fails or is cancelled (a job that exceeds its 110-minute timeout ends as cancelled), the workflow opens a titled tracking issue and closes it after a subsequent sync successfully deploys.
 
+A sync also records the latest published DSH release in `harness`, the state of each npm install command in `plugin.npm`, and in `plugin.firstSeenAt` when a plugin was first listed. Entries listed before tracking began have no `firstSeenAt`. These checks keep their previous result when npm is unavailable and never stop a sync.
+
+After each deployment, `npm run check:deployment` reads the build marker, the homepage and its script, one plugin page, and `plugin-index.json` from the live site. A failure marks the run as failed and never deploys again.
+
 ## Detail delivery on Cloudflare Pages
 
 The production homepage renders its initial eight listings, global counts, and filter choices at build time. It does not download the complete browse snapshot while idle. Searching, filtering, sorting, or loading more fetches that content-addressed document once, with a loading message and retry on failure; searches linked through URL parameters load it immediately. Descriptions, search fields, ranking inputs, and installation-detail lookup are preserved. The tradeoff is that the first directory interaction waits for the full download.
@@ -98,7 +102,7 @@ The free plan allows 100,000 Functions invocations a day across the whole Cloudf
 
 Cloudflare Pages caps each uploaded file at 25 MiB. The website's `/data/plugins.json` normally serves the minified complete snapshot. If that is too large, the build keeps all rows and the [required schema fields](schema/registry.schema.json). When even that projection exceeds 25 MiB, the build stores its exact UTF-8 bytes as a gzip asset; a Pages Function streams ordinary JSON at the same URL. Consumers do not need to decompress or switch endpoints. Use Wrangler Pages dev for this route (plain static hosting does not run Functions). The canonical [git snapshot](public/data/plugins.json) and existing browse and detail data are unchanged. Legacy redirects resolve ID casing from a single existing detail shard. If the packed file or another asset eventually exceeds the upload cap, the build still fails before publishing its marker; [paged search](https://github.com/majiayu000/dsh-plugin-registry/issues/106) is separate.
 
-The native `data/plugin-index.json` is deployed minified for the same reason, without the empty metadata that index readers restore themselves and with one string for descriptions that are identical in both languages, while the git copy stays formatted. When the minified copy exceeds 25 MiB, the build stores it as a gzip asset and a Pages Function streams ordinary JSON at the same URL, exactly like `/data/plugins.json`. The browse snapshot, detail shards, and sitemap also grow with the registry, so postbuild checks every file in `dist` against the ceiling before it writes the build marker, and logs a warning once a file without a fallback passes 85% of it. An oversized file fails `npm run build`, which the scheduled sync runs before committing and pushing the snapshot, rather than failing later in `wrangler pages deploy`.
+The native `data/plugin-index.json` is deployed minified for the same reason, without the empty metadata that index readers restore themselves and with one string for descriptions that are identical in both languages, while the git copy keeps one plugin per line. When the minified copy exceeds 25 MiB, the build stores it as a gzip asset and a Pages Function streams ordinary JSON at the same URL, exactly like `/data/plugins.json`. The browse snapshot, detail shards, and sitemap also grow with the registry, so postbuild checks every file in `dist` against the ceiling before it writes the build marker, and logs a warning once a file without a fallback passes 85% of it. An oversized file fails `npm run build`, which the scheduled sync runs before committing and pushing the snapshot, rather than failing later in `wrangler pages deploy`.
 
 This adapts the snapshot-backed dynamic routing used by the [Astro integrations directory](https://github.com/withastro/astro.build/blob/main/src/pages/integrations/%5B...page%5D.astro). Per-plugin static HTML would retain the file-count ceiling; a full database-backed registry adds infrastructure this read-only catalog does not need. No new database, storage binding, or frontend framework is required.
 
@@ -127,7 +131,7 @@ Use the public [repository checker and troubleshooting guide](https://plugin.dsh
 ## Known limitations
 
 - Manifest and patch-file verification confirm the bundle overlay exists and is a top-level YAML array; they are not an installation test, security audit, or endorsement of plugin code.
-- GitHub install commands are pinned to `verifiedCommit` when that SHA was recorded. npm-style specs are not commit-pinned.
+- GitHub install commands are pinned to `verifiedCommit` when that SHA was recorded. npm-style specs are not commit-pinned. Each sync records in `plugin.npm` whether npm still serves the package and whether its author deprecated that version; it does not compare the package with the repository.
 - Stars, Forks, descriptions, Topics, and primary languages are point-in-time GitHub metadata and can lag until the next sync.
 - A complete discovery refresh requires a GitHub token; unauthenticated runs inspect only recent candidates and cannot overwrite a complete snapshot.
 - The browser-based repository checker uses the unauthenticated GitHub API and may encounter rate limits.
