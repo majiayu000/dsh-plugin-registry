@@ -53,6 +53,13 @@ test('the GitHub fallback carries the summary in the form the intake check reads
   }
 })
 
+test('a check that did not run is not reported as failed', () => {
+  const skipped = { signals: [{ signal_type: 'bundle_manifest', signal: { passed: null } }], listing: { listed: false } }
+  const body = locale => new URL(buildGitHubSubmissionUrl({ registryRepository: 'majiayu000/dsh-plugin-registry', repository: 'owner/plugin', check: skipped, locale })).searchParams.get('body')
+  assert.match(body('zh-CN'), /- \[ \] 声明有效的 dsh\.bundle — 未检查/)
+  assert.match(body('en-US'), /- \[ \] Declares a valid dsh\.bundle — not checked/)
+})
+
 test('an unknown listing status is not reported as unlisted', () => {
   const body = locale => new URL(buildGitHubSubmissionUrl({
     registryRepository: 'majiayu000/dsh-plugin-registry', repository: 'owner/plugin', check: { ...check, listing: { listed: null } }, locale,
