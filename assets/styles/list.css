@@ -171,7 +171,7 @@
 .prow:hover .pavatar img { transform: scale(1.04); }
 
 /* ---------- 插件列表行 ---------- */
-.plist { border-top: 1px solid var(--border-soft); margin-top: 0; }
+.plist { border-top: 1px solid var(--border-soft); margin-top: 0; outline: none; scroll-margin-top: 80px; }
 .prow {
   display: grid;
   grid-template-columns: 48px 40px minmax(0, 1fr) 150px 92px 82px 116px;

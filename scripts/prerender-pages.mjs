@@ -115,7 +115,7 @@ function staticRow(plugin, index, categories) {
   const avatar = plugin.icon
     ? `<img src="${escapeHtml(plugin.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
     : ''
-  return `<div class="prow" data-prerendered-row>
+  return `<div class="prow" role="listitem" data-prerendered-row>
     <span class="prow-idx">${String(index + 1).padStart(3, '0')}</span>
     <span class="prow-av"><span class="pavatar${plugin.source === 'curated' ? '' : ' alt'}" aria-hidden="true"><span class="pavatar-fallback">${escapeHtml(plugin.name?.charAt(0).toUpperCase())}</span>${avatar}</span></span>
     <div class="prow-main">
@@ -247,7 +247,7 @@ function bars(rows) {
   const max = Math.max(...rows.map(row => row.value), 1)
   return rows.map(row => {
     const width = row.value === 0 ? 0 : Math.max(2, Math.round(row.value / max * 100))
-    return `<div class="hbar-row"><span>${escapeHtml(row.name)}</span><div class="hbar-track"><div class="hbar-fill" style="width:${width}%"></div></div><span class="hbar-n">${row.value.toLocaleString()}</span></div>`
+    return `<div class="hbar-row"><span${row.english || ''}>${escapeHtml(row.name)}</span><div class="hbar-track"><div class="hbar-fill" style="width:${width}%"></div></div><span class="hbar-n">${row.value.toLocaleString()}</span></div>`
   }).join('')
 }
 

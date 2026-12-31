@@ -332,6 +332,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     var nameTarget = isPending ? ' target="_blank" rel="noopener"' : '';
     var category = plugin.category ? categoryName(plugin.category) : (locale() === 'en' ? 'Category pending' : '分类待确认');
     element.className = 'prow' + (isPending ? ' prow-pending' : '');
+    element.setAttribute('role', 'listitem');
     element.innerHTML =
       '<span class="prow-idx">' + String(index + 1).padStart(3, '0') + '</span>' +
       '<span class="prow-av"></span>' +

@@ -51,6 +51,7 @@
         <input id="q" type="search" placeholder="描述你想让 Harness 做什么…" autocomplete="off">
         <span class="kbd">⌘K</span>
       </div>
+      <a class="skip-link" href="#list">跳到插件列表</a>
 
       <div class="termline" aria-hidden="true">
         <span class="tl-prompt">$</span>
@@ -59,7 +60,7 @@
       </div>
     </div>
 
-    <div class="intent-row rise rise-4" aria-label="常见需求">
+    <div class="intent-row rise rise-4" role="group" aria-label="常见需求">
       <span>试试</span>
       <button type="button" data-intent="终端界面" data-intent-en="terminal">终端界面</button>
       <button type="button" data-intent="通知" data-intent-en="notification">消息通知</button>
@@ -134,7 +135,7 @@
     <div class="section-label">
       <h2>插件</h2>
     </div>
-    <div class="plist" id="list"></div>
+    <div class="plist" id="list" role="list" aria-label="插件列表" tabindex="-1"></div>
     <div class="load-more-wrap" id="load-more-wrap"><button class="btn" id="load-more">加载更多</button></div>
   </section>
 
