@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { INSTALL_PROFILES, githubSpecIsPinned, parseInstallCommand } from '../assets/install-command.js'
-import { parseGithubRepositoryUrl, repoKey } from './registry-core.mjs'
+import { pluginPathSegmentsFromId } from '../assets/plugin-route.js'
+import { readBlocklist } from './blocklist.mjs'
+import { isDeployablePath, parseGithubRepositoryUrl, repoKey } from './registry-core.mjs'
 
 export const INSTALL_PATTERN = /^dsh plugin --profile (web|tui|headless|desktop) add ([^\s]+)$/
 const PLUGIN_ID_PATTERN = /^[^/]+\/[^/#]+(?:#[^/#]+(?:\/[^/#]+)*)?$/
@@ -69,6 +71,8 @@ export function validateRegistry(registry) {
     const idRepository = String(plugin?.id || '').split('#')[0].toLowerCase()
     if (typeof plugin?.id !== 'string' || !PLUGIN_ID_PATTERN.test(plugin.id)) {
       errors.push(`${label}.id must be an owner/repository with an optional non-empty #bundle path.`)
+    } else if (!isDeployablePath(pluginPathSegmentsFromId(plugin.id))) {
+      errors.push(`${label}.id cannot be used as a page address: ${plugin.id.slice(0, 200)}.`)
     } else if (idRepository !== key) errors.push(`${label}.id must match the GitHub repository URL (${plugin?.id} vs ${plugin?.url}).`)
     if (repositoryUrl && String(plugin?.owner).toLowerCase() !== repositoryUrl.owner.toLowerCase()) errors.push(`${label}.owner must match the GitHub repository URL.`)
     if (ids.has(String(plugin?.id).toLowerCase())) errors.push(`${label}.id is duplicated: ${plugin.id}.`)
@@ -135,12 +139,24 @@ export function validateRegistry(registry) {
   return { errors, warnings }
 }
 
+/** An entry in any other form, such as a URL, would silently block nothing. */
+export function validateBlocklist(blocklist) {
+  if (!Array.isArray(blocklist?.repositories)) return ['sources/blocklist.json must contain a repositories array.']
+  return blocklist.repositories
+    .filter(entry => {
+      const parsed = parseGithubRepositoryUrl(`https://github.com/${entry?.repo}`)
+      return !parsed || entry.repo !== `${parsed.owner}/${parsed.repository}`
+    })
+    .map(entry => `sources/blocklist.json: repo must be written as owner/repository, not ${JSON.stringify(entry?.repo)}.`)
+}
+
 async function main() {
   const input = resolve(process.argv[2] || 'public/data/plugins.json')
   const registry = JSON.parse(await readFile(input, 'utf8'))
   const result = validateRegistry(registry)
+  const errors = [...result.errors, ...validateBlocklist(await readBlocklist())]
   result.warnings.forEach(warning => console.warn(`warning: ${warning}`))
-  if (result.errors.length) throw new Error(`Registry contract failed:\n- ${result.errors.join('\n- ')}`)
+  if (errors.length) throw new Error(`Registry contract failed:\n- ${errors.join('\n- ')}`)
   console.log(`Registry contract valid: ${registry.plugins.length} plugins, ${result.warnings.length} warnings.`)
 }
 

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { preview } from 'vite'
 import { chromium } from '@playwright/test'
+import { readPublishedSnapshot } from './blocklist.mjs'
 import { renderPluginPage } from './render-plugin-page.mjs'
 import { pluginShardFilename } from '../assets/plugin-route.js'
 
@@ -11,7 +12,7 @@ const distDir = resolve(process.argv[2] || 'dist')
 const [home, dashboard, registry] = await Promise.all([
   readFile(join(distDir, 'index.html'), 'utf8'),
   readFile(join(distDir, 'dashboard.html'), 'utf8'),
-  readFile(resolve('public/data/plugins.json'), 'utf8').then(JSON.parse),
+  readPublishedSnapshot().then(snapshot => snapshot.registry),
 ])
 
 assert.match(home, /data-registry-prerendered="true"/, 'homepage must be statically rendered')

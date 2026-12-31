@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import test from 'node:test'
-import { INSTALL_PATTERN, validateRegistry } from '../scripts/validate-registry.mjs'
+import { INSTALL_PATTERN, validateBlocklist, validateRegistry } from '../scripts/validate-registry.mjs'
 
 const run = promisify(execFile)
 
@@ -266,4 +266,20 @@ test('npm status, first-seen date, and DSH release are optional but checked when
   for (const harness of [null, {}, { version: 'latest', checkedAt: '2026-12-31T10:32:25Z' }, { version: '0.4.0' }]) {
     assert.match(errors({}, { harness }).join(' '), /harness must provide/)
   }
+})
+
+test('contract rejects IDs whose page could not be deployed', () => {
+  const id = suffix => validateRegistry(registry({ id: `acme/plugin${suffix}` })).errors.join(' ')
+  for (const name of ['index.html', 'Index.HTML', 'node_modules', '.git', '.DS_Store', 'x'.repeat(101), Array(150).fill('abc').join('/')]) {
+    assert.match(id(`#packages/${name}`), /cannot be used as a page address/, name.slice(0, 20))
+  }
+  for (const name of ['index', 'main.html', 'functions', '_worker.js', '.github', 'x'.repeat(100)]) assert.equal(id(`#packages/${name}`), '', name)
+})
+
+test('a blocklist entry in another form is reported, because it would block nothing', () => {
+  assert.deepEqual(validateBlocklist({ repositories: [{ repo: 'Acme/tool', reason: 'Copy' }] }), [])
+  for (const repo of ['https://github.com/acme/tool', 'acme', 'acme/tool#child', 'acme/tool/', ' acme/tool', undefined]) {
+    assert.equal(validateBlocklist({ repositories: [{ repo }] }).length, 1, String(repo))
+  }
+  assert.equal(validateBlocklist({}).length, 1)
 })

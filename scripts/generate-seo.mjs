@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
+import { readBlocklist, withoutBlocked } from './blocklist.mjs'
 import { createBrowseSnapshot, createBrowseViews } from './browse-files.mjs'
 import { withDshCompatibility } from './dsh-compatibility.mjs'
 import {
@@ -14,6 +15,7 @@ import {
   prerenderRegistryHome,
 } from './prerender-pages.mjs'
 import { createSitemapFiles } from './sitemap.mjs'
+import { formatSnapshot } from './snapshot-format.mjs'
 import { redirectsWithStaticPrefixes, selectStaticPrefixes, writeStaticPluginPages } from './static-plugin-pages.mjs'
 
 export { pluginRoute } from '../assets/plugin-route.js'
@@ -266,12 +268,25 @@ async function generateStaticPluginPages(distDir, { plugins, shards, homepage })
 export async function generateSeoFiles({
   distDir = resolve('dist'),
   registryPath = resolve('public/data/plugins.json'),
+  blocklistPath,
   homepage,
 } = {}) {
-  const [registry, packageDocument] = await Promise.all([
+  // Vite copied the committed index and audit here.
+  const indexPath = join(distDir, 'data', 'plugin-index.json')
+  const auditPath = join(distDir, 'data', 'registry-audit.json')
+  const optional = path => readFile(path, 'utf8').then(JSON.parse).catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  const [committed, committedIndex, committedAudit, blocklist, packageDocument] = await Promise.all([
     readFile(registryPath, 'utf8').then(JSON.parse),
+    optional(indexPath),
+    optional(auditPath),
+    readBlocklist(blocklistPath),
     homepage ? null : readFile(resolve('package.json'), 'utf8').then(JSON.parse),
   ])
+  // The snapshot can be older than the blocklist. Every file below uses the same rows.
+  const { registry, index, audit, blocked } = withoutBlocked({ registry: committed, index: committedIndex, audit: committedAudit }, blocklist)
   homepage ||= packageDocument.homepage
   if (!homepage) throw new Error('package.json homepage is required to generate canonical plugin URLs.')
   // Only change the deployment representation; the committed snapshot stays complete.
@@ -279,14 +294,7 @@ export async function generateSeoFiles({
   if (Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES) {
     registryText = JSON.stringify(createDeploymentRegistry(registry))
   }
-  // Vite copies the formatted native index verbatim. As with the registry
-  // snapshot, keep the git copy readable and compact only the deployment copy.
-  const indexPath = join(distDir, 'data', 'plugin-index.json')
-  const indexSource = await readFile(indexPath, 'utf8').catch(error => {
-    if (error.code === 'ENOENT') return null
-    throw error
-  })
-  const index = indexSource === null ? null : JSON.parse(indexSource)
+  // As with the registry snapshot, keep the git copy readable and compact only the deployment copy.
   const indexText = index === null ? null : JSON.stringify(compactPluginIndex(index))
   // Pages show more than the published snapshot; registryText must not use this copy.
   const listing = withDshCompatibility(registry, index)
@@ -294,6 +302,7 @@ export async function generateSeoFiles({
   const browseViews = createBrowseViews(listing)
   await mkdir(join(distDir, 'data'), { recursive: true })
   const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
+  if (audit !== committedAudit) await writeFile(auditPath, formatSnapshot(audit))
   const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
   for (const { filename, text } of [...(browseSnapshot.parts || []), ...browseViews.files, browseSnapshot]) {
     await writeFile(join(distDir, 'data', filename), text)
@@ -341,10 +350,8 @@ export async function generateSeoFiles({
   ])
 
   const staticPlugins = await generateStaticPluginPages(distDir, { plugins: listing.plugins, shards, homepage })
-  const [redirects, blocklist] = await Promise.all(['../public/_redirects', '../sources/blocklist.json']
-    .map(path => readFile(new URL(path, import.meta.url), 'utf8')))
-  await writeFile(join(distDir, '_redirects'), redirectsWithStaticPrefixes(
-    redirects, staticPlugins.prefixes, JSON.parse(blocklist).repositories.map(({ repo }) => repo)))
+  const redirects = await readFile(new URL('../public/_redirects', import.meta.url), 'utf8')
+  await writeFile(join(distDir, '_redirects'), redirectsWithStaticPrefixes(redirects, staticPlugins.prefixes, blocked))
   await writeFile(join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
     include: [...FUNCTION_ROUTES, ...(registryGzip ? ['/data/plugins.json'] : []), ...(pluginIndexGzip ? ['/data/plugin-index.json'] : [])],
