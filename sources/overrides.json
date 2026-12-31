@@ -23,6 +23,14 @@
     "raosay/dsh-kanban": {
       "origin": "issue"
     },
+    "gqy20/dsh-presentation-coach": {
+      "entryOnly": true,
+      "description": {
+        "zh": "PPT 演讲搭子：制作可编辑的 PPTX，试讲时查看实时字幕并根据追问改稿。请安装 npm 预构建包。Git 源码不含生成的服务端和客户端文件，需先构建。",
+        "en": "Create editable PowerPoint slides and rehearse with live captions and slide-aware feedback. Use the prebuilt npm package. Git lacks the generated host and client files, so build from source before installing a checkout."
+      },
+      "install": "dsh plugin --profile web add @gqy20/dsh-presentation-coach@0.5.5"
+    },
     "devacc8/dsh-billing-badge": {
       "description": {
         "zh": "在输入框统计行里、原生缓存命中读数之后显示计费时段与账户余额：高峰/非高峰圆点与切换倒计时，点击展开面板，按接口返回的货币拆分总额、赠送与充值。",

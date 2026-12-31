@@ -47,3 +47,32 @@ test('FinShield uses its Desktop package and license and stays out of Web Discov
   const result = await exportPluginIndex({ snapshot: { plugins: [plugin] }, fetchImpl: () => assert.fail('no Web export') })
   assert.deepEqual(result.stats.skipped, { not_web: 1 })
 })
+
+test('Presentation Coach uses its built Web package, not the source-only Git checkout', async () => {
+  const { normalizeDiscovered, applyGovernance, toPublicPlugin } = await import('../scripts/registry-core.mjs')
+  const { exportPluginIndex } = await import('../scripts/export-plugin-index.mjs')
+  const overrides = JSON.parse(await readFile('sources/overrides.json', 'utf8'))
+  const id = 'gqy20/dsh-presentation-coach'
+  const repo = { full_name: id, html_url: 'https://github.com/' + id }
+  const publish = rows => applyGovernance(rows, {}, overrides).plugins.map(toPublicPlugin)
+  for (const sha of ['a'.repeat(40), 'b'.repeat(40)]) {
+    const root = normalizeDiscovered(repo, true, true, sha, { packageName: '@' + id })
+    const child = normalizeDiscovered(repo, true, true, sha, {
+      directory: 'packages/other', url: repo.html_url + '/tree/main/packages/other',
+      packageName: '@gqy20/other', spec: 'github:' + id + '#path:/packages/other',
+    })
+    const [plugin, sibling] = publish([root, child])
+    assert.equal(plugin.install, 'dsh plugin --profile web add @gqy20/dsh-presentation-coach@0.5.5')
+    assert.match(plugin.description.zh, /源码.*构建/)
+    assert.match(plugin.description.en, /build.*source/i)
+    assert.equal(plugin.verifiedCommit, sha)
+    assert.deepEqual(plugin.verification, root.verification)
+    assert.deepEqual(sibling, toPublicPlugin(child))
+    const result = await exportPluginIndex({
+      snapshot: { plugins: [plugin] },
+      fetchImpl: () => assert.fail('do not export the Git checkout'),
+    })
+    assert.deepEqual(result.stats.skipped, { not_github: 1 })
+    assert.deepEqual(result.index.plugins, [])
+  }
+})
