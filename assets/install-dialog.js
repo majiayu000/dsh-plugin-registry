@@ -40,26 +40,28 @@ function copyBox({ prompt, text, textAttribute, buttonAttribute, label, primary 
     + `<button class="btn${primary ? ' btn-primary' : ''} install-dialog-copy" type="button" ${buttonAttribute}>${label}</button>`
 }
 
-function methodMarkup(method, box, extra = '') {
-  const steps = method.steps.map((step, index) => `<li><span>${index + 1}</span><div><p>${escapeHtml(step)}${index === 0 ? extra : ''}</p>${index === 1 ? box : ''}</div></li>`).join('')
-  return `<section class="install-method"><h3>${escapeHtml(method.title)}</h3><p class="install-method-note">${escapeHtml(method.note)}</p><ol class="install-steps">${steps}</ol></section>`
+function pnpmLink(method, english) {
+  if (!method.needsPnpm) return ''
+  return ` <a href="${PNPM_INSTALL_URL}" target="_blank" rel="noopener">${english ? 'How to install pnpm' : 'pnpm 安装说明'}</a>`
+}
+
+function methodMarkup(method, box, { inNote = '', inFirstStep = '' }) {
+  const steps = method.steps.map((step, index) => `<li><span>${index + 1}</span><div><p>${escapeHtml(step)}${index === 0 ? inFirstStep : ''}</p>${index === 1 ? box : ''}</div></li>`).join('')
+  return `<section class="install-method"><h3>${escapeHtml(method.title)}</h3><p class="install-method-note">${escapeHtml(method.note)}${inNote}</p><ol class="install-steps">${steps}</ol></section>`
 }
 
 function bodyMarkup(plugin, { english, harnessVersion }) {
   const guide = installGuide(plugin, english)
   const notices = installNotices(plugin, { english, harnessVersion })
-  const pnpmLink = guide.command.needsPnpm
-    ? ` <a href="${PNPM_INSTALL_URL}" target="_blank" rel="noopener">${english ? 'How to install pnpm' : 'pnpm 安装说明'}</a>`
-    : ''
   return (notices.length ? `<ul class="notices" data-install-notices>${noticesMarkup(notices)}</ul>` : '')
     + (guide.app ? methodMarkup(guide.app, copyBox({
         text: installSource(plugin), textAttribute: 'data-install-source', buttonAttribute: 'data-install-copy-source',
         label: english ? 'Copy source' : '复制来源',
-      })) : '')
+      }), { inNote: pnpmLink(guide.app, english) }) : '')
     + methodMarkup(guide.command, copyBox({
         prompt: true, text: plugin.install, textAttribute: 'data-install-command', buttonAttribute: 'data-install-copy',
         label: english ? 'Copy install command' : '复制安装命令', primary: true,
-      }) + '<p class="install-dialog-status" data-install-status aria-live="polite"></p>', pnpmLink)
+      }) + '<p class="install-dialog-status" data-install-status aria-live="polite"></p>', { inFirstStep: pnpmLink(guide.command, english) })
     + `<aside class="install-dialog-evidence" data-install-evidence><b>${escapeHtml(manifestLabel(plugin, english))}</b><p>${evidenceText(plugin, english)}</p>${commitMarkup(plugin, english)}</aside>`
     + `<aside class="install-dialog-safety"><b>${english ? 'Registry boundary' : '本站验证边界'}</b><p>${english
       ? 'Plugins are third-party code and run with your permissions. This registry does not audit plugin security or test installation. Review the repository first.'

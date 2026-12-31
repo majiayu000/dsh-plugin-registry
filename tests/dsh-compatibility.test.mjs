@@ -50,6 +50,27 @@ test('ranges join only the same repository, directory, commit, and package', () 
   assert.deepEqual(registry, before)
 })
 
+test('an npm command is judged by the npm version it installs, not by the repository', () => {
+  const npmInstall = 'dsh plugin --profile web add @acme/current@1.0.0'
+  const rows = [
+    // The index has >=0.4.0-rc.1 for this commit; npm still serves an older build.
+    plugin('acme/current', { install: npmInstall, npm: { status: 'published', version: '1.0.0', dshRange: '^0.3.0' } }),
+    plugin('acme/current', { install: npmInstall, npm: { status: 'published', version: '1.0.0' } }),
+    plugin('acme/current', { install: npmInstall }),
+    plugin('acme/current', { install: `dsh plugin --profile web add github:acme/current#${commit}` }),
+  ]
+  const registry = { harness: { version: '0.4.0-rc.2' }, plugins: rows }
+  const before = structuredClone(registry)
+  const joined = withDshCompatibility(registry, index)
+  assert.deepEqual(joined.plugins.map(({ dshRange, dshCompatible }) => [dshRange, dshCompatible]),
+    [['^0.3.0', false], [undefined, undefined], [undefined, undefined], ['>=0.4.0-rc.1', true]])
+  // The npm record keeps what pages show and loses the second copy of the range.
+  assert.deepEqual(joined.plugins.map(({ npm }) => npm), [{ status: 'published', version: '1.0.0' }, { status: 'published', version: '1.0.0' }, undefined, undefined])
+  assert.deepEqual(registry, before)
+  // npm commands do not depend on the native index.
+  assert.equal(withDshCompatibility(registry, null).plugins[0].dshCompatible, false)
+})
+
 test('compatibility stays unknown without a usable harness version or index', () => {
   for (const harness of [undefined, {}, { version: 'latest' }]) {
     const joined = withDshCompatibility({ harness, plugins }, index)

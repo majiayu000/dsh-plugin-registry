@@ -255,7 +255,7 @@
         "zh": "给 Agent 的工具目录：按「要做的事」检索约 2,600 个外部接口（SEO 与 SERP、外链、社交、人物与公司信息补全、广告库、抓取），查看参数与单次调用价格后直接调用，凭据由服务端注入。附带技能，MCP 行在未设置 TREG_TOKEN 前保持禁用。",
         "en": "Tool catalog for agents: search ~2,600 external endpoints (SEO and SERP, backlinks, social, people and company enrichment, ad libraries, scraping) by the task you want done, read each one's parameters and per-call price, then call it with the credential injected server-side. Ships the skill plus an MCP row that stays disabled until TREG_TOKEN is set."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "dsh-plugin",
         "agents",
@@ -283,7 +283,7 @@
         "zh": "在 Superdesign 画布上做 UI 与营销图的设计技能：先读代码库拿上下文、抽取现有设计系统，再通过 Superdesign CLI 生成并迭代可分支的设计稿、流程页与可复用组件。",
         "en": "Design skill for UI and marketing graphics on the Superdesign canvas: reads the repo for context, extracts its design system, then generates and iterates branchable design drafts, flow pages, and reusable components through the Superdesign CLI."
       },
-      "category": "market",
+      "category": "skill",
       "topics": [
         "dsh-plugin",
         "agent-skills",
@@ -1696,7 +1696,7 @@
         "zh": "A 股自选股实时行情盯盘插件：在 DeepSeek Harness（DSH）Web 界面的右上角显示一个可折叠弹窗，实时监控自选股行情、切换分组、查看分时与 K 线、设置买卖目标价。",
         "en": "A-share watchlist real-time market monitoring plugin: a collapsible popup in the top-right corner of the DeepSeek Harness (DSH) web interface for real-time quote monitoring, group switching, intraday and candlestick (K-line) charts, and buy/sell target price settings."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "dsh-plugin",
         "dsh-plugin-market",
@@ -2215,7 +2215,7 @@
         "zh": "有效解决了写代码的时候账户不能同时亏钱的 BUG。",
         "en": "Fixes the bug where your account can't lose money while you code."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "dsh-plugin"
       ],
@@ -3412,7 +3412,7 @@
         "zh": "美股行情、历史 K 线、财务报表、分析师共识与新闻，数据来自 yahoo-finance2。",
         "en": "US stock quotes, price history, financial statements, analyst consensus and news via yahoo-finance2."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "ai-agents",
         "deepseek",
@@ -4785,7 +4785,7 @@
         "zh": "更贴近 deepseek 网页版/App 的聊天体验：原位编辑提问、重新生成回复、每条消息带 <i/N> 版本翻页器（树状版本模型，跨对话保持稳定）。",
         "en": "Bring the deepseek.com web/app chat experience to DSH: edit your prompt and regenerate answers in place, with a per-message <i/N> version pager (tree model, stable across conversations)."
       },
-      "category": "market",
+      "category": "session",
       "topics": [
         "deepseek",
         "deepseek-harness",
@@ -6598,7 +6598,7 @@
         "zh": "归档会话管理：浏览已归档会话，支持恢复（取消归档）与清空。",
         "en": "Archived-session management: browse archived sessions, unarchive them, or clear them out."
       },
-      "category": "market",
+      "category": "session",
       "topics": [
         "dsh-plugin",
         "dsh-plugin-market",
@@ -7151,7 +7151,7 @@
         "zh": "Search1API（s1）原生联网检索工具：网页搜索、新闻、页面抓取、站点地图与趋势榜，以 `s1_*` 一等工具形式提供，并附带 s1 技能。",
         "en": "Native Search1API (s1) web research tools: search, news, page crawling, sitemap discovery, and trending topics as first-class `s1_*` tools, with a bundled s1 skill."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "deepseek-harness",
         "dsh",
@@ -7453,7 +7453,7 @@
         "zh": "金融研究工作流与组合风控工具，对当前市场事实强制来源与时间戳边界。",
         "en": "Financial research workflow and portfolio risk tools with source discipline for current market facts."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "deepseek-harness",
         "dsh-plugin",
@@ -8368,7 +8368,7 @@
         "zh": "跨会话消息：本机任意会话都可像 Claude Code 一样列出并互发消息，基于本地心跳注册表与收件箱。",
         "en": "Cross-session messaging for DSH: any session on the machine can list and message any other, Claude Code-style, via a local heartbeat registry and inbox."
       },
-      "category": "market",
+      "category": "session",
       "topics": [
         "crosstalk",
         "deepseek-harness",
@@ -9406,7 +9406,7 @@
         "zh": "手机远程访问 DSH Web 界面：扫码即用局域网或公网（cloudflared 隧道）访问，实时同屏、移动端适配布局，带设置页管理。",
         "en": "Remote phone access to the DSH Web UI: scan a QR code for LAN or public (cloudflared tunnel) access with real-time sync, a mobile-adaptive layout, and a settings tab."
       },
-      "category": "market",
+      "category": "client",
       "topics": [
         "deepseek-harness",
         "dsh",
@@ -9566,7 +9566,7 @@
         "zh": "HyperFrames by HeyGen 官方移植技能五件套：HTML 写视频 / CLI / 注册表 / 网址转视频 / GSAP 参考。",
         "en": "Five official HyperFrames by HeyGen skills: HTML video / CLI / registry / website-to-video / GSAP reference."
       },
-      "category": "market",
+      "category": "skill",
       "topics": [
         "deepseek-harness",
         "dsh-plugin",
@@ -10154,7 +10154,7 @@
         "zh": "DSH Web UI 用量统计面板：信息卡、280 天活跃热力图、按天 Token 趋势与模型用量双环饼图。",
         "en": "Usage statistics dashboard for the DSH Web UI: info cards, a 280-day GitHub-style activity heatmap, daily token trend, and model-usage donut chart."
       },
-      "category": "market",
+      "category": "model",
       "topics": [
         "analytics",
         "cordis",
@@ -10182,7 +10182,7 @@
         "zh": "Codex 风格自动隐藏右缘轮次导航：靠边浮现、单轮 tooltip、会话内搜索、长会话 30 轮滚动窗口。",
         "en": "Codex-style auto-hiding right-edge turn rail: edge-peek show/hide, per-turn tooltip, in-rail search, and a scrolling 30-turn window for long sessions."
       },
-      "category": "market",
+      "category": "ui",
       "topics": [
         "dsh-plugin",
         "dsh-plugin-market",
@@ -10290,7 +10290,7 @@
         "zh": "用免费 Edge TTS 或你自己的 RVC 音色朗读 AI 回复：消息朗读与自动朗读、长文自适应分块渐进播放（无缝衔接）、音色包仓库一键安装、便携 RVC 运行时。",
         "en": "Reads assistant replies aloud via free Edge TTS or your own RVC voice models: read-aloud buttons + auto-read, adaptive chunked progressive playback (gapless long reads), one-click voice-pack installs from a registry, and a portable RVC runtime."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "deepseek-harness",
         "dsh-plugin",
@@ -11298,7 +11298,7 @@
         "zh": "面向 agent 的工作区安全 Office 工具集：创建/读取 Word、创建/读取/更新 Excel、创建/读取 PowerPoint，并支持 PNG/JPG/GIF 图片排版。",
         "en": "Workspace-safe Office tools for agents: create/read Word, create/read/update Excel, and create/read PowerPoint decks with PNG/JPG/GIF image placement."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "dsh",
         "dsh-plugin",
@@ -12055,7 +12055,7 @@
         "zh": "DSH Web UI 右侧部件栏：实时会话统计（轮次/LLM 与工具耗时/首 token 延迟/速率/缓存/tokens）与 OpenCode Go 套餐用量（同源代理）；可扩展部件注册表，为更多平台用量部件、视觉表现、实用工具与外部接口集成打基础。",
         "en": "Right-hand widget rail for the DSH Web UI: live session stats (turns, LLM/tool time, TTFT, speed, cache, tokens) and OpenCode Go quota via a same-origin host proxy; extensible widget registry for more platform usage widgets, visuals, utility actions and external integrations."
       },
-      "category": "market",
+      "category": "ui",
       "topics": [
         "dsh-plugin"
       ],
@@ -12615,7 +12615,7 @@
         "zh": "专精于 Git 分支与状态处理：Web 右缘 Git 状态浮窗，commit DAG 泳道图、未提交改动与 stash、行内 diff，右键分支/tag 切换、合并、重命名、删除、新建，一键拉取全部远程。",
         "en": "Specialized in Git branch and status handling: a Git status drawer on the right edge of the DSH web UI with a commit DAG lane graph, uncommitted changes and stash rows, inline diffs, right-click branch/tag actions, and one-click fetch from all remotes."
       },
-      "category": "market",
+      "category": "ui",
       "topics": [
         "deepseek-harness",
         "dsh-plugin",
@@ -14995,7 +14995,7 @@
         "zh": "Claude 风格动画推理等级滑块与模型选择器，替换原生模型选择器。",
         "en": "Animated Claude-style reasoning-effort slider and model picker that replaces the native DSH model selector."
       },
-      "category": "market",
+      "category": "model",
       "topics": [
         "dsh-plugin",
         "dsh-plugin-market",
@@ -15072,7 +15072,7 @@
         "zh": "Tavily 多密钥搜索：支持密钥轮换/故障转移、用量仪表盘与设置卡片。",
         "en": "Tavily search with multiple API keys, key rotation and failover, a usage gauge, and a settings card."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "deepseek-harness",
         "dsh",
@@ -15399,7 +15399,7 @@
         "zh": "不用官方 DeepSeek API 也能用内置 web_search：关掉 web-search-deepseek，默认走 Tavily keyless。",
         "en": "Keep the built-in web_search tool without an official DeepSeek API key: disable web-search-deepseek and use Tavily keyless by default."
       },
-      "category": "market",
+      "category": "tools",
       "topics": [
         "deepseek-harness",
         "dsh-plugin",
@@ -15871,7 +15871,7 @@
         "zh": "基于 uisfx 的语义化 UI 音效：任务开始/成功/失败、不同按钮情景 cue，设置页即时试听，12 种音色包，Host 持久化，并提供 `ctx.uisfx` 服务给其他插件。",
         "en": "Semantic UI sound effects powered by uisfx: task start/success/failure and per-button cues, settings UI with instant preview, 12 sound packs, Host-persisted preferences, and `ctx.uisfx` service for other plugins."
       },
-      "category": "market",
+      "category": "ui",
       "topics": [
         "deepseek",
         "dsh",
@@ -16217,7 +16217,7 @@
         "zh": "面向 DSH 设置与 Profile 配置的策略化 Git 同步，支持敏感信息隔离、冲突审阅与按行选择应用。",
         "en": "Policy-driven Git sync for DSH settings and profile configuration, with secret-aware projections, conflict review, and per-line apply controls."
       },
-      "category": "market",
+      "category": "dev",
       "topics": [
         "dsh-plugin",
         "dsh-plugin-market",
@@ -16237,7 +16237,7 @@
         "zh": "字体系统插件：随插件离线分发的 OFL 开源字体预设、自定义 woff2 字体导入，以及供其他插件扩展的 ctx.fonts 注册表。",
         "en": "Font system plugin: OFL webfont presets served offline from the plugin, user-imported custom woff2 fonts, and a ctx.fonts registry other plugins can extend."
       },
-      "category": "market",
+      "category": "theme",
       "topics": [
         "dsh",
         "dsh-plugin",

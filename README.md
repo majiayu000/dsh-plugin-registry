@@ -142,7 +142,7 @@ Use the public [repository checker and troubleshooting guide](https://plugin.dsh
 ## Known limitations
 
 - Manifest and patch-file verification confirm the bundle overlay exists and is a top-level YAML array; they are not an installation test, security audit, or endorsement of plugin code.
-- GitHub install commands are pinned to `verifiedCommit` when that SHA was recorded. npm-style specs are not commit-pinned. Each sync records in `plugin.npm` whether npm still serves the package and whether its author deprecated that version; it does not compare the package with the repository.
+- GitHub install commands are pinned to `verifiedCommit` when that SHA was recorded. npm-style specs are not commit-pinned. Each sync records in `plugin.npm` whether npm still serves the package, whether its author deprecated that version, and which DSH versions it declares; it does not compare the package with the repository.
 - Stars, Forks, descriptions, Topics, and primary languages are point-in-time GitHub metadata and can lag until the next sync.
 - A complete discovery refresh requires a GitHub token; unauthenticated runs inspect only recent candidates and cannot overwrite a complete snapshot.
 - The browser-based repository checker uses the unauthenticated GitHub API and may encounter rate limits.

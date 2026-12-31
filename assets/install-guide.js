@@ -1,9 +1,10 @@
 /*
  * What to do to install one plugin, as plain data for the install dialog.
  *
- * Each step follows the DeepSeek Harness documentation and source at commit
- * c66d0951 (2026-12-29): README, apps/cli/reference, apps/desktop,
- * packages/boot/plugin-manager and the labels of the Plugins page.
+ * Each step follows the DeepSeek Harness documentation and source at dsh-v0.4.0-rc.2
+ * (29eacede, 2026-12-29), the version npm installs: apps/cli/reference, apps/desktop,
+ * packages/boot/plugin-manager and the Plugins page in packages/client/ui-plugin-manager
+ * (src/client/locales.ts has the labels). They read the same at dsh-v0.4.1-alpha.1 (c66d0951).
  */
 import { parseInstallCommand } from './install-command.js'
 
@@ -18,13 +19,13 @@ export function installSource(plugin) {
 function appSteps(english) {
   return english
     ? [
-        'Open the Plugins page, choose “Add plugin”, then “Install a third-party plugin”.',
+        'Open the Plugins page and choose “Add plugin”.',
         'Paste this source and choose “Install”.',
         'If it says install scripts need permission, choose “Allow these scripts and retry” only if you trust the source.',
         'Choose “Enable now” when it is installed. If it asks for a restart, restart DSH.',
       ]
     : [
-        '打开「插件」页，点「添加插件」，再选「安装第三方插件」。',
+        '打开「插件」页，点「添加插件」。',
         '粘贴这个来源，点「安装」。',
         '如果提示需要允许安装脚本，确认来源可信后再点「允许这些脚本并重试」。',
         '装好后点「立即启用」。如果提示要重启，就重启 DSH。',
@@ -92,7 +93,10 @@ export function installGuide(plugin, english = false) {
         title: english ? 'In the app' : '在应用里添加',
         note: profile === 'desktop'
           ? (english ? 'For the desktop app.' : '适用于桌面版。')
-          : (english ? 'Works in the web version and in the desktop app.' : '网页版和桌面版都可以。'),
+          : (english
+              ? 'Works in the web version and in the desktop app. The desktop app brings its own pnpm; for the web version, install pnpm first.'
+              : '网页版和桌面版都可以。桌面版自带 pnpm，网页版要先在电脑上装好 pnpm。'),
+        needsPnpm: profile === 'web',
         steps: appSteps(english),
       }
     : null

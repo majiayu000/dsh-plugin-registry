@@ -77,8 +77,19 @@ test('commands that do not install the checked commit say so', () => {
   assert.deepEqual(texts({ install: add(`https://github.com/acme/tool/archive/${commit}.tar.gz`) }), [])
 })
 
-test('a package that npm no longer has replaces the note about its version', () => {
-  assert.deepEqual(texts({ install: add('acme-tool'), npm: { status: 'missing' } }), ['npm 上已经没有这个包，执行命令会失败。'])
+test('a package or version that npm does not have replaces the note about the npm version', () => {
+  const only = (npm, english) => {
+    const found = texts({ install: add('acme-tool@1.0.0'), npm }, { english })
+    assert.equal(found.length, 1)
+    return found[0]
+  }
+  assert.equal(only({ status: 'missing', missing: 'package' }), 'npm 上已经没有这个包，执行命令会失败。')
+  assert.match(only({ status: 'missing', missing: 'package' }, true), /package is not on npm any more/)
+  assert.match(only({ status: 'missing', missing: 'version' }), /有这个包，但没有这条命令要装的版本/)
+  assert.match(only({ status: 'missing', missing: 'version' }, true), /has this package but not the version/)
+  // Older snapshots recorded both cases alike, so the text must hold for either.
+  assert.equal(only({ status: 'missing' }), 'npm 上找不到这条命令要装的包或版本，执行会失败。')
+  assert.match(only({ status: 'missing' }, true), /does not have the package or version/)
 })
 
 test('staleness uses the later of push and release and ignores unknown dates', () => {

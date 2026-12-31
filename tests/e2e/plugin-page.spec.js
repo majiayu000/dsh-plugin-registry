@@ -136,6 +136,64 @@ test('a script that cannot load leaves a readable page and says what to do', asy
   await expect(page.locator('#install-btn')).toHaveText('Reload to retry')
 })
 
+test('a third-party script that the CSP blocks does not count as a broken page', async ({ page }) => {
+  await servePluginPage(page, { mode: 'shell' })
+  // Cloudflare can add this tag to every page it serves.
+  const template = await readFile(new URL('../../plugin-detail.html', import.meta.url), 'utf8')
+  await page.route(`**${ROUTE}`, route => route.fulfill({
+    contentType: 'text/html', body: template.replace('</body>', '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v1"></script></body>'),
+  }))
+  let answer
+  const held = new Promise(resolve => { answer = resolve })
+  await page.route('**/data/plugin-shards/*.json', async route => { await held; await route.fallback() })
+  await page.addInitScript(() => {
+    window.shifts = []
+    window.failedScripts = []
+    addEventListener('error', event => { if (event.target.tagName === 'SCRIPT') window.failedScripts.push(event.target.src) }, true)
+    new PerformanceObserver(list => list.getEntries().forEach(entry => window.shifts.push(entry.value))).observe({ type: 'layout-shift', buffered: true })
+  })
+  await page.goto(ROUTE)
+  await expect.poll(() => page.evaluate(() => window.failedScripts.length)).toBe(1)
+  await expect(page.locator('html')).toHaveClass(/detail-pending/)
+  await page.locator('#install-btn').dispatchEvent('click')
+  await expect(page.locator('#install-btn')).toHaveText('加载中…')
+  answer()
+  await expect(page.locator('dialog[open] [data-install-command]')).toHaveText(plugin.install)
+  await expect(page.locator('html')).not.toHaveClass(/detail-pending/)
+  expect(await page.evaluate(() => window.shifts.reduce((sum, value) => sum + value, 0))).toBeLessThan(0.01)
+})
+
+for (const locale of ['zh-CN', 'en-US']) {
+  test(`plugin data that cannot be loaded leaves a reload button and nothing dead in ${locale}`, async ({ page }) => {
+    await servePluginPage(page, { mode: 'shell', locale })
+    let fail = true
+    await page.route('**/data/plugin-shards/*.json', route => fail ? route.fulfill({ status: 503 }) : route.fallback())
+    await page.goto(ROUTE)
+    await expect(page.locator('h1')).toHaveText(locale === 'en-US' ? 'Unable to load plugin data' : '插件数据加载失败')
+    await expect(page.locator('html')).not.toHaveClass(/detail-pending/)
+    await expect(page.locator('main button')).toHaveText([locale === 'en-US' ? 'Reload' : '重新加载'])
+    await expect(page.locator('main a:not([href])')).toHaveCount(0)
+    fail = false
+    await page.locator('main button').click()
+    await settled(page)
+    await expect(page.locator('#plugin-name')).toHaveText(plugin.name)
+    await expect(page.locator('#repo-button')).toHaveAttribute('href', plugin.url)
+  })
+}
+
+test('topics are links to the directory search', async ({ page }) => {
+  await servePluginPage(page, { mode: 'shell' })
+  await page.goto(ROUTE)
+  await settled(page)
+  const topics = page.locator('#topic-list a')
+  await expect(topics).toHaveText(plugin.topics)
+  await expect(topics.nth(1)).toHaveJSProperty('href', new URL('/?q=agents', page.url()).href)
+  const look = () => topics.nth(1).evaluate(link => getComputedStyle(link).textDecorationLine)
+  expect(await look()).toBe('none')
+  await topics.nth(1).hover()
+  await expect.poll(look).toBe('underline')
+})
+
 test('the skip link moves to the content of the same page', async ({ page }) => {
   await servePluginPage(page, { mode: 'shell' })
   await page.goto(ROUTE)
@@ -155,6 +213,8 @@ test('the install dialog starts at its title, copies either text and returns the
   const dialog = page.locator('dialog[open]')
   await expect(dialog.locator('h2')).toBeFocused()
   await expect(dialog.locator('.install-method h3')).toHaveText(['在应用里添加', '用命令安装'])
+  await expect(dialog.locator('.install-method').first().locator('.install-method-note')).toContainText('网页版要先在电脑上装好 pnpm')
+  await expect(dialog.locator('.install-method a[href="https://pnpm.io/installation"]')).toHaveCount(2)
   await expect(dialog.locator('[data-install-notices] .notice-warn')).toContainText('DSH 默认会拒绝安装')
   await dialog.locator('[data-install-copy-source]').click()
   expect(await page.evaluate(() => window.copied)).toBe(`github:acme/mono#${COMMIT}&path:/pkgs/core`)

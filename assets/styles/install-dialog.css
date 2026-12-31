@@ -30,7 +30,7 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 .install-steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
 .install-steps li > span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font: 500 11px/1 var(--font-mono); }
 .install-steps p { color: var(--fg-2); font-size: 13.5px; line-height: 1.65; overflow-wrap: anywhere; }
-.install-steps p a { color: var(--blue); text-underline-offset: 3px; }
+.install-steps p a, .install-method-note a { color: var(--blue); text-underline-offset: 3px; }
 .install-dialog-command {
   display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 10px;
   padding: 14px 16px; border-radius: 14px; background: var(--ink); color: var(--ink-fg);

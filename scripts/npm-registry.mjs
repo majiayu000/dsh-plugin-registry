@@ -1,9 +1,12 @@
 import semver from 'semver'
 import { parseInstallCommand } from '../assets/install-command.js'
+import { dshRange } from './export-plugin-index.mjs'
 
 const NPM_REGISTRY = 'https://registry.npmjs.org'
 export const HARNESS_PACKAGE = '@deepseek-ai/dsh'
 export const NPM_STATUSES = ['published', 'missing', 'deprecated']
+// Every distinct range travels to the browser; one that is longer than this is left out.
+export const DSH_RANGE_MAX_LENGTH = 1000
 
 const CONCURRENCY = 8
 const ATTEMPTS = 2
@@ -24,14 +27,22 @@ export function npmSpecOf(plugin) {
   return parseNpmSpec(parseInstallCommand(plugin?.install)?.spec)
 }
 
+/** The DSH range a published version declares, by the same rules as for GitHub plugins, or undefined. */
+function declaredDshRange(manifest) {
+  const range = dshRange(manifest)
+  return typeof range === 'string' && range.length <= DSH_RANGE_MAX_LENGTH && semver.validRange(range) !== null ? range : undefined
+}
+
 /** The version an install command resolves to, as npm selects it: a dist-tag, an exact version, or a range. */
 export function npmStatusFrom(packument, selector = 'latest') {
   const versions = packument.versions || {}
   const tags = packument['dist-tags'] || {}
   const version = Object.hasOwn(tags, selector) ? tags[selector]
     : semver.valid(selector) || semver.maxSatisfying(Object.keys(versions), selector)
-  if (!version || !Object.hasOwn(versions, version)) return { status: 'missing' }
-  return { status: versions[version].deprecated ? 'deprecated' : 'published', version }
+  // npm keeps answering for a package whose versions were all withdrawn.
+  if (!version || !Object.hasOwn(versions, version)) return { status: 'missing', missing: Object.keys(versions).length ? 'version' : 'package' }
+  const range = declaredDshRange(versions[version])
+  return { status: versions[version].deprecated ? 'deprecated' : 'published', version, ...(range ? { dshRange: range } : {}) }
 }
 
 async function getJson(url, { fetchImpl, signal, accept = 'application/json' }) {
@@ -63,9 +74,9 @@ async function loadPackument(name, options) {
 }
 
 /**
- * Add `npm: { status, version? }` to every plugin installed from npm. When npm gives
- * no usable answer the plugin keeps the status of the previous snapshot, as long as
- * its install command still names the same package.
+ * Add `npm: { status, version?, dshRange?, missing? }` to every plugin installed from npm.
+ * When npm gives no usable answer the plugin keeps the record of the previous snapshot,
+ * as long as its install command still names the same package and version.
  */
 export async function withNpmStatus(plugins, { previous, fetchImpl = fetch, budgetMs = TOTAL_BUDGET_MS } = {}) {
   const specs = new Map()
@@ -104,7 +115,7 @@ export async function withNpmStatus(plugins, { previous, fetchImpl = fetch, budg
   for (const [plugin, { name, selector }] of specs) {
     if (!packuments.has(name)) continue
     const packument = packuments.get(name)
-    results.set(plugin, packument ? npmStatusFrom(packument, selector) : { status: 'missing' })
+    results.set(plugin, packument ? npmStatusFrom(packument, selector) : { status: 'missing', missing: 'package' })
   }
   // Packages disappear one at a time. Many at once is a registry fault, not news.
   const newlyMissing = [...results].filter(([plugin, npm]) => npm.status === 'missing' && earlier(plugin)?.status !== 'missing')
@@ -117,10 +128,17 @@ export async function withNpmStatus(plugins, { previous, fetchImpl = fetch, budg
     const npm = results.get(plugin) || earlier(plugin)
     return npm ? { ...plugin, npm } : plugin
   })
-  const withStatus = status => annotated.filter(plugin => plugin.npm?.status === status).map(plugin => plugin.id)
+  const idsWhere = test => annotated.filter(plugin => plugin.npm && test(plugin.npm)).map(plugin => plugin.id)
   return {
     plugins: annotated,
-    stats: { packages: specs.size, unanswered: specs.size - results.size, missing: withStatus('missing'), deprecated: withStatus('deprecated') },
+    stats: {
+      packages: specs.size,
+      unanswered: specs.size - results.size,
+      withDshRange: idsWhere(npm => npm.dshRange).length,
+      missing: idsWhere(npm => npm.status === 'missing'),
+      missingVersion: idsWhere(npm => npm.missing === 'version'),
+      deprecated: idsWhere(npm => npm.status === 'deprecated'),
+    },
   }
 }
 
@@ -142,10 +160,11 @@ export async function checkNpm(plugins, { previous, checkedAt, fetchImpl = fetch
     harnessRelease({ previous, checkedAt, fetchImpl }),
     withNpmStatus(plugins, { previous, fetchImpl, budgetMs }),
   ])
-  const { packages, unanswered, missing, deprecated } = npm.stats
-  console.log(`npm packages: ${packages - unanswered}/${packages} checked, ${missing.length} missing, ${deprecated.length} deprecated; latest DSH ${harness?.version || 'unknown'}.`)
+  const { packages, unanswered, withDshRange, missing, missingVersion, deprecated } = npm.stats
+  console.log(`npm packages: ${packages - unanswered}/${packages} checked, ${withDshRange} declare a DSH range, ${missing.length} missing, ${deprecated.length} deprecated; latest DSH ${harness?.version || 'unknown'}.`)
   if (missing.length || deprecated.length) {
-    console.warn(`::warning title=npm install commands need review::missing: ${missing.join(', ') || 'none'}; deprecated: ${deprecated.join(', ') || 'none'}. Correct them in sources/.`)
+    const gone = missing.map(id => missingVersion.includes(id) ? `${id} (only this version)` : id)
+    console.warn(`::warning title=npm install commands need review::missing: ${gone.join(', ') || 'none'}; deprecated: ${deprecated.join(', ') || 'none'}. Correct them in sources/.`)
   }
   return { plugins: npm.plugins, harness }
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { harnessRelease, npmStatusFrom, parseNpmSpec, withNpmStatus } from '../scripts/npm-registry.mjs'
+import { checkNpm, DSH_RANGE_MAX_LENGTH, harnessRelease, npmStatusFrom, parseNpmSpec, withNpmStatus } from '../scripts/npm-registry.mjs'
 
 const REGISTRY = 'https://registry.npmjs.org/'
 const plugin = (id, spec, extra = {}) => ({ id, install: `dsh plugin --profile web add ${spec}`, ...extra })
@@ -38,10 +38,25 @@ test('the status describes the version the command installs', () => {
   assert.deepEqual(npmStatusFrom(body, 'old'), { status: 'deprecated', version: '1.0.0' })
   assert.deepEqual(npmStatusFrom(body, '1.0.0'), { status: 'deprecated', version: '1.0.0' })
   assert.deepEqual(npmStatusFrom(body, '^1.0.0'), { status: 'published', version: '1.1.0' })
-  assert.deepEqual(npmStatusFrom(body, '3.0.0'), { status: 'missing' })
-  assert.deepEqual(npmStatusFrom(body, 'next'), { status: 'missing' })
+  assert.deepEqual(npmStatusFrom(body, '3.0.0'), { status: 'missing', missing: 'version' })
+  assert.deepEqual(npmStatusFrom(body, 'next'), { status: 'missing', missing: 'version' })
   // npm keeps answering for a package whose versions were all withdrawn.
-  assert.deepEqual(npmStatusFrom({ name: 'p' }), { status: 'missing' })
+  assert.deepEqual(npmStatusFrom({ name: 'p' }), { status: 'missing', missing: 'package' })
+})
+
+test('the DSH range is the one the selected version declares', () => {
+  const range = (manifest, selector) => npmStatusFrom(packument('p', { '1.0.0': { engines: { dsh: '^0.3.0' } }, '2.0.0': manifest }, { latest: '2.0.0' }), selector).dshRange
+  assert.equal(range({ engines: { node: '>=22', dsh: ' >=0.4.0-rc.1 ' } }), '>=0.4.0-rc.1')
+  assert.equal(range({ engines: { dsh: '^0.4.0' } }, '1.0.0'), '^0.3.0')
+  assert.equal(range({ engines: { dsh: '^0.4.0' }, deprecated: 'Use 3' }), '^0.4.0')
+  // Without engines.dsh, DSH goes by the peer dependencies on its own packages.
+  assert.equal(range({ peerDependencies: { '@deepseek-ai/dsh-tools': '^0.4.0', react: '19' } }), '^0.4.0')
+  const union = extra => '0.4.0 || '.repeat(Math.floor((DSH_RANGE_MAX_LENGTH - 5) / 9) + extra) + '0.4.0'
+  assert.equal(range({ engines: { dsh: union(0) } }), union(0))
+  for (const manifest of [{}, { engines: { node: '>=22' } }, { engines: ['node >= 0.6'] }, { engines: { dsh: 4 } },
+    { engines: { dsh: '' } }, { engines: { dsh: '*' } }, { engines: { dsh: 'the newest' } }, { engines: { dsh: 'workspace:^' } }, { engines: { dsh: union(1) } }]) {
+    assert.equal(range(manifest), undefined, JSON.stringify(manifest).slice(0, 80))
+  }
 })
 
 test('one request per package, and other install sources are left alone', async () => {
@@ -55,7 +70,7 @@ test('one request per package, and other install sources are left alone', async 
 })
 
 test('an unanswered package keeps its earlier status only while the command is unchanged', async () => {
-  const npm = { status: 'deprecated', version: '1.0.0' }
+  const npm = { status: 'deprecated', version: '1.0.0', dshRange: '^0.4.0-rc.1' }
   const previous = { plugins: [plugin('A/one', 'dsh-one', { npm }), plugin('a/two', 'dsh-two', { npm }), plugin('a/three', 'dsh-three')] }
   const { fetchImpl } = registry({ 'dsh-one': 503, 'dsh-new-two': new TypeError('fetch failed'), 'dsh-three': { name: 'another-package' } })
   const { plugins, stats } = await withNpmStatus(
@@ -91,6 +106,15 @@ test('many packages missing at once is not believed', async () => {
   const { 'dsh-3': withdrawn, ...rest } = published
   const one = await withNpmStatus(rows, { previous, fetchImpl: registry(rest).fetchImpl })
   assert.deepEqual(one.stats.missing, ['a/3'])
+  assert.deepEqual(one.plugins[3].npm, { status: 'missing', missing: 'package' })
+})
+
+test('the sync log tells a vanished package from a vanished version', async t => {
+  t.mock.method(console, 'log', () => {})
+  const warn = t.mock.method(console, 'warn', () => {})
+  const { fetchImpl } = registry({ 'dsh-old': packument('dsh-old'), '@deepseek-ai/dsh': 404, '-/package/@deepseek-ai/dsh/dist-tags': { latest: '0.4.0-rc.2' } })
+  await checkNpm([plugin('a/gone', 'dsh-gone'), plugin('a/old', 'dsh-old@0.9.0')], { fetchImpl })
+  assert.match(warn.mock.calls.at(-1).arguments[0], /missing: a\/gone, a\/old \(only this version\); deprecated: none/)
 })
 
 test('the DSH release falls back to the previous record', async t => {
