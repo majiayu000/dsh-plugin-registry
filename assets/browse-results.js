@@ -50,7 +50,7 @@ function emptyState(result, english) {
   const element = document.createElement('div')
   element.className = 'prow-empty'
   const title = document.createElement('strong')
-  title.textContent = english ? 'No matching plugins' : '没有找到匹配的插件'
+  title.textContent = english ? 'No matching plugins.' : '没有找到匹配的插件。'
   element.append(title)
   const reason = explanation(result, english)
   if (reason) element.append(line('prow-empty-tip', reason))
