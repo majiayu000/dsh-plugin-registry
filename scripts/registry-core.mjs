@@ -262,6 +262,14 @@ export function applyOverride(plugin, override = {}) {
   return next
 }
 
+// A root install override can be specific to that bundle, not its siblings.
+export function pluginOverride(plugin, patches, key = repositoryKey(plugin)) {
+  const entry = patches[String(plugin.id || '').toLowerCase()]
+  if (entry) return entry
+  const fallback = patches[key]
+  return fallback && !fallback.entryOnly ? fallback : undefined
+}
+
 export function applyGovernance(plugins, blocklist = {}, overrides = {}) {
   const blocked = new Map((blocklist.repositories || []).map(entry => [String(entry.repo).toLowerCase(), entry]))
   const patches = overrides.plugins || {}
@@ -270,7 +278,6 @@ export function applyGovernance(plugins, blocklist = {}, overrides = {}) {
 
   for (const plugin of plugins) {
     const key = repositoryKey(plugin)
-    const entryKey = String(plugin.id || '').toLowerCase()
     const block = blocked.get(key)
     if (block) {
       quarantined.push({
@@ -281,7 +288,7 @@ export function applyGovernance(plugins, blocklist = {}, overrides = {}) {
       })
       continue
     }
-    published.push(applyOverride(plugin, patches[entryKey] || patches[key] || {}))
+    published.push(applyOverride(plugin, pluginOverride(plugin, patches, key)))
   }
   return { plugins: published, quarantined }
 }
