@@ -24,7 +24,10 @@ test('pushes to main deploy straight to Cloudflare Pages', async () => {
   const workflow = await readFile('.github/workflows/deploy-pages.yml', 'utf8')
   assert.doesNotMatch(workflow, /run: npm run export:plugin-index/)
   assert.ok(workflow.indexOf('npm run validate:registry') < workflow.indexOf('npm run build'))
-  assert.match(workflow, /npx wrangler pages deploy dist --project-name dsh-plugin-registry --branch main/)
+  assert.match(workflow, /push:\n    branches:\n      - main\n/)
+  // Any other name than main is a preview, so a manual run on a branch cannot replace the live site.
+  assert.match(workflow, /npx wrangler pages deploy dist --project-name dsh-plugin-registry --branch "\$GITHUB_REF_NAME"\n/)
+  assert.match(workflow, /group: cloudflare-pages-\$\{\{ github\.ref \}\}/)
   assert.match(workflow, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/)
   assert.match(workflow, /CLOUDFLARE_ACCOUNT_ID: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/)
   assert.doesNotMatch(workflow, /deploy-pages@v4|upload-pages-artifact|configure-pages|pages: write/)
@@ -61,7 +64,7 @@ test('a failed sync opens a tracking issue and a healthy run closes it', async (
 test('both deployment paths check the live site afterwards', async () => {
   for (const file of ['sync-plugins.yml', 'deploy-pages.yml']) {
     const workflow = await readFile(`.github/workflows/${file}`, 'utf8')
-    const check = workflow.indexOf('run: npm run check:deployment')
+    const check = workflow.indexOf('npm run check:deployment')
     assert.ok(check > workflow.indexOf('wrangler pages deploy dist'), file)
     // A failed check reports the problem and must not lead to another deployment.
     assert.equal(workflow.split('wrangler pages deploy').length, 2, file)

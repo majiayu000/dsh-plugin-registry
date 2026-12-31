@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages
+  # A preview must not cancel a deployment of the live site.
+  group: cloudflare-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,10 +27,18 @@ jobs:
       - run: npm test
       - run: npm run validate:registry
       - run: npm run build
+      # Only main is the live site. A manual run on another branch gives a preview address.
       - name: Deploy to Cloudflare Pages
-        run: npx wrangler pages deploy dist --project-name dsh-plugin-registry --branch main
+        run: npx wrangler pages deploy dist --project-name dsh-plugin-registry --branch "$GITHUB_REF_NAME"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Check the live site
-        run: npm run check:deployment
+      - name: Check the deployed site
+        run: |
+          site=https://plugin.dshdesk.com/
+          if [ "$GITHUB_REF_NAME" != main ]; then
+            # Pages names a preview after its branch.
+            alias=$(printf '%s' "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | cut -c1-28)
+            site="https://$alias.dsh-plugin-registry.pages.dev/"
+          fi
+          npm run check:deployment -- "$site"
