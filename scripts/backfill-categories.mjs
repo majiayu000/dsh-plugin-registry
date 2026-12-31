@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { inferCategory, mergeRegistryCategories, pluginOverride } from './registry-core.mjs'
+import { formatSnapshot } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const OUTPUT = resolve(process.env.DSH_REGISTRY_OUTPUT || 'public/data/plugins.json')
@@ -19,9 +20,9 @@ async function loadOverrides() {
 function classify(plugin) {
   return {
     ...plugin,
-    // 与同步管线（normalizeCurated/normalizeDiscovered）一致：已声明的分类作为回退，
-    // 只有命中明确规则时才改判，避免把已声明分类的条目批量重归到 'tools'。
-    category: inferCategory(plugin, plugin.category || 'tools'),
+    // 与同步管线（normalizeCurated/normalizeDiscovered）一致：收录条目以已声明的分类为回退；
+    // 自动发现条目的旧分类只是上一版规则的结果，不能当作声明。
+    category: inferCategory(plugin, plugin.source === 'discovered' ? 'tools' : plugin.category || 'tools'),
   }
 }
 
@@ -48,8 +49,8 @@ audit.pendingReview = (audit.pendingReview || []).map(classify)
 const validation = validateRegistry(registry)
 if (validation.errors.length) throw new Error(`Registry contract failed:\n- ${validation.errors.join('\n- ')}`)
 
-await writeFile(OUTPUT, `${JSON.stringify(registry, null, 2)}\n`)
-await writeFile(AUDIT_OUTPUT, `${JSON.stringify(audit, null, 2)}\n`)
+await writeFile(OUTPUT, formatSnapshot(registry))
+await writeFile(AUDIT_OUTPUT, formatSnapshot(audit))
 
 console.log('Published categories:', categoryCounts(registry.plugins))
 console.log('Pending-review categories:', categoryCounts(audit.pendingReview))

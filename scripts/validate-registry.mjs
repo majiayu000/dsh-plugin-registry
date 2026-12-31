@@ -8,6 +8,23 @@ export const INSTALL_PATTERN = /^dsh plugin --profile (web|tui|headless|desktop)
 const PLUGIN_ID_PATTERN = /^[^/]+\/[^/#]+(?:#[^/#]+(?:\/[^/#]+)*)?$/
 const ICON_PATTERN = /^https:\/\/(?:github\.com|avatars\.githubusercontent\.com)\//
 const VERIFIED_COMMIT_PATTERN = /^[0-9a-f]{40}$/
+const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/
+const ISO_DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/
+const NPM_SPEC_PATTERN = /^(?:@[^/:]+\/)?[^/:]+$/
+const NPM_STATUSES = ['published', 'missing', 'deprecated']
+
+const isDateTime = value => typeof value === 'string' && ISO_DATE_TIME_PATTERN.test(value) && !Number.isNaN(Date.parse(value))
+const isVersion = value => typeof value === 'string' && VERSION_PATTERN.test(value)
+
+function npmErrors(npm, spec) {
+  if (!npm || typeof npm !== 'object' || !NPM_STATUSES.includes(npm.status)) return [`status must be one of ${NPM_STATUSES.join(', ')}.`]
+  const errors = []
+  if (npm.status === 'missing' ? npm.version !== undefined : !isVersion(npm.version)) {
+    errors.push('version must be the installed version, and absent when the package is missing.')
+  }
+  if (!NPM_SPEC_PATTERN.test(spec || '')) errors.push('applies only to npm install commands.')
+  return errors
+}
 
 export function validateRegistry(registry) {
   const errors = []
@@ -18,6 +35,9 @@ export function validateRegistry(registry) {
 
   if (registry?.schemaVersion !== 2) errors.push('schemaVersion must be 2.')
   if (!registry?.generatedAt || Number.isNaN(Date.parse(registry.generatedAt))) errors.push('generatedAt must be a valid ISO date.')
+  if (registry?.harness !== undefined && !(isVersion(registry.harness?.version) && isDateTime(registry.harness?.checkedAt))) {
+    errors.push('harness must provide a version and an ISO checkedAt date-time.')
+  }
   if (!registry?.categories || typeof registry.categories !== 'object' || Array.isArray(registry.categories)) {
     errors.push('categories must be an object.')
   } else {
@@ -79,6 +99,7 @@ export function validateRegistry(registry) {
     if (plugin?.pushedAt !== undefined && plugin.pushedAt !== null && (typeof plugin.pushedAt !== 'string' || Number.isNaN(Date.parse(plugin.pushedAt)))) {
       errors.push(`${label}.pushedAt must be a valid ISO date or null.`)
     }
+    if (plugin?.firstSeenAt !== undefined && !isDateTime(plugin.firstSeenAt)) errors.push(`${label}.firstSeenAt must be an ISO date-time.`)
     if (plugin?.verifiedCommit !== undefined && !VERIFIED_COMMIT_PATTERN.test(plugin.verifiedCommit)) {
       errors.push(`${label}.verifiedCommit must be a 40-character commit SHA.`)
     }
@@ -95,6 +116,7 @@ export function validateRegistry(registry) {
     if (plugin?.verification?.installation !== 'not_tested') errors.push(`${label}.verification.installation must be not_tested.`)
     const parsedInstall = parseInstallCommand(plugin?.install)
     if (!parsedInstall || !INSTALL_PATTERN.test(String(plugin?.install || ''))) errors.push(`${label}.install is invalid.`)
+    if (plugin?.npm !== undefined) errors.push(...npmErrors(plugin.npm, parsedInstall?.spec).map(error => `${label}.npm ${error}`))
     if (plugin?.profile !== undefined && !INSTALL_PROFILES.includes(plugin.profile)) errors.push(`${label}.profile is invalid.`)
     if (plugin?.profile && parsedInstall && plugin.profile !== parsedInstall.profile) errors.push(`${label}.profile must match the install command.`)
     if (plugin?.packageName !== undefined && (typeof plugin.packageName !== 'string' || !plugin.packageName.trim())) errors.push(`${label}.packageName must be a non-empty string.`)

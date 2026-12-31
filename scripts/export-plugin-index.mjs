@@ -6,6 +6,7 @@ import { parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index'
 import { parseInstallCommand, githubSpecIsPinned } from '../assets/install-command.js'
 import { validateBundleManifest } from '../assets/bundle-manifest.js'
 import { bundleDirectoryFromUrl, parseGithubRepositoryUrl } from './registry-core.mjs'
+import { formatSnapshot } from './snapshot-format.mjs'
 
 const INDEX_URL = 'https://plugin.dshdesk.com/data/plugin-index.json'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -282,7 +283,7 @@ export async function runExport({ root = ROOT, fetchImpl, token, sleep } = {}) {
   const result = await exportPluginIndex({ snapshot, previous, fetchImpl, token, sleep })
   const temporary = `${output}.${process.pid}.tmp`
   try {
-    await writeFile(temporary, `${JSON.stringify(result.index, null, 2)}\n`, { flag: 'wx' })
+    await writeFile(temporary, formatSnapshot(result.index), { flag: 'wx' })
     await rename(temporary, output)
   } finally { await rm(temporary, { force: true }) }
   return result
