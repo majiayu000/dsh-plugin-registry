@@ -12,6 +12,7 @@
   .prow-idx, .prow-meta, .prow-forks { display: none; }
   .kpis { grid-template-columns: 1fr 1fr; }
   .kpi:nth-child(2) { border-right: 0; }
+  .kpi:last-child { grid-column: 1 / -1; }
   .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--border-soft); }
   .detail-grid, .pub-grid, .dash-grid, .policy-layout { grid-template-columns: minmax(0, 1fr); }
   .policy-layout { gap: 32px; }
@@ -46,7 +47,7 @@
   .statstrip { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; }
   .statstrip .ss { min-width: 0; margin: 0; padding: 13px 8px 13px 0; border-right: 0; border-bottom: 1px solid var(--border-soft); }
   .statstrip .ss:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--border-soft); }
-  .statstrip .ss:nth-last-child(-n + 2) { border-bottom: 0; }
+  .statstrip .ss:last-child { border-bottom: 0; }
   .ss b { font-size: 27px; }
   .ss span { letter-spacing: .02em; }
   .toolbar { margin-top: 22px; }

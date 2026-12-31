@@ -50,7 +50,7 @@ test('freshness label reflects the snapshot age instead of always claiming just 
 test('homepage prerender exposes meaningful content before JavaScript runs', () => {
   const template = `<!doctype html><html lang="zh-CN"><head><title>Registry</title></head><body>
     <span class="freshness" data-freshness hidden></span>
-    <b id="st-count">—</b><b id="st-stars">—</b><b id="st-author">—</b><b id="st-auto">—</b>
+    <b id="st-count">—</b><b id="st-stars">—</b><b id="st-author">—</b>
     <div id="chips"><button data-cat="all"><span id="all-count">—</span></button></div>
     <span id="list-note"></span><select id="language"><option value="all">全部语言</option></select>
     <div id="list"></div><div id="load-more-wrap"></div></body></html>`
@@ -76,7 +76,7 @@ test('prerender replaces only its own root attributes', () => {
 test('dashboard prerender replaces every loading placeholder', () => {
   const template = `<!doctype html><html lang="zh-CN"><head></head><body>
     <span class="freshness" data-freshness hidden></span>
-    <b id="k-stars">—</b><b id="k-count">—</b><b id="k-author">—</b><b id="k-auto">—</b>
+    <b id="k-stars">—</b><b id="k-count">—</b><b id="k-author">—</b>
     <div id="cats"></div><div id="sources"></div><p id="updated"></p>
     <tbody id="top-rows"></tbody><tbody id="author-rows"></tbody></body></html>`
   const page = prerenderDashboard(template, registry)

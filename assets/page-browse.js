@@ -72,7 +72,6 @@ import { listenToSearchInput } from './search-input.js';
     setText('st-count', plugins.length);
     setText('st-stars', totalRepositoryStars(plugins));
     setText('st-author', authors.size);
-    setText('st-auto', plugins.filter(HR.manifestShapeValidated).length);
     var caption = document.getElementById('st-scope');
     if (caption) {
       var total = HR.PUBLISHED.length.toLocaleString(), hidden = listing.lowSignal.length.toLocaleString();

@@ -124,7 +124,7 @@ test('homepage prerender counts the default list and states what it hides', () =
   const plugins = [...bulk('farm', limit), plugin({ owner: 'acme', name: 'terminal', stars: 12 })]
   const template = `<!doctype html><html lang="zh-CN"><head></head><body>
     <span class="freshness" data-freshness hidden></span>
-    <b id="st-count">—</b><b id="st-stars">—</b><b id="st-author">—</b><b id="st-auto">—</b><p id="st-scope"></p>
+    <b id="st-count">—</b><b id="st-stars">—</b><b id="st-author">—</b><p id="st-scope"></p>
     <div id="chips"></div><span id="list-note"></span><select id="language"></select>
     <div id="list"></div></body></html>`
   const page = prerenderRegistryHome(template, {

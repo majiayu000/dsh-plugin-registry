@@ -48,7 +48,6 @@ function registrySummary(registry, plugins = registry.plugins || []) {
     count: plugins.length,
     stars: totalRepositoryStars(plugins),
     authors: new Set(plugins.map(plugin => plugin.owner)).size,
-    manifests: plugins.filter(plugin => plugin.verification?.manifest === 'shape_validated').length,
   }
 }
 
@@ -107,7 +106,6 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage, v
   page = replaceContents(page, 'st-count', summary.count.toLocaleString())
   page = replaceContents(page, 'st-stars', summary.stars.toLocaleString())
   page = replaceContents(page, 'st-author', summary.authors.toLocaleString())
-  page = replaceContents(page, 'st-auto', summary.manifests.toLocaleString())
   page = replaceContents(page, 'st-scope', `默认列表：共 ${(registry.plugins || []).length.toLocaleString()} 个可安装条目，隐藏 ${listing.lowSignal.length.toLocaleString()} 个低信号条目`)
   page = replaceContents(page, 'chips', chips.join(''))
   page = replaceContents(page, 'language', languages.join(''))
@@ -145,7 +143,6 @@ export function prerenderDashboard(template, registry) {
   page = replaceContents(page, 'k-stars', summary.stars.toLocaleString())
   page = replaceContents(page, 'k-count', summary.count.toLocaleString())
   page = replaceContents(page, 'k-author', summary.authors.toLocaleString())
-  page = replaceContents(page, 'k-auto', summary.manifests.toLocaleString())
   page = replaceContents(page, 'cats', bars(categoryRows))
   page = replaceContents(page, 'sources', bars([
     { name: '社区目录', value: curated },

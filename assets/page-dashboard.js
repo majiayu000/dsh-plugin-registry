@@ -23,7 +23,6 @@ await import('/assets/i18n.js');
   document.getElementById('k-stars').textContent = totalRepositoryStars(plugins).toLocaleString();
   document.getElementById('k-count').textContent = plugins.length.toLocaleString();
   document.getElementById('k-author').textContent = Object.keys(authors).length.toLocaleString();
-  document.getElementById('k-auto').textContent = plugins.filter(HR.manifestShapeValidated).length.toLocaleString();
 
   function bars(target, rows) {
     var max = Math.max.apply(null, rows.map(function (row) { return row.value; })) || 1;

@@ -8,7 +8,7 @@ import { showFreshness } from './freshness.js'
 import { trackPluginEvent, trackSearch } from './track.js'
 import { loadBrowseRegistry } from './browse-snapshot.js'
 import {
-  authorDescription, categoryName, escapeHtml, manifestShapeValidated, pendingReview, pluginRowMarkup
+  authorDescription, categoryName, escapeHtml, pendingReview, pluginRowMarkup
 } from './plugin-markup.js'
 import { pluginRoute } from './plugin-route.js'
 
@@ -265,7 +265,6 @@ import { pluginRoute } from './plugin-route.js'
     openInstallDialog: openDialog,
     openInstallFrom: openInstallFrom,
     settleAvatars: settleAvatars,
-    manifestShapeValidated: manifestShapeValidated,
     pendingReview: pendingReview,
     track: trackPluginEvent,
     trackSearch: trackSearch,
