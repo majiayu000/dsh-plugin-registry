@@ -29,7 +29,7 @@ function functionOnlyOwners(paths) {
   for (const segments of paths) {
     if (!isDeployablePath(segments)) {
       owners.add(segments[0].toLowerCase())
-      warn(`${segments.join('/')} cannot be deployed as a file; the Function answers for its owner.`)
+      warn(`${segments.join('/').slice(0, 200)} cannot be deployed as a file; the Function answers for its owner.`)
     }
     let path = ''
     for (const segment of segments) {
