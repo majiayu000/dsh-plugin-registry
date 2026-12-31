@@ -1,10 +1,17 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
+import { withDshCompatibility } from './scripts/dsh-compatibility.mjs'
 import { createDetailShards } from './scripts/generate-seo.mjs'
 
 // Detail shards are written after `vite build`. Derive them from the committed
 // snapshot while developing, so detail pages and install buttons work there too.
+async function readDevelopmentShards() {
+  const [registry, index] = await Promise.all(['plugins', 'plugin-index'].map(name =>
+    readFile(resolve(import.meta.dirname, `public/data/${name}.json`), 'utf8').then(JSON.parse)))
+  return createDetailShards(withDshCompatibility(registry, index))
+}
+
 function developmentDetailShards() {
   let shards
   return {
@@ -15,7 +22,7 @@ function developmentDetailShards() {
         const id = /^\/([0-9a-f]{2})\.json(?:\?|$)/.exec(request.url)?.[1]
         if (!id) return next()
         try {
-          shards ||= readFile(resolve(import.meta.dirname, 'public/data/plugins.json'), 'utf8').then(text => createDetailShards(JSON.parse(text)))
+          shards ||= readDevelopmentShards()
           response.setHeader('content-type', 'application/json')
           response.end(JSON.stringify({ homepage: '/', documents: (await shards).get(id) }))
         } catch (error) { next(error) }

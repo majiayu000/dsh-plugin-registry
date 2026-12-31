@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
+import { withDshCompatibility } from './dsh-compatibility.mjs'
 import {
   createBrowseSnapshot,
   escapeHtml,
@@ -113,16 +114,16 @@ async function writePublicJson(distDir, name, text) {
   return false
 }
 
-function xmlEscape(value) {
-  return escapeHtml(value).replace(/&#39;/g, '&apos;')
-}
-
 const STATIC_PAGES = [
   { file: 'index.html', path: '' },
   { file: 'publish.html', path: 'publish' },
   { file: 'policy.html', path: 'policy' },
   { file: 'dashboard.html', path: 'dashboard' },
 ]
+
+function xmlEscape(value) {
+  return escapeHtml(value).replace(/&#39;/g, '&apos;')
+}
 
 async function inlinePageStyles(page, distDir) {
   const match = page.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>/)
@@ -204,6 +205,7 @@ export function createDetailShards(registry) {
     shards.get(pluginShardFilename(plugin.id))[plugin.id.toLowerCase()] = {
       schemaVersion: 1,
       generatedAt: registry.generatedAt ?? null,
+      ...(registry.harness ? { harness: registry.harness } : {}),
       categories: registry.categories || {},
       plugin,
       related: relatedPlugins(plugin),
@@ -235,9 +237,12 @@ export async function generateSeoFiles({
     if (error.code === 'ENOENT') return null
     throw error
   })
-  const indexText = indexSource === null ? null : JSON.stringify(compactPluginIndex(JSON.parse(indexSource)))
+  const index = indexSource === null ? null : JSON.parse(indexSource)
+  const indexText = index === null ? null : JSON.stringify(compactPluginIndex(index))
   const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
-  const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
+  // Pages show more than the published snapshot; registryText must not use this copy.
+  const listing = withDshCompatibility(registry, index)
+  const browseSnapshot = createBrowseSnapshot(listing, { maxBytes: PAGES_MAX_FILE_BYTES })
   await mkdir(join(distDir, 'data'), { recursive: true })
   const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
   const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
@@ -256,7 +261,7 @@ export async function generateSeoFiles({
     if (page === null) continue
     let rendered = renderStaticPage(page, path, homepage)
     if (file === 'index.html') {
-      rendered = prerenderRegistryHome(rendered, registry, `data/${browseSnapshot.filename}`, homepage)
+      rendered = prerenderRegistryHome(rendered, listing, `data/${browseSnapshot.filename}`, homepage)
     } else if (file === 'dashboard.html') {
       rendered = prerenderDashboard(rendered, registry)
     }
@@ -266,7 +271,7 @@ export async function generateSeoFiles({
     staticPageCount += 1
   }
 
-  const shards = createDetailShards(registry)
+  const shards = createDetailShards(listing)
   for (const plugin of registry.plugins) {
     urls.push({ loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt })
   }
