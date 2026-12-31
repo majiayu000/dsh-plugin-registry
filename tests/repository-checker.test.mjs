@@ -64,7 +64,7 @@ test('auto-discovery requires a valid patch file when one is checked', () => {
 test('checker messages are complete and actionable in both locales', () => {
   assert.equal(repositoryCheckerCopy('en-US').pending, 'Pending')
   assert.equal(repositoryCheckerCopy('zh-CN').failed, '未通过')
-  assert.equal(failureReason({ signal_type: 'bundle_manifest', reason_code: 'bundle_not_object' }, 'zh-CN'), 'Manifest 未通过：dsh.bundle 必须是对象。')
+  assert.equal(failureReason({ signal_type: 'bundle_manifest', reason_code: 'bundle_not_object' }, 'zh-CN'), 'Manifest 未通过：package.json 里没有 dsh.bundle，或者它不是对象。')
   assert.match(failureReason({ signal_type: 'bundle_manifest', reason_code: 'patch_unsafe' }, 'en-US'), /^Manifest failed:/)
   assert.deepEqual(Object.keys(repositoryCheckerCopy('en-US')), Object.keys(repositoryCheckerCopy('zh-CN')))
   assert.match(githubFailureMessage(404, 'zh-CN'), /找不到/)
@@ -91,34 +91,34 @@ function outcome(bundleCheck, options = {}, locale = 'zh-CN') {
 
 test('the outcome message separates listed, unlisted, unknown, and failing repositories', () => {
   const valid = { valid: true }, invalid = { valid: false, reason_code: 'bundle_not_object' }
-  assert.equal(outcome(valid, DISCOVERED), '检查通过。这个仓库已经收录，不需要再提交。')
-  assert.equal(outcome(valid, DISCOVERED, 'en-US'), 'Checks passed. This repository is already listed, so there is nothing to submit.')
-  assert.match(outcome(invalid, DISCOVERED), /已经收录，但现在有检查没通过.*Manifest 未通过：dsh\.bundle 必须是对象/)
+  assert.equal(outcome(valid, DISCOVERED), '检查通过。\n这个仓库已经收录，不需要再提交。')
+  assert.equal(outcome(valid, DISCOVERED, 'en-US'), 'Checks passed.\nThis repository is already listed, so there is nothing to submit.')
+  assert.match(outcome(invalid, DISCOVERED), /已经收录，但现在有检查没通过.*\nManifest 未通过：package\.json 里没有 dsh\.bundle/)
   assert.match(outcome(valid), /还没有收录/)
   assert.match(outcome(valid, {}, 'en-US'), /no submission needed/)
   assert.match(outcome(valid, { listingKnown: false }), /暂时查不到/)
-  assert.match(outcome(invalid), /修好后请重新检查。Manifest 未通过/)
+  assert.match(outcome(invalid), /修好后请重新检查。\nManifest 未通过/)
 })
 
 test('a catalog listing is only at risk from checks that the sync applies to it', () => {
   const valid = { valid: true }, invalid = { valid: false, reason_code: 'bundle_not_object' }
   const noTopic = { ...REPOSITORY, topics: [] }
-  assert.match(outcome(valid, { ...CURATED, repository: noTopic }), /不影响现有收录.*没有 dsh-plugin Topic/)
+  assert.match(outcome(valid, { ...CURATED, repository: noTopic }), /不影响现有收录。\n仓库没有 dsh-plugin Topic/)
   assert.match(outcome(invalid, CURATED_CHILD), /不影响现有收录/)
   assert.match(outcome(invalid, CURATED), /移出列表/)
-  assert.match(outcome(valid, { ...CURATED_CHILD, repository: { ...REPOSITORY, archived: true } }), /移出列表.*已归档/)
+  assert.match(outcome(valid, { ...CURATED_CHILD, repository: { ...REPOSITORY, archived: true } }), /移出列表。\n仓库已归档/)
 })
 
 test('every failed check says why', () => {
   const patch = (reasonCode, locale) => outcome({ valid: true }, { patchCheck: { valid: false, reason_code: reasonCode, path: './cordis.patch.yml' } }, locale)
   assert.match(patch('patch_file_missing'), /Patch 未通过（\.\/cordis\.patch\.yml）：引用的 Patch 文件在仓库中不存在/)
   assert.match(patch('patch_empty'), /Patch 文件是空的/)
-  assert.match(patch('patch_not_array', 'en-US'), /^Some checks failed\. .* Patch failed \(\.\/cordis\.patch\.yml\): The patch file must be a top-level YAML array\.$/)
+  assert.match(patch('patch_not_array', 'en-US'), /^Some checks failed\. .*\nPatch failed \(\.\/cordis\.patch\.yml\): The patch file must be a top-level YAML array\.$/)
   const repository = values => outcome({ valid: true }, { repository: { ...REPOSITORY, ...values } })
   assert.match(repository({ topics: [] }), /没有 dsh-plugin Topic/)
   assert.match(repository({ archived: true }), /已归档/)
   assert.match(repository({ fork: true }), /是 Fork/)
-  assert.match(outcome({ valid: false, reason_code: 'package_missing' }, { repository: { ...REPOSITORY, topics: [] } }), /Topic.*没有 package\.json/)
+  assert.match(outcome({ valid: false, reason_code: 'package_missing' }, { repository: { ...REPOSITORY, topics: [] } }), /Topic.*\n.*没有 package\.json/)
 })
 
 test('a repository that only declares dsh.bundles is not told to fix its root', () => {
@@ -134,9 +134,9 @@ test('a repository that only declares dsh.bundles is not told to fix its root', 
   }
   assert.match(outcome(bundles, DISCOVERED), /已经收录，不需要再提交/)
   // A real problem elsewhere is still reported.
-  assert.match(outcome(bundles, { ...DISCOVERED, repository: { ...REPOSITORY, topics: [] } }), /没通过.*Topic.*dsh\.bundles/)
+  assert.match(outcome(bundles, { ...DISCOVERED, repository: { ...REPOSITORY, topics: [] } }), /没通过.*\n.*Topic.*\n.*dsh\.bundles/)
   // The sync skips every entry without "./", so nothing would be listed.
-  assert.match(outcome(validateBundleManifest({ dsh: { bundles: ['connectors/dsh'] } })), /修好后.*以“\.\/”开头/)
+  assert.match(outcome(validateBundleManifest({ dsh: { bundles: ['connectors/dsh'] } })), /修好后.*\n.*以“\.\/”开头/)
 })
 
 test('a branch without a readable commit is not blamed on the code', () => {

@@ -153,7 +153,7 @@
 .panel .psub { font: 11px var(--font-mono); color: var(--muted); margin: 8px 0 22px; }
 .psub a, .policy-content a { color: var(--blue); text-underline-offset: 3px; }
 .psub a:hover, .policy-content a:hover { color: var(--blue-hover); }
-.repo-checker .form-hint { overflow-wrap: anywhere; }
+.repo-checker .form-hint { white-space: pre-line; overflow-wrap: anywhere; }
 .dash-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 16px; margin-top: 16px; }
 .chart-x { display: flex; justify-content: space-between; font: 10px var(--font-mono); color: var(--muted); margin-top: 12px; }
 .hbar-row { display: grid; grid-template-columns: minmax(56px, 30%) minmax(0, 1fr) 60px; align-items: center; gap: 14px; padding: 9px 0; font-size: var(--text-sm); }

@@ -93,7 +93,7 @@ const CHECKER_COPY = {
     bundles_only: '根目录的 dsh.bundles 声明了子目录里的插件。网页只检查根目录；同步任务会逐个检查子目录，符合条件的会自动收录。',
     bundles_unsafe: 'dsh.bundles 里没有可用的目录。目录要以“./”开头，并且在仓库内。',
     invalid_json: 'package.json 不是有效的 JSON。',
-    bundle_not_object: 'dsh.bundle 必须是对象。',
+    bundle_not_object: 'package.json 里没有 dsh.bundle，或者它不是对象。',
     patch_missing: 'dsh.bundle.patch 必须是非空字符串或非空字符串列表。',
     patch_unsafe: 'dsh.bundle.patch 必须是以“./”开头的安全相对路径。',
     ref_unpinned: 'GitHub 没有给出默认分支的最新提交，所以这次没有检查 package.json 和 Patch 文件。如果仓库还是空的，请先推送代码；否则请稍后再试。',
@@ -127,7 +127,7 @@ const CHECKER_COPY = {
     bundles_only: 'The root declares plugins in subdirectories with dsh.bundles. This page only checks the root. The sync job checks each subdirectory and lists the ones that qualify.',
     bundles_unsafe: 'dsh.bundles lists no usable directory. Each one must begin with "./" and stay inside the repository.',
     invalid_json: 'package.json is not valid JSON.',
-    bundle_not_object: 'dsh.bundle must be an object.',
+    bundle_not_object: 'package.json has no dsh.bundle, or it is not an object.',
     patch_missing: 'dsh.bundle.patch must be a non-empty string or list of non-empty strings.',
     patch_unsafe: 'dsh.bundle.patch must be a safe relative path beginning with "./".',
     ref_unpinned: 'GitHub did not return the latest commit of the default branch, so package.json and the patch files were not checked. If the repository is still empty, push your code first. Otherwise, try again later.',
@@ -159,7 +159,7 @@ export function failureReason({ signal_type: signalType, reason_code: reasonCode
   return copy[reasonCode]
 }
 
-/** Say what the check means for the author: already listed, on its way, or what to fix and why. */
+/** Say what the check means for the author: already listed, on its way, or what to fix and why, one point per line. */
 export function checkOutcomeMessage(check, locale) {
   const copy = repositoryCheckerCopy(locale)
   const { listing, signals } = check
@@ -175,7 +175,7 @@ export function checkOutcomeMessage(check, locale) {
   } else if (listing.listed) sentences.push(copy.allPassed, copy.listed)
   else sentences.push(listing.listed === null ? copy.readyUnknown : copy.ready)
   if (skipped) sentences.push(copy[skipped.reason_code])
-  return sentences.join(copy === CHECKER_COPY['en-US'] ? ' ' : '')
+  return sentences.join('\n')
 }
 
 export function githubFailureMessage(status, locale) {

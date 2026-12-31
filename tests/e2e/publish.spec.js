@@ -149,7 +149,7 @@ test('a repository that only declares dsh.bundles is not called broken', async (
   const dsh = { bundles: ['./plugins/a', './plugins/b'] }
   await openPublish(page, { dsh, repositories: { 'acme/dsh-plugin': [{ id: 'acme/dsh-plugin#a', source: 'discovered' }] } })
   await check(page)
-  await expect(page.locator('#check-message')).toHaveText('这个仓库已经收录，不需要再提交。根目录的 dsh.bundles 声明了子目录里的插件。网页只检查根目录；同步任务会逐个检查子目录，符合条件的会自动收录。')
+  await expect(page.locator('#check-message')).toHaveText('这个仓库已经收录，不需要再提交。 根目录的 dsh.bundles 声明了子目录里的插件。网页只检查根目录；同步任务会逐个检查子目录，符合条件的会自动收录。')
   await expect(page.locator('#listed-links a')).toHaveCount(1)
   for (const row of [bundleRow(page), patchRow(page)]) {
     await expect(row).toHaveClass('check-row')
@@ -160,14 +160,14 @@ test('a repository that only declares dsh.bundles is not called broken', async (
 test('a SHA-256 repository is read at its commit', async ({ page }) => {
   await openPublish(page, { documents: root, sha: '0123456789abcdef'.repeat(4) })
   await check(page)
-  await expect(page.locator('#check-message')).toHaveText('检查通过。这个仓库已经收录，不需要再提交。')
+  await expect(page.locator('#check-message')).toHaveText('检查通过。 这个仓库已经收录，不需要再提交。')
   await expect(page.locator('.check-row.ok')).toHaveCount(5)
 })
 
 test('every failed check comes with its reason', async ({ page }) => {
   await openPublish(page, { patch: null, topics: [], repository: { archived: true } })
   await check(page)
-  await expect(page.locator('#check-message')).toHaveText('还有项目没通过，修好后请重新检查。仓库没有 dsh-plugin Topic。请在 GitHub 仓库首页点 About 旁的齿轮添加。Patch 未通过（./cordis.patch.yml）：引用的 Patch 文件在仓库中不存在。仓库已归档，本站不收录已归档的仓库。')
+  await expect(page.locator('#check-message')).toHaveText('还有项目没通过，修好后请重新检查。 仓库没有 dsh-plugin Topic。请在 GitHub 仓库首页点 About 旁的齿轮添加。 Patch 未通过（./cordis.patch.yml）：引用的 Patch 文件在仓库中不存在。 仓库已归档，本站不收录已归档的仓库。')
   await expect(page.locator('.check-row.fail')).toHaveCount(3)
 })
 
