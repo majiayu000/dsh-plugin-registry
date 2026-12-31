@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { applyGovernance, bundleDirectoryFromUrl, canonicalGithubHtmlUrl, hasBundleManifest, hasPublishableGithubIdentity, inferCategory, mergePlugins, mergeRegistryCategories, normalizeCurated, normalizeDiscovered, parseGithubRepositoryUrl, repositoryKey, toPublicPlugin, validateHealth } from '../scripts/registry-core.mjs'
+import { applyGovernance, bundleDirectoryFromUrl, canonicalGithubHtmlUrl, hasBundleManifest, hasPublishableGithubIdentity, inferCategory, mergePlugins, mergeRegistryCategories, normalizeCurated, normalizeDiscovered, parseGithubRepositoryUrl, readableDescription, repositoryKey, toPublicPlugin, validateHealth } from '../scripts/registry-core.mjs'
 
 test('only a dsh.bundle with a safe relative patch passes manifest validation', () => {
   assert.equal(hasBundleManifest('{"dsh":{"bundle":{"patch":"./cordis.patch.yml"}}}'), true)
@@ -327,4 +327,16 @@ test('verified sibling curated bundles keep distinct install targets through pub
     const path = bundleDirectoryFromUrl(row.url)
     assert.equal(row.install, `dsh plugin --profile web add "github:acme/suite#${commit}&path:/${path}"`)
   }
+})
+
+test('descriptions that lost their text to question marks count as missing', () => {
+  assert.equal(readableDescription('DeepSeek Harness ??:????? + ???????,???????'), '')
+  assert.equal(readableDescription('\uFFFD\uFFFD\uFFFD\uFFFD DSH plugin'), '')
+  for (const text of ['', 'My tasks, where to GO?????', 'Is it done?', 'Encrypted local credential vault for DeepSeek Harness (??????)', '终端插件？？？']) {
+    assert.equal(readableDescription(text), text)
+  }
+  const plugin = toPublicPlugin(normalizeDiscovered({
+    full_name: 'acme/plugin', html_url: 'https://github.com/acme/plugin', description: 'DSH ????:?????',
+  }, true, true))
+  assert.deepEqual(plugin.description, { zh: '', en: '' })
 })

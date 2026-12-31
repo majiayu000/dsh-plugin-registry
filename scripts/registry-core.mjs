@@ -351,6 +351,24 @@ export function mergePlugins(curated, discovered) {
     .sort((a, b) => b.stars - a.stars || a.id.localeCompare(b.id))
 }
 
+const PRODUCT_WORDS = /deepseek|harness|dsh|plugins?|bundle|agent|web|gui|ui|ai|api|token/gi
+
+/**
+ * Some repository descriptions were saved with every Chinese character replaced by a
+ * question mark. Treat a text that lost most of its content as no description.
+ */
+export function readableDescription(text) {
+  const value = String(text || '')
+  if (!/[?\uFFFD]{3,}/.test(value)) return value
+  const lost = (value.match(/[?\uFFFD]{2,}/g) || []).join('').length
+  const kept = (value.replace(PRODUCT_WORDS, '').match(/[\p{L}\p{N}]/gu) || []).length
+  return lost >= kept ? '' : value
+}
+
+export function publicDescription(description) {
+  return { ...description, zh: readableDescription(description?.zh), en: readableDescription(description?.en) }
+}
+
 export function toPublicPlugin(plugin) {
   const { listingEligible, ...publicPlugin } = plugin
   const install = pinInstallCommand(publicPlugin.install, { verifiedCommit: publicPlugin.verifiedCommit })
@@ -358,6 +376,7 @@ export function toPublicPlugin(plugin) {
   const packageName = publicPlugin.packageName || packageNameFromSpec(parsed?.spec)
   return {
     ...publicPlugin,
+    description: publicDescription(publicPlugin.description),
     install,
     ...(parsed ? { profile: parsed.profile } : {}),
     ...(packageName ? { packageName } : {}),
