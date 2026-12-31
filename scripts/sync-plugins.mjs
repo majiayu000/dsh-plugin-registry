@@ -204,6 +204,15 @@ function repositoryIdentities(plugins) {
 }
 
 const graphqlRequests = { total: 0, partial: 0 }
+// Warn well before the limit so a slow climb is visible while syncs still succeed.
+const PARTIAL_WARNING_SHARE = 0.6
+
+// A deleted, renamed, or private repository answers with a definitive NOT_FOUND
+// on its own alias. The upstream lists keep such entries for months, so their
+// number only grows; they are absent rows, not incomplete data.
+function isMissingRepositoryError(error, data) {
+  return error?.type === 'NOT_FOUND' && error.path?.length === 1 && data?.[error.path[0]] === null
+}
 
 async function githubGraphql(query, variables, options = {}) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -219,6 +228,10 @@ async function githubGraphql(query, variables, options = {}) {
     const message = response.errors.map(error => error.message).join('; ')
     if (options.allowPartial && response.data) {
       graphqlRequests.total += 1
+      if (response.errors.every(error => isMissingRepositoryError(error, response.data))) {
+        console.warn(`GitHub GraphQL could not resolve ${response.errors.length} missing repositories: ${message}`)
+        return response
+      }
       graphqlRequests.partial += 1
       console.warn(`GitHub GraphQL returned partial data: ${message}`)
       return response
@@ -560,6 +573,9 @@ async function main() {
   const maxPartialRatio = Number(process.env.DSH_MAX_PARTIAL_RATIO ?? 0.05)
   if (partialRatio > maxPartialRatio) {
     throw new Error(`GitHub GraphQL returned partial data for ${graphqlRequests.partial}/${graphqlRequests.total} requests (limit ${maxPartialRatio}); refusing to publish a partially validated snapshot.`)
+  }
+  if (partialRatio > maxPartialRatio * PARTIAL_WARNING_SHARE) {
+    console.warn(`::warning title=GitHub GraphQL partial data::${graphqlRequests.partial}/${graphqlRequests.total} requests returned partial data; syncs stop publishing above ${maxPartialRatio}.`)
   }
 
   function targetVerification(fullName, directory = '') {

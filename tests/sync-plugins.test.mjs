@@ -96,6 +96,12 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
             errors.push({ message: 'Repository metadata unavailable', path: ['r' + index] })
             continue
           }
+          if (scenario.goneRepositories?.includes(owner + '/' + name)) {
+            data['r' + index] = null
+            errors.push({ type: 'NOT_FOUND', path: ['r' + index],
+              message: "Could not resolve to a Repository with the name '" + owner + '/' + name + "'." })
+            continue
+          }
           data['r' + index] = repository && scenario.renamedCurated && name === 'dsh-plugin-0'
             ? { ...repository, nameWithOwner: 'new-owner/moved', url: 'https://github.com/new-owner/moved',
               stargazerCount: 41, isArchived: Boolean(scenario.archivedCurated) }
@@ -198,6 +204,39 @@ test('a renamed archived curated repository cannot remain published under its ol
   const fixture = await syncFixture(t, { count: 3 })
   const result = await fixture.sync({ renamedCurated: true, archivedCurated: true })
   assert.equal(result.document.plugins.some(plugin => plugin.id === 'acme/dsh-plugin-0'), false)
+})
+
+test('deleted repositories do not count toward the partial-data limit', async t => {
+  const fixture = await syncFixture(t)
+  await fixture.sync()
+  // One deleted repository in every metadata batch: 10 of the 30-odd requests
+  // carry errors, far above the 5% limit that guards genuinely partial data.
+  const gone = Array.from({ length: 10 }, (_, batch) => `acme/dsh-plugin-${batch * 40 + 1}`)
+  const result = await fixture.sync({ goneRepositories: gone })
+  assert.equal(result.document.plugins.length, 390)
+  for (const id of gone) assert.ok(!result.document.plugins.some(plugin => plugin.id === id))
+  assert.match(result.stderr, /could not resolve 1 missing repositories: Could not resolve to a Repository/)
+  assert.doesNotMatch(result.stderr, /returned partial data/)
+})
+
+test('the same share of real metadata errors still refuses to publish', async t => {
+  const fixture = await syncFixture(t)
+  await fixture.sync()
+  const baseline = await readFile(fixture.output, 'utf8')
+  const failing = Array.from({ length: 10 }, (_, batch) => `acme/dsh-plugin-${batch * 40 + 1}`)
+  await assert.rejects(fixture.sync({ partialmetadata: failing }), /refusing to publish a partially validated snapshot/)
+  assert.equal(await readFile(fixture.output, 'utf8'), baseline)
+  // A real failure must not hide behind a deleted repository in the same batch.
+  await assert.rejects(fixture.sync({ partialmetadata: failing, goneRepositories: ['acme/dsh-plugin-2'] }), /refusing to publish a partially validated snapshot/)
+})
+
+test('partial data close to the limit is reported before it blocks a sync', async t => {
+  // 320 repositories take about 28 requests, so one failure sits between 3% and 5%.
+  const fixture = await syncFixture(t, { count: 320 })
+  const quiet = await fixture.sync()
+  assert.doesNotMatch(quiet.stderr, /::warning/)
+  const near = await fixture.sync({ partialmetadata: ['acme/dsh-plugin-1'], pushedAt: '2026-09-02T00:00:00Z' })
+  assert.match(near.stderr, /::warning title=GitHub GraphQL partial data::1\/\d+ requests/)
 })
 
 test('sync requires every patch and keeps partial second-patch evidence unknown', async t => {
