@@ -260,7 +260,7 @@ async function generateStaticPluginPages(distDir, { plugins, shards, homepage })
   if (template === null) return { prefixes: [], count: 0 }
   const maxPages = Math.max(0, PAGES_MAX_FILES - PAGES_RESERVED_FILES - (await listFiles(distDir)).length)
   const prefixes = selectStaticPrefixes(plugins, { maxPages })
-  return { prefixes, count: await writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage }) }
+  return writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage })
 }
 
 export async function generateSeoFiles({

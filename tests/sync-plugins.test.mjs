@@ -118,6 +118,12 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
         return { ok: true, json: async () => ({ data, ...(errors.length ? { errors } : {}) }) }
       }
       const kind = query.includes('defaultBranchRef') ? 'manifest' : 'patch'
+      // GitHub's answer to a request that contains one unpaired surrogate.
+      if (/\\ud[89a-f]/i.test(query)) return { ok: true, json: async () => ({ errors: [{ message: 'Bad unicode escape' }] }) }
+      if (scenario.limited === kind) {
+        scenario.limited = ''
+        return { ok: true, headers: new Headers({ 'retry-after': '1' }), json: async () => ({ message: 'You have exceeded a secondary rate limit.' }) }
+      }
       const data = {}
       const errors = []
       for (const match of query.matchAll(/r(\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\) \{ object\(expression: "([^"]+)"/g)) {
@@ -129,7 +135,7 @@ async function syncFixture(t, { count = 400, bundle = false, curatedDirectory = 
         const partial = scenario['partial' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'partial')
         const missing = scenario['missing' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'missing')
         const invalid = scenario['invalid' + kind]?.includes(key) || (secondPatch && scenario.secondPatch === 'invalid')
-        const manifest = { name: directory && scenario.distinctChildNames ? 'dsh-' + directory.replaceAll('/', '-').toLowerCase() : directory && scenario.childName ? scenario.childName : name, dsh: { bundle: { patch: scenario.multiPatch && name === 'dsh-plugin-1' ? ['./bundle.yaml', './second.yaml'] : './bundle.yaml', profile: 'web' },
+        const manifest = { name: directory && scenario.distinctChildNames ? 'dsh-' + directory.replaceAll('/', '-').toLowerCase() : directory && scenario.childName ? scenario.childName : name, dsh: { bundle: { patch: scenario.patches && name === 'dsh-plugin-1' ? scenario.patches : scenario.multiPatch && name === 'dsh-plugin-1' ? ['./bundle.yaml', './second.yaml'] : './bundle.yaml', profile: 'web' },
           ...(scenario.bundle && name === 'dsh-plugin-2' && !directory ? { bundles: scenario.childDirectories || ['./bundles/sample'] } : {}),
           ...(scenario.curatedDirectory && name === 'dsh-plugin-0' && !directory ? { bundles: ['./' + scenario.curatedDirectory] } : {}),
         } }
@@ -546,6 +552,37 @@ test('same basename discovered children use distinct full qualifiers and unsafe 
   const warm = await fixture.sync({ ...scenario, partialmanifest: ['acme/dsh-plugin-2'] })
   assert.deepEqual(warm.document.plugins.filter(p => p.id.startsWith('acme/dsh-plugin-2#')), children)
 })
+
+test('names chosen by strangers cannot stop the sync or crowd out other plugins', async t => {
+  const fixture = await syncFixture(t, { bundle: true, count: 4 })
+  for (const name of ['\ud800', 'index.html', 'NODE_MODULES', 'packages/node_modules', '.git', 'a'.repeat(260), Array(300).fill('ab').join('/')]) {
+    const { document, requests } = await fixture.sync({ childDirectories: ['./good', `./${name}`, `./${name}/child`], distinctChildNames: true })
+    assert.deepEqual(document.plugins.map(plugin => plugin.id).sort(),
+      ['acme/dsh-plugin-0', 'acme/dsh-plugin-1', 'acme/dsh-plugin-2', 'acme/dsh-plugin-2#good', 'acme/dsh-plugin-3'], name.slice(0, 20))
+    assert.equal(requests.filter(request => request.key.includes('#')).length, 2, 'only the usable directory is requested')
+  }
+  for (const patches of [['./\ud800.yaml'], ['./' + 'a'.repeat(5_000)], Array(5_000).fill('./bundle.yaml')]) {
+    const { document, requests } = await fixture.sync({ patches, pushedAt: '2026-09-02T00:00:00Z' })
+    assert.ok(!document.plugins.some(plugin => plugin.id === 'acme/dsh-plugin-1'))
+    assert.ok(document.plugins.some(plugin => plugin.id === 'acme/dsh-plugin-3'))
+    assert.ok(requests.length < 20)
+  }
+  // Removing thousands of children at once would later trip the health gate as well.
+  const childDirectories = Array.from({ length: 80 }, (_, i) => `./many/child-${i}`)
+  const crowded = await fixture.sync({ childDirectories, distinctChildNames: true })
+  assert.equal(crowded.document.plugins.length, 54)
+})
+
+for (const limited of ['manifest', 'patch']) {
+  test(`a rate limit answered as HTTP 200 without data does not remove plugins from the ${limited} check`, async t => {
+    const fixture = await syncFixture(t)
+    await fixture.sync()
+    const { document, audit, stderr } = await fixture.sync({ limited, pushedAt: '2026-09-02T00:00:00Z' })
+    assert.match(stderr, /GitHub rate limit \(429\); waiting 1s/)
+    assert.equal(document.plugins.length, 400)
+    assert.equal(audit.pendingReview.length, 0)
+  })
+}
 
 test('sync records npm package states and the DSH release, and an npm outage keeps the last ones', async t => {
   const fixture = await syncFixture(t, { count: 3, curatedInstall: 'dsh-fixture-plugin' })

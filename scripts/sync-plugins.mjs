@@ -29,9 +29,9 @@ import {
   validateHealth,
   verificationCacheKey,
 } from './registry-core.mjs'
-import { normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
+import { checkableChildDirectories, normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
 import { trackFirstSeen } from './first-seen.mjs'
-import { fetchJson, GITHUB_API, sleep, TOKEN } from './github-fetch.mjs'
+import { fetchJson, GITHUB_API, GITHUB_GRAPHQL, sleep, TOKEN } from './github-fetch.mjs'
 import { checkNpm } from './npm-registry.mjs'
 import { formatSnapshot, warnBeforeGitFileLimit } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
@@ -115,7 +115,7 @@ function isMissingRepositoryError(error, data) {
 
 async function githubGraphql(query, variables, options = {}) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const response = await fetchJson(`${GITHUB_API}/graphql`, {
+    const response = await fetchJson(GITHUB_GRAPHQL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ query, variables }),
@@ -218,6 +218,15 @@ function githubFullName(plugin) {
 
 function targetKey(fullName, directory = '') {
   return verificationCacheKey(fullName, directory)
+}
+
+const MAX_PATCH_FILES = 100
+const MAX_PATCH_PATH_LENGTH = 1_000
+
+// Patch paths are free text from a stranger's package.json. GitHub refuses a whole
+// request over one unpaired surrogate in it, and that would stop every sync.
+export function checkablePatches(paths) {
+  return paths.length <= MAX_PATCH_FILES && paths.every(path => path.length <= MAX_PATCH_PATH_LENGTH && path.isWellFormed())
 }
 
 function packageExpression(directory = '') {
@@ -441,16 +450,16 @@ async function main() {
   console.log(`Manifest cache: ${initialTargets.length - targetsToValidate.length} unchanged, ${targetsToValidate.length} to validate.`)
   const { manifests, headCommits } = await loadPackageManifests(targetsToValidate)
 
-  const extraTargets = []
+  const extraTargetMap = new Map()
   for (const repo of uniqueRepositories) {
     const rootText = manifests.get(targetKey(repo.full_name, ''))
     if (!rootText) continue
-    for (const directory of listBundleDirectories(rootText)) {
+    for (const directory of checkableChildDirectories(listBundleDirectories(rootText))) {
       const key = targetKey(repo.full_name, directory)
-      if (initialTargetMap.has(key) || extraTargets.some(target => targetKey(target.full_name, target.directory) === key)) continue
-      extraTargets.push({ full_name: repo.full_name, directory })
+      if (!initialTargetMap.has(key) && !extraTargetMap.has(key)) extraTargetMap.set(key, { full_name: repo.full_name, directory })
     }
   }
+  const extraTargets = [...extraTargetMap.values()]
   if (extraTargets.length) {
     const extra = await loadPackageManifests(extraTargets)
     for (const [key, value] of extra.manifests) manifests.set(key, value)
@@ -463,7 +472,7 @@ async function main() {
     const key = targetKey(target.full_name, target.directory)
     if (!fetchedKeys.has(key)) return []
     const check = validateBundleManifest(manifests.get(key))
-    return check.valid ? [{ ...target, key, patch: check.patch, packageName: check.packageName, profile: check.profile }] : []
+    return check.valid && checkablePatches(check.patch) ? [{ ...target, key, patch: check.patch, packageName: check.packageName, profile: check.profile }] : []
   })
   const bundlePatches = await loadBundlePatches(bundleCandidates)
   const bundleMeta = new Map(bundleCandidates.map(candidate => [candidate.key, candidate]))

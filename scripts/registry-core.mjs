@@ -1,5 +1,6 @@
 import { validateBundleManifest } from '../assets/bundle-manifest.js'
 import { INSTALL_PROFILES, buildInstallCommand, packageNameFromSpec, parseInstallCommand, pinInstallCommand } from '../assets/install-command.js'
+import { pluginPathSegmentsFromId } from '../assets/plugin-route.js'
 
 export const REGISTRY_CATEGORIES = {
   ui: { en: 'UI Enhancements', zh: 'UI 增强' },
@@ -117,9 +118,23 @@ export function canonicalGithubHtmlUrl(fullName, htmlUrl) {
   return parseGithubRepositoryUrl(synthesized) ? synthesized : ''
 }
 
+// Authors choose repository and directory names, and each becomes a directory in the
+// deployment. index.html would take the place of the page file one level up; wrangler
+// leaves out everything below the other names without saying so.
+const UNDEPLOYABLE_NAMES = new Set(['index.html', 'node_modules', '.git', '.ds_store'])
+// GitHub allows 100 characters for a repository name, file systems 255 bytes per name.
+const MAX_NAME_BYTES = 100
+const MAX_PATH_BYTES = 400
+
+/** Whether a page can be deployed as a file below these path segments (null for an invalid plugin ID). */
+export function isDeployablePath(segments) {
+  return segments !== null && Buffer.byteLength(segments.join('/')) <= MAX_PATH_BYTES
+    && segments.every(segment => Buffer.byteLength(segment) <= MAX_NAME_BYTES && !UNDEPLOYABLE_NAMES.has(segment.toLowerCase()))
+}
+
 export function hasPublishableGithubIdentity(plugin) {
   const parsed = parseGithubRepositoryUrl(plugin?.url)
-  if (!parsed) return false
+  if (!parsed || !isDeployablePath(pluginPathSegmentsFromId(plugin?.id))) return false
   return String(plugin?.id || '').split('#')[0].toLowerCase() === repoKey(parsed.owner, parsed.repository)
 }
 
@@ -151,6 +166,13 @@ function patchStatusFromEvidence(manifestShapeValid, patchExists) {
 
 export function isInstallableEvidence({ manifestShapeValid, patchExists } = {}) {
   return Boolean(manifestShapeValid && patchExists === true)
+}
+
+// npm's own limit. The name comes from a stranger's package.json and is copied into every data file.
+const MAX_PACKAGE_NAME_LENGTH = 214
+
+function knownPackageName(name, spec) {
+  return name && name.length <= MAX_PACKAGE_NAME_LENGTH ? name : packageNameFromSpec(spec)
 }
 
 function curatedIdentity(plugin) {
@@ -189,7 +211,7 @@ export function normalizeCurated(plugin, metadata = {}, evidence = {}) {
   const spec = parsedInstall?.spec || `github:${repositoryName}`
   const profile = parsedInstall?.profile || evidence.profile || 'web'
   const verifiedCommit = evidence.verifiedCommit || metadata.verifiedCommit || ''
-  const packageName = evidence.packageName || packageNameFromSpec(spec)
+  const packageName = knownPackageName(evidence.packageName, spec)
   return {
     id: identity.id,
     name,
@@ -230,7 +252,7 @@ export function normalizeDiscovered(repository, manifestShapeValid, patchExists 
   const qualifier = directory ? `#${directory.split('/').filter(Boolean).pop()}` : ''
   const profile = INSTALL_PROFILES.includes(options.profile) ? options.profile : 'web'
   const spec = options.spec || `github:${repository.full_name}`
-  const packageName = options.packageName || packageNameFromSpec(spec)
+  const packageName = knownPackageName(options.packageName, spec)
   return {
     id: options.id || `${repository.full_name}${qualifier}`,
     name: options.name || (qualifier ? `${name}${qualifier}` : name),

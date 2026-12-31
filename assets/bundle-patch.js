@@ -1,4 +1,7 @@
-const NAME_PATTERN = /(?:^|\n)[ \t]*-?[ \t]*name:[ \t]*['"]?([^'"\n#]+?)['"]?[ \t]*(?:#.*)?$/gm
+// Matched against one trimmed line. A pattern that also skips the spaces takes minutes
+// on a file of them, and strangers write these files.
+const NAME_LINE = /^(?:-[ \t]*)?name:(.*)$/
+const NAME_VALUE = /^(['"]?)([^'"]+)\1$/
 
 function stripCommentsAndBlanks(text) {
   return String(text || '')
@@ -8,13 +11,11 @@ function stripCommentsAndBlanks(text) {
 }
 
 export function patchPluginNames(text) {
-  const names = []
-  const source = String(text || '')
-  for (const match of source.matchAll(NAME_PATTERN)) {
-    const name = match[1].trim()
-    if (name) names.push(name)
-  }
-  return names
+  return String(text || '').split('\n').flatMap(line => {
+    const value = NAME_LINE.exec(line.trim())?.[1].split('#')[0].trim() || ''
+    const name = NAME_VALUE.exec(value)?.[2].trim()
+    return name ? [name] : []
+  })
 }
 
 function isTopLevelYamlArray(lines) {

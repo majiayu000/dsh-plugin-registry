@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -56,6 +56,35 @@ test('owners whose paths differ only in letter case stay on the Function', () =>
   assert.deepEqual(prefixes, ['/plugins/kim/', '/plugins/lee/'])
 })
 
+test('an owner with a name that cannot be deployed stays on the Function', t => {
+  const warnings = t.mock.method(console, 'warn', () => {})
+  for (const id of ['mallory/tool#index.html', 'mallory/tool#packages/Node_Modules', 'mallory/node_modules', 'mallory/.DS_Store', `mallory/tool#${'x'.repeat(260)}`]) {
+    const prefixes = selectStaticPrefixes([plugin('mallory/tool', 99), plugin(id), ...many('mike', 3, 50), plugin('lee/tool', 1)], { maxPages: 100, popularOwners: 5 })
+    assert.deepEqual(prefixes, ['/plugins/lee/', '/plugins/mike/'], id.slice(0, 40))
+  }
+  assert.equal(warnings.mock.callCount(), 5)
+  // Only the build output directory itself gives these names a meaning.
+  const plain = ['functions', '_worker.js', '_headers', '_redirects', '_routes.json', 'index', '404.html', '.github'].map(name => plugin(`acme/${name}`))
+  assert.deepEqual(selectStaticPrefixes(plain, { maxPages: 100 }), ['/plugins/acme/'])
+})
+
+test('a page that cannot be written returns its prefix to the Function and leaves the others alone', async t => {
+  const distDir = await mkdtemp(join(tmpdir(), 'static-failure-'))
+  t.after(() => rm(distDir, { recursive: true, force: true }))
+  const warnings = t.mock.method(console, 'warn', () => {})
+  const template = await readFile(new URL('../plugin-detail.html', import.meta.url), 'utf8')
+  // The file of the first plugin and the directory of the second need the same name.
+  const plugins = [plugin('mallory/tool'), plugin('mallory/tool#index.html'), ...many('mike', 2, 1), plugin('lee/tool')]
+  const shards = createDetailShards({ categories: {}, plugins })
+  const write = prefixes => writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage })
+  assert.deepEqual(await write(['/plugins/m', '/plugins/lee/']), { prefixes: ['/plugins/lee/'], count: 1 })
+  assert.deepEqual(await readdir(join(distDir, 'plugins')), ['lee'])
+  assert.match(warnings.mock.calls[0].arguments[0], /^::warning title=.*1 pages could not be written, so the Function answers for 4 plugins: mallory\/tool/)
+  // A fault that hits every page belongs to the build and must be seen.
+  shards.forEach((_, id) => shards.set(id, {}))
+  await assert.rejects(write(['/plugins/lee/']), TypeError)
+})
+
 // First matching rule wins, exactly like the Pages asset server; status 200 rewrites.
 function resolveRedirect(source, pathname) {
   for (const line of source.split('\n')) {
@@ -75,7 +104,7 @@ test('static files equal the Function output, and every address resolves to one 
   const plugins = [plugin('acme/tool', 9), plugin('acme/mono#packages/child', 3), plugin('Zed/tool', 1)]
   const shards = createDetailShards({ generatedAt: '2026-12-31T00:00:00Z', harness: { version: '0.4.0-rc.2' }, categories: { tools: { zh: '工具', en: 'Tools' } }, plugins })
   const prefixes = ['/plugins/a']
-  assert.equal(await writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage }), 2)
+  assert.deepEqual(await writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage }), { prefixes, count: 2 })
 
   const render = async path => {
     const context = {

@@ -45,3 +45,9 @@ test('insert names are collected when present and never required to match packag
 test('patchPluginNames reads quoted and unquoted names', () => {
   assert.deepEqual(patchPluginNames('- name: foo\n- name: "bar/baz"\n'), ['foo', 'bar/baz'])
 })
+
+test('a patch of nothing but spaces is read at once', () => {
+  const started = performance.now()
+  assert.deepEqual(patchPluginNames(`- id: a\n${' '.repeat(60_000)}\n  name: ${' '.repeat(60_000)}'demo' # note\n`), ['demo'])
+  assert.ok(performance.now() - started < 1_000)
+})

@@ -1,8 +1,22 @@
 import { isPinnedCommitSha } from '../assets/bundle-manifest.js'
-import { bundleDirectoryFromUrl, hasPublishableGithubIdentity, normalizeDiscovered } from './registry-core.mjs'
+import { bundleDirectoryFromUrl, hasPublishableGithubIdentity, isDeployablePath, normalizeDiscovered } from './registry-core.mjs'
 
 function portable(directory) {
-  return directory && directory.split('/').every(part => part !== '.' && part !== '..' && /^[A-Za-z0-9._@+-]+$/.test(part))
+  const parts = directory ? directory.split('/') : []
+  return parts.length > 0 && isDeployablePath(parts)
+    && parts.every(part => part !== '.' && part !== '..' && /^[A-Za-z0-9._@+-]+$/.test(part))
+}
+
+// The published repositories declare at most a handful of directories.
+const MAX_CHILD_DIRECTORIES = 50
+
+/**
+ * The declared directories a sync may ask GitHub about. A stranger writes this list:
+ * a malformed name fails the whole request it is part of, and an endless list keeps
+ * the sync busy until its time is up.
+ */
+export function checkableChildDirectories(directories) {
+  return directories.filter(portable).slice(0, MAX_CHILD_DIRECTORIES)
 }
 
 export function normalizeDiscoveredChild(repo, directory, evidence, siblings, previous = null) {

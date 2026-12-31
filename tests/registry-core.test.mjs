@@ -340,3 +340,16 @@ test('descriptions that lost their text to question marks count as missing', () 
   }, true, true))
   assert.deepEqual(plugin.description, { zh: '', en: '' })
 })
+
+test('names that could not be deployed or that exceed every real limit stay out of the registry', () => {
+  const plugin = id => ({ id, url: `https://github.com/${id.split('#')[0]}` })
+  for (const id of ['acme/node_modules', 'acme/INDEX.html', 'acme/tool#index.html', 'acme/tool#packages/.git', 'acme/tool#.DS_Store', `acme/tool#${'x'.repeat(101)}`]) {
+    assert.equal(hasPublishableGithubIdentity(plugin(id)), false, id)
+  }
+  for (const id of ['acme/.github', 'acme/functions', 'acme/tool#packages/index', 'acme/_worker.js']) assert.equal(hasPublishableGithubIdentity(plugin(id)), true, id)
+
+  const repo = { full_name: 'acme/tool', html_url: 'https://github.com/acme/tool', owner: {} }
+  const discovered = packageName => normalizeDiscovered(repo, true, true, 'a'.repeat(40), { packageName }).packageName
+  assert.equal(discovered('@acme/tool'), '@acme/tool')
+  assert.notEqual(discovered('x'.repeat(215)), 'x'.repeat(215))
+})
