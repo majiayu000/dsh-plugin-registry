@@ -6,9 +6,9 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
+import { createBrowseSnapshot, createBrowseViews } from './browse-files.mjs'
 import { withDshCompatibility } from './dsh-compatibility.mjs'
 import {
-  createBrowseSnapshot,
   escapeHtml,
   prerenderDashboard,
   prerenderRegistryHome,
@@ -132,17 +132,22 @@ async function inlinePageStyles(page, distDir) {
   return page.replace(match[0], `<style data-critical-css>${stylesheet.replace(/<\/style/gi, '<\\/style')}</style>`)
 }
 
-async function deferPageModule(page, distDir) {
+/**
+ * Start the page module from assets/browse-loader.js, which first records early
+ * clicks. Vite lists every module the page imports as a preload; the loader
+ * inserts those after the first paint instead of competing with it.
+ */
+export async function deferPageModule(page, distDir) {
   const match = page.match(/<script type="module"(?:\s+crossorigin)?\s+src="([^"]+)"><\/script>/)
   if (!match) return page
-  const moduleUrl = match[1]
-  const loader = `(function(){var started=false;function start(){if(started)return;started=true;document.documentElement.dataset.enhancementBoot="ready";var script=document.createElement("script");script.type="module";script.src=${JSON.stringify(moduleUrl)};script.onerror=function(){document.documentElement.dataset.registryHydration="failed";var note=document.getElementById("list-note");if(note)note.textContent="插件交互暂时无法加载；当前列表仍可浏览。"};document.head.appendChild(script)}["pointerdown","keydown","focusin"].forEach(function(type){addEventListener(type,start,{once:true,capture:true})});addEventListener("load",function(){setTimeout(start,100)},{once:true})})();`
-  const digest = createHash('sha256').update(loader).digest('hex').slice(0, 12)
-  const filename = `browse-loader-${digest}.js`
+  const preloads = [...page.matchAll(/<link rel="modulepreload"[^>]*\shref="([^"]+)"[^>]*>/g)].map(([, href]) => href)
+  const loader = await readFile(new URL('../assets/browse-loader.js', import.meta.url), 'utf8')
+  const filename = `browse-loader-${createHash('sha256').update(loader).digest('hex').slice(0, 12)}.js`
   await writeFile(join(distDir, 'assets', filename), loader)
   return page
-    .replace(match[0], `<script defer src="/assets/${filename}"></script>`)
-    .replace(/\s*<link rel="modulepreload"[^>]+>\n?/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]+>\n?/g, '\n')
+    .replace(match[0], '')
+    .replace('<title>', `<script async src="/assets/${filename}" data-module="${match[1]}" data-preload="${preloads.join(' ')}"></script>\n<title>`)
 }
 
 export function renderStaticPage(page, path, homepage) {
@@ -261,13 +266,13 @@ export async function generateSeoFiles({
   // Pages show more than the published snapshot; registryText must not use this copy.
   const listing = withDshCompatibility(registry, index)
   const browseSnapshot = createBrowseSnapshot(listing, { maxBytes: PAGES_MAX_FILE_BYTES })
+  const browseViews = createBrowseViews(listing)
   await mkdir(join(distDir, 'data'), { recursive: true })
   const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
   const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
-  for (const part of browseSnapshot.parts || []) {
-    await writeFile(join(distDir, 'data', part.filename), part.text)
+  for (const { filename, text } of [...(browseSnapshot.parts || []), ...browseViews.files, browseSnapshot]) {
+    await writeFile(join(distDir, 'data', filename), text)
   }
-  await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
 
   let staticPageCount = 0
   for (const { file, path } of STATIC_PAGES) {
@@ -279,7 +284,7 @@ export async function generateSeoFiles({
     if (page === null) continue
     let rendered = renderStaticPage(page, path, homepage)
     if (file === 'index.html') {
-      rendered = prerenderRegistryHome(rendered, listing, `data/${browseSnapshot.filename}`, homepage)
+      rendered = prerenderRegistryHome(rendered, listing, `data/${browseSnapshot.filename}`, homepage, `data/${browseViews.prefix}`)
     } else if (file === 'dashboard.html') {
       rendered = prerenderDashboard(rendered, registry)
     }

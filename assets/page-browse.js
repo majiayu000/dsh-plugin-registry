@@ -1,26 +1,39 @@
-window.HR_DEFER_REGISTRY = true;
-
-async function startBrowsePage() {
-await import('/assets/i18n.js');
-await import('/assets/plugins.js');
-const { createPluginSearchIndex, filterPluginSearchIndex } = await import('/assets/registry-search.js');
-const { rankPlugins } = await import('/assets/registry-ranking.js');
-const { partitionListing, totalRepositoryStars } = await import('/assets/listing-quality.js');
+// Static imports let the browser fetch the modules side by side; they still run
+// in this order. The built page gets its preload list from the same imports.
+import './i18n.js';
+import './plugins.js';
+import { loadBrowseView } from './browse-snapshot.js';
+import { partitionListing, totalRepositoryStars } from './listing-quality.js';
+import { orderPlugins } from './plugin-order.js';
+import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-search.js';
 
 (function () {
   'use strict';
 
   var params = new URLSearchParams(location.search);
+  // browse-loader.js kept what the visitor did before this module was ready.
+  // From here on the handlers below see every event themselves.
+  var early = window.HR_EARLY || { choices: {}, reveal: false, more: false, install: null, release: function () {} };
+  early.release();
+
+  /* 顺序：脚本就绪前的操作、链接参数、控件现有的值（浏览器后退时会还原）。 */
+  function initial(key, fallback) {
+    var control = document.getElementById(key);
+    return early.choices[key] ?? (params.get(key) || (control && control.value.trim()) || fallback);
+  }
+
   var state = {
-    q: params.get('q') || document.getElementById('q').value.trim() || '', cat: params.get('category') || 'all', source: params.get('source') || 'all',
-    manifest: params.get('manifest') || 'all', language: params.get('language') || 'all', listing: params.get('listing') || 'standard',
-    sort: params.get('sort') || 'relevance', limit: document.documentElement.dataset.registryPrerendered === 'true' ? 8 : 60
+    q: initial('q', ''), cat: initial('category', 'all'), source: initial('source', 'all'),
+    manifest: initial('manifest', 'all'), language: initial('language', 'all'), listing: initial('listing', 'standard'),
+    sort: initial('sort', 'relevance'), limit: 60
   };
   var list = document.getElementById('list');
   var note = document.getElementById('list-note');
   var clearBtn = document.getElementById('clear-filters');
+  var moreBtn = document.getElementById('load-more');
   var publishedIndex = [], pendingIndex = [], hydrated = false;
-  var pendingLoad = null, refreshVersion = 0, facetsKey = null;
+  var pendingLoad = null, pendingReady = false, refreshVersion = 0, facetsKey = null;
+  var views = new Map(), waitTimer = null, waitExplained = false;
   var listing = { standard: [], lowSignal: [], reasons: new Map() };
 
   function isLowSignal(plugin) { return listing.reasons.has(String(plugin.id || '').toLowerCase()); }
@@ -125,6 +138,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
       if (!pendingLoad) {
         pendingLoad = HR.loadPending().then(function (plugins) {
           pendingIndex = createPluginSearchIndex(plugins, searchableText);
+          pendingReady = true;
         }).catch(function (error) {
           pendingLoad = null;
           throw error;
@@ -166,47 +180,118 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     var hiddenCount = 0;
     if (state.listing === 'low_signal') rows = rows.filter(isLowSignal);
     else if (state.listing === 'standard') rows = rows.filter(function (plugin) { if (!isLowSignal(plugin)) return true; hiddenCount += 1; return false; });
-    if (!state.q && state.sort === 'relevance') rows = rankPlugins(rows);
-    else if (state.sort !== 'relevance' || !state.q) rows.sort(function (a, b) {
-      if (state.sort === 'forks') return b.forks - a.forks;
-      if (state.sort === 'new') return String(b.pushedAt || '').localeCompare(String(a.pushedAt || ''));
-      if (state.sort === 'added') return String(b.addedAt || '').localeCompare(String(a.addedAt || ''));
-      if (state.sort === 'manifest') {
-        var manifestDelta = Number(HR.manifestShapeValidated(b)) - Number(HR.manifestShapeValidated(a));
-        if (manifestDelta) return manifestDelta;
-      }
-      return (b.stars || 0) - (a.stars || 0);
-    });
+    if (state.sort !== 'relevance' || !state.q) rows = orderPlugins(rows, state.sort);
+    render(rows, rows.length, hiddenCount);
+  }
+
+  /* total 可以大于 rows：分类首屏文件只有前面一部分，但带着整个列表的条数。 */
+  function render(rows, total, hiddenCount) {
     list.innerHTML = '';
     if (!rows.length) list.innerHTML = '<div class="prow-empty">' + (window.HRI18N.locale === 'en-US' ? 'No matching plugins.' : '没有匹配的插件 —— 试试换个关键词。') + '</div>';
     else rows.slice(0, state.limit).forEach(function (plugin, index) { list.appendChild(HR.row(plugin, index)); });
     var pendingCount = rows.filter(HR.pendingReview).length;
     var english = window.HRI18N.locale === 'en-US';
-    note.innerHTML = rows.length.toLocaleString() + (english ? ' results' : ' 个结果') + (pendingCount ? ' · ' + pendingCount + (english ? ' candidates need a valid ' : ' 个候选仓库待补充 ') + bundleTerm(english) : '')
+    note.innerHTML = total.toLocaleString() + (english ? ' results' : ' 个结果') + (pendingCount ? ' · ' + pendingCount + (english ? ' candidates need a valid ' : ' 个候选仓库待补充 ') + bundleTerm(english) : '')
       + (hiddenCount ? ' · <button class="fb-link" type="button" data-show-all-listings>' + hiddenCount.toLocaleString() + (english ? ' low-signal entries hidden — show all' : ' 个低信号条目已隐藏，显示全部') + '</button>' : '');
     clearBtn.textContent = english ? 'Clear filters' : '清除筛选';
     clearBtn.hidden = state.source === 'all' && state.manifest === 'all' && state.language === 'all' && state.listing === 'standard';
-    document.getElementById('load-more-wrap').hidden = rows.length <= state.limit;
+    document.getElementById('load-more-wrap').hidden = total <= state.limit;
     syncUrl();
     HR.trackSearch({ query: state.q, category: state.cat, results: rows.length, narrowed: state.cat !== 'all' || !clearBtn.hidden });
   }
 
+  /* 默认列表的开头是构建时生成的小文件，点分类和加载更多不必等完整目录。 */
+  async function firstScreen() {
+    var prefix = document.documentElement.dataset.registryViews;
+    if (hydrated || !prefix || state.q || state.listing !== 'standard'
+      || state.source !== 'all' || state.manifest !== 'all' || state.language !== 'all') return null;
+    var suffix = '-' + encodeURIComponent(state.cat) + '-' + encodeURIComponent(state.sort) + '.json';
+    if (!views.has(suffix)) {
+      views.set(suffix, loadBrowseView(new URL(prefix + suffix, document.baseURI)).catch(function () {
+        views.delete(suffix);
+        return null;
+      }));
+    }
+    var view = await views.get(suffix);
+    return view && view.plugins.length >= Math.min(state.limit, view.total) ? view : null;
+  }
+
+  function setBusy(busy) {
+    list.setAttribute('aria-busy', String(busy));
+    moreBtn.setAttribute('aria-busy', String(busy));
+    if (busy) return;
+    clearTimeout(waitTimer);
+    waitTimer = null; waitExplained = false;
+  }
+
+  function showLoading() {
+    var english = window.HRI18N.locale === 'en-US';
+    setBusy(true);
+    // Typing on during one long download must not hide what is taking so long.
+    if (!waitExplained) note.textContent = state.q ? (english ? 'Searching…' : '正在搜索…') : (english ? 'Loading…' : '正在加载…');
+  }
+
+  function explainLongWait() {
+    if (waitTimer) return;
+    waitTimer = setTimeout(function () {
+      waitExplained = true;
+      note.textContent = window.HRI18N.locale === 'en-US' ? 'Downloading the full directory. This is only slow the first time…' : '正在下载完整目录，只有第一次会慢…';
+    }, 2000);
+  }
+
+  function showFailure(error) {
+    var english = window.HRI18N.locale === 'en-US';
+    // A deployment replaces the data files, so an old tab can only reload.
+    var outdated = error && error.status === 404;
+    setBusy(false);
+    note.innerHTML = (outdated
+      ? (english ? 'The directory was just updated.' : '目录刚更新过。')
+      : (english ? 'Loading failed. This is still the previous list.' : '加载失败，下面仍是之前的列表。'))
+      + ' <button class="fb-link" type="button" data-retry-load' + (outdated ? '="reload"' : '') + '>'
+      + (outdated ? (english ? 'Reload the page' : '刷新页面') : (english ? 'Try again' : '重试')) + '</button>';
+  }
+
   async function refresh() {
     var version = ++refreshVersion;
-    note.textContent = window.HRI18N.locale === 'en-US' ? 'Loading search index…' : '正在加载搜索索引…';
+    if (!hydrated || (state.manifest === 'not_validated' && !pendingReady)) showLoading();
     try {
-      await hydrate(state.manifest === 'not_validated');
+      var view = await firstScreen();
       if (version !== refreshVersion) return;
-      apply();
-      document.documentElement.dataset.registryHydration = 'ready';
+      if (view) {
+        HR.registry.categories = view.categories;
+        render(view.plugins, view.total, view.hidden);
+      } else {
+        if (!hydrated) explainLongWait();
+        await hydrate(state.manifest === 'not_validated');
+        if (version !== refreshVersion) return;
+        apply();
+      }
+      setBusy(false);
+      // "partial": the list is right, but HR.PUBLISHED is not loaded yet.
+      document.documentElement.dataset.registryHydration = view ? 'partial' : 'ready';
     } catch (error) {
       if (version !== refreshVersion) return;
       document.documentElement.dataset.registryHydration = 'failed';
-      note.textContent = window.HRI18N.locale === 'en-US' ? 'Plugin search is temporarily unavailable.' : '插件搜索暂时无法加载，请稍后重试。';
+      showFailure(error);
     }
   }
 
+  /* 列表多半在屏幕外：点了条件就把分类和结果带到眼前。 */
+  function revealResults() {
+    if (list.getBoundingClientRect().top < window.innerHeight * 0.7) return;
+    var top = document.querySelector('.toolbar').getBoundingClientRect().top - document.querySelector('.topbar').offsetHeight - 8;
+    window.scrollBy({ top: top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
   document.getElementById('q').value = state.q;
+  ['source', 'manifest', 'listing', 'language', 'sort'].forEach(function (id) {
+    var select = document.getElementById(id);
+    if ([...select.options].some(function (option) { return option.value === state[id]; })) select.value = state[id];
+  });
+  syncCategorySelection();
+  // Typing usually follows, so the download can start with the click.
+  document.getElementById('q').addEventListener('focus', function () { HR.startRegistryLoad().catch(function () {}); });
+  document.getElementById('q').addEventListener('keydown', function (event) { if (event.key === 'Enter' && !event.isComposing) revealResults(); });
   document.getElementById('q').addEventListener('input', function (event) { state.q = event.target.value.trim(); state.limit = 60; refresh(); });
   document.getElementById('source').addEventListener('change', function (event) { state.source = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('manifest').addEventListener('change', function (event) { state.manifest = event.target.value; state.limit = 60; refresh(); });
@@ -216,7 +301,14 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     refresh();
   }
   document.getElementById('listing').addEventListener('change', function (event) { setListing(event.target.value); });
-  note.addEventListener('click', function (event) { if (event.target.closest('[data-show-all-listings]')) setListing('all'); });
+  note.addEventListener('click', function (event) {
+    if (event.target.closest('[data-show-all-listings]')) setListing('all');
+    var retry = event.target.closest('[data-retry-load]');
+    if (!retry) return;
+    if (retry.dataset.retryLoad !== 'reload') { refresh(); return; }
+    syncUrl();
+    location.reload();
+  });
   document.getElementById('language').addEventListener('change', function (event) { state.language = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('sort').addEventListener('change', function (event) { state.sort = event.target.value; state.limit = 60; refresh(); });
   clearBtn.addEventListener('click', function () {
@@ -224,25 +316,31 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     ['source', 'manifest', 'language', 'listing'].forEach(function (id) { document.getElementById(id).value = state[id]; });
     refresh();
   });
-  document.getElementById('load-more').addEventListener('click', function () { state.limit += 60; refresh(); });
+  moreBtn.addEventListener('click', function () { state.limit = state.limit < 60 ? 60 : state.limit + 60; refresh(); });
   document.getElementById('chips').addEventListener('click', function (event) {
     var chip = event.target.closest('.chip'); if (!chip) return;
     state.cat = chip.dataset.cat; state.limit = 60;
     syncCategorySelection();
-    refresh();
+    refresh(); revealResults();
   });
   document.querySelector('.intent-row').addEventListener('click', function (event) {
     var button = event.target.closest('[data-intent]'); if (!button) return;
     var input = document.getElementById('q'); input.value = button.dataset.intent; state.q = button.dataset.intent; state.limit = 60;
-    refresh(); input.focus();
+    refresh(); revealResults();
+    // Focusing on a phone opens the keyboard over the results.
+    if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
   });
-  list.addEventListener('click', async function (event) {
-    var button = event.target.closest('[data-install-plugin]'); if (!button) return;
+  async function openInstall(button) {
+    button.removeAttribute('aria-busy');
     button.disabled = true; var original = button.textContent;
     button.textContent = window.HRI18N.locale === 'en-US' ? 'Loading…' : '加载中…';
     try { HR.openInstallDialog(await HR.loadPluginDetail(button.dataset.installPlugin)); button.textContent = original; }
     catch (error) { button.textContent = window.HRI18N.locale === 'en-US' ? 'Unable to load' : '加载失败'; }
     finally { button.disabled = false; }
+  }
+  list.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-install-plugin]');
+    if (button) openInstall(button);
   });
   document.addEventListener('keydown', function (event) {
     if ((event.metaKey || event.ctrlKey) && event.key === 'k') { event.preventDefault(); document.getElementById('q').focus(); }
@@ -250,13 +348,10 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
 
   document.getElementById('typer').textContent = 'dsh plugin --profile web add github:owner/plugin';
   HR.updateFreshness({ generatedAt: document.documentElement.dataset.generatedAt });
-  var needsImmediateResults = state.q || state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all' || state.language !== 'all' || state.listing !== 'standard' || state.sort !== 'relevance';
-  if (needsImmediateResults || document.documentElement.dataset.registryPrerendered !== 'true') refresh();
+  var prerendered = document.documentElement.dataset.registryPrerendered === 'true';
+  if (!prerendered || early.more || state.q || state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all'
+    || state.language !== 'all' || state.listing !== 'standard' || state.sort !== 'relevance') refresh();
+  else state.limit = document.querySelectorAll('#list .prow').length;
+  if (early.reveal) revealResults();
+  if (early.install) openInstall(early.install);
 })();
-}
-
-if (document.documentElement.dataset.registryPrerendered === 'true' && document.documentElement.dataset.enhancementBoot !== 'ready') {
-  requestAnimationFrame(function () { requestAnimationFrame(startBrowsePage); });
-} else {
-  startBrowsePage();
-}

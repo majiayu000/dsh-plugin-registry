@@ -43,7 +43,9 @@ function daysSince(value, now) {
 
 function trustMultiplier(plugin, trust) {
   let multiplier = 1
-  if (plugin.verification?.patch === 'exists' && typeof plugin.verifiedCommit === 'string' && /^[0-9a-f]{40}$/.test(plugin.verifiedCommit)) {
+  // The browse snapshot replaces the commit itself with commitVerified.
+  const commitVerified = plugin.commitVerified ?? (typeof plugin.verifiedCommit === 'string' && /^[0-9a-f]{40}$/.test(plugin.verifiedCommit))
+  if (plugin.verification?.patch === 'exists' && commitVerified) {
     multiplier *= trust.verifiedChain
   }
   if (plugin.source === 'curated' && plugin.verification?.manifest === 'shape_validated' && plugin.verification?.patch === 'exists') {
