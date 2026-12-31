@@ -416,7 +416,7 @@ test('a plugin address still works when only static assets are served', async ({
   await expect(page.locator('#plugin-name')).toHaveText(/dsh-at-file/i)
   await expect(page.locator('#install-command')).toContainText('dsh plugin')
   await expect(page.locator('#related-list a').first()).toHaveAttribute('href', /^plugins\//)
-  await expect(page.locator('.nav a').first()).toHaveJSProperty('href', new URL('/index.html', page.url()).href)
+  await expect(page.locator('.nav a').first()).toHaveJSProperty('href', new URL('/', page.url()).href)
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
 
   await page.goto('/plugins/acme/not-in-the-registry/')
