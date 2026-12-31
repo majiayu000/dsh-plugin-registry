@@ -58,6 +58,34 @@ test('a failed sync opens a tracking issue and a healthy run closes it', async (
   assert.match(workflow, /issues: write/)
 })
 
+test('both deployment paths check the live site afterwards', async () => {
+  for (const file of ['sync-plugins.yml', 'deploy-pages.yml']) {
+    const workflow = await readFile(`.github/workflows/${file}`, 'utf8')
+    const check = workflow.indexOf('run: npm run check:deployment')
+    assert.ok(check > workflow.indexOf('wrangler pages deploy dist'), file)
+    // A failed check reports the problem and must not lead to another deployment.
+    assert.equal(workflow.split('wrangler pages deploy').length, 2, file)
+    assert.equal(workflow.indexOf('wrangler', check), -1, file)
+  }
+  const sync = await readFile('.github/workflows/sync-plugins.yml', 'utf8')
+  assert.ok(sync.indexOf('npm run check:deployment') < sync.indexOf('Close the sync alert issue'))
+  assert.match(sync, /live_check: \$\{\{ steps\.live_check\.outcome \}\}/)
+})
+
+test('the alert says whether the sync or the live site check failed', { skip: process.platform === 'win32' }, async () => {
+  const workflow = await readFile('.github/workflows/sync-plugins.yml', 'utf8')
+  const start = workflow.indexOf('          if [ "$LIVE_CHECK" = "failure" ]')
+  assert.ok(start > 0)
+  const block = workflow.slice(start).replace(/^ {10}/gm, '')
+  const stub = 'gh() { if [ "$2" = "list" ]; then printf "%s" "$OPEN_ISSUE"; else printf "%s\\n" "$*"; fi; }'
+  const alert = (LIVE_CHECK, OPEN_ISSUE = '') => spawnSync('bash', ['-e', '-c', stub + '\n' + block], {
+    encoding: 'utf8', env: { PATH: process.env.PATH, LIVE_CHECK, OPEN_ISSUE, RUN_URL: 'https://run.test/1' },
+  }).stdout
+  assert.match(alert(''), /^issue create .*sync failed and the public snapshot may be stale\. Investigate: https:\/\/run\.test\/1/)
+  assert.match(alert('failure'), /^issue create .*synced and deployed, but the live site check failed\. Investigate/)
+  assert.match(alert('failure', '7'), /^issue comment 7 --body The registry was synced and deployed, but the live site check failed: https/)
+})
+
 test('sync aborts instead of silently accepting partial GraphQL results', async () => {
   const sync = await readFile('scripts/sync-plugins.mjs', 'utf8')
   assert.match(sync, /DSH_MAX_PARTIAL_RATIO/)
