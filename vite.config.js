@@ -1,7 +1,31 @@
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
+import { createDetailShards } from './scripts/generate-seo.mjs'
+
+// Detail shards are written after `vite build`. Derive them from the committed
+// snapshot while developing, so detail pages and install buttons work there too.
+function developmentDetailShards() {
+  let shards
+  return {
+    name: 'development-detail-shards',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/data/plugin-shards', async (request, response, next) => {
+        const id = /^\/([0-9a-f]{2})\.json(?:\?|$)/.exec(request.url)?.[1]
+        if (!id) return next()
+        try {
+          shards ||= readFile(resolve(import.meta.dirname, 'public/data/plugins.json'), 'utf8').then(text => createDetailShards(JSON.parse(text)))
+          response.setHeader('content-type', 'application/json')
+          response.end(JSON.stringify({ homepage: '/', documents: (await shards).get(id) }))
+        } catch (error) { next(error) }
+      })
+    },
+  }
+}
 
 export default defineConfig({
+  plugins: [developmentDetailShards()],
   build: {
     rollupOptions: {
       input: {

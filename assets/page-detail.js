@@ -1,38 +1,43 @@
 window.HR_DEFER_REGISTRY = true;
 await import('/assets/i18n.js');
 await import('/assets/plugins.js');
-const { findPluginById, readPluginDocument } = await import('/assets/plugin-detail.js');
+const { loadPluginDocument, pluginIdFromPath, readPluginDocument } = await import('/assets/plugin-detail.js');
 (async function () {
   'use strict';
   var english = window.HRI18N.locale === 'en-US';
-  var requested = document.body.dataset.pluginId || new URLSearchParams(location.search).get('plugin');
+  /* Without Functions, /plugins/* serves this template unrendered (public/_redirects);
+     the ID then comes from the address and the record from its static shard. */
+  var shell = !document.body.dataset.pluginId;
+  var requested = document.body.dataset.pluginId || pluginIdFromPath(location.pathname) || new URLSearchParams(location.search).get('plugin');
   var plugin = null;
   var related = [];
   var detailDocument = null;
-  if (document.body.dataset.pluginId) {
+  if (requested) {
     try {
-      detailDocument = readPluginDocument(document, requested);
+      detailDocument = shell ? await loadPluginDocument(requested) : readPluginDocument(document, requested);
     } catch (error) {
       console.error(error);
       document.getElementById('plugin-name').textContent = english ? 'Unable to load plugin data' : '插件数据加载失败';
       return;
     }
-    plugin = detailDocument.plugin;
-    related = Array.isArray(detailDocument.related) ? detailDocument.related : [];
-    HR.registry = { categories: detailDocument.categories || {}, stats: {} };
-    HR.PUBLISHED = [plugin];
-    HR.PENDING = [];
-    HR.PLUGINS = [plugin].concat(related);
-    HR.updateFreshness({ generatedAt: detailDocument.generatedAt });
-  } else {
-    try { await HR.startRegistryLoad(); }
-    catch (error) {
-      document.getElementById('plugin-name').textContent = english ? 'Unable to load plugin data' : '插件数据加载失败';
-      return;
+    if (detailDocument) {
+      plugin = detailDocument.plugin;
+      related = Array.isArray(detailDocument.related) ? detailDocument.related : [];
+      HR.registry = { categories: detailDocument.categories || {}, stats: {} };
+      HR.PUBLISHED = [plugin];
+      HR.PENDING = [];
+      HR.PLUGINS = [plugin].concat(related);
+      HR.updateFreshness({ generatedAt: detailDocument.generatedAt });
     }
-    plugin = findPluginById(HR.PLUGINS, requested);
   }
   if (!plugin) {
+    if (shell) {
+      /* This address answered 200 because no Function ran; keep it out of search results. */
+      var robots = document.createElement('meta');
+      robots.name = 'robots';
+      robots.content = 'noindex';
+      document.head.appendChild(robots);
+    }
     document.title = english ? 'Plugin not found — DeepSeek Harness Plugin Registry' : '插件不存在 — DeepSeek Harness Plugin Registry';
     document.getElementById('detail-root').innerHTML =
       '<a class="crumb" href="index.html">← ' + (english ? 'Back to plugins' : '返回插件列表') + '</a>' +
@@ -138,11 +143,6 @@ const { findPluginById, readPluginDocument } = await import('/assets/plugin-deta
     document.getElementById('install-btn').hidden = true;
   } else {
     document.getElementById('install-btn').addEventListener('click', function () { HR.openInstallDialog(plugin); });
-  }
-  if (!detailDocument) {
-    related = HR.PLUGINS.filter(function (candidate) { return candidate.id !== plugin.id && candidate.category === plugin.category; })
-      .sort(function (a, b) { return HR.compareByRanking(a, b); })
-      .slice(0, 3);
   }
   if (related.length) {
     document.getElementById('related-section').hidden = false;

@@ -368,8 +368,9 @@ test('repository pre-check skips contents when the default branch cannot be pinn
   expect(requested).toEqual([])
 })
 
-test('rendered details hydrate inline while listing installs use the JSON API', async ({ page }) => {
+test('rendered details hydrate inline while listing installs use the static shard', async ({ page }) => {
   const { renderPluginPage } = await import('../../scripts/render-plugin-page.mjs')
+  const { pluginShardFilename } = await import('../../assets/plugin-route.js')
   const template = await readFile(new URL('../../plugin-detail.html', import.meta.url), 'utf8')
   const plugin = {
     id: 'acme/mono#pkgs/core', name: 'Embedded Plugin', owner: 'acme',
@@ -381,8 +382,8 @@ test('rendered details hydrate inline while listing installs use the JSON API', 
   await page.route('**/plugins/acme/mono/pkgs/core/', route => route.fulfill({
     status: 200, contentType: 'text/html', body: html,
   }))
-  await page.route('**/api/plugins/acme/mono/pkgs/core/', route => route.fulfill({
-    status: 200, contentType: 'application/json', body: JSON.stringify({ plugin }),
+  await page.route(`**/data/plugin-shards/${pluginShardFilename(plugin.id)}.json`, route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({ documents: { [plugin.id]: { plugin } } }),
   }))
   const dataRequests = []
   page.on('request', request => {
@@ -405,4 +406,20 @@ test('rendered details hydrate inline while listing installs use the JSON API', 
   await page.reload()
   await expect(page.locator('#plugin-name')).toHaveText(/插件数据加载失败|Unable to load plugin data/)
   expect(dataRequests).toEqual([])
+})
+
+test('a plugin address still works when only static assets are served', async ({ page }) => {
+  // Pages answers /plugins/* with the unrendered template once the Functions quota is spent.
+  const template = await readFile(new URL('../../plugin-detail.html', import.meta.url), 'utf8')
+  await page.route(/\/plugins\/(FSMargoo|acme)\//, route => route.fulfill({ status: 200, contentType: 'text/html', body: template }))
+  await page.goto('/plugins/FSMargoo/dsh-at-file/')
+  await expect(page.locator('#plugin-name')).toHaveText(/dsh-at-file/i)
+  await expect(page.locator('#install-command')).toContainText('dsh plugin')
+  await expect(page.locator('#related-list a').first()).toHaveAttribute('href', /^plugins\//)
+  await expect(page.locator('.nav a').first()).toHaveJSProperty('href', new URL('/index.html', page.url()).href)
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+
+  await page.goto('/plugins/acme/not-in-the-registry/')
+  await expect(page.locator('h1')).toHaveText(/没有找到这个插件|Plugin not found/)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
 })

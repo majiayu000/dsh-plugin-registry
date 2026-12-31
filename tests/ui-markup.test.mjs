@@ -72,7 +72,7 @@ test('plugin detail reads embedded plugin data and hides install actions for pen
   const script = await readFile('assets/page-detail.js', 'utf8')
   assert.match(script, /window\.HR_DEFER_REGISTRY = true/)
   assert.match(script, /readPluginDocument\(document, requested\)/)
-  assert.match(script, /HR\.startRegistryLoad\(\)/)
+  assert.match(script, /await loadPluginDocument\(requested\)/)
   assert.match(script, /var isPending = HR\.pendingReview\(plugin\)/)
   assert.match(script, /document\.getElementById\('install-box'\)\.hidden = true/)
   assert.match(script, /if \(!isPending\) \{/)

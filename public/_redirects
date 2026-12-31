@@ -1,0 +1,4 @@
+# Plugin pages are rendered by a Pages Function, which takes precedence over this
+# file. When the daily Functions quota is spent, Pages serves static assets only:
+# answer with the detail template, which loads the record from its static shard.
+/plugins/* /plugin-detail 200

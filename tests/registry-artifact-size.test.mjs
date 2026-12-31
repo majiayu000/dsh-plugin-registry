@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import test from 'node:test'
+import { parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index'
 import { onRequest as serveSnapshot } from '../functions/data/plugins.json.js'
+import { onRequest as servePluginIndex } from '../functions/data/plugin-index.json.js'
 import { handleLegacyPluginDetail } from '../functions/lib/legacy-plugin-detail.js'
 import { findRegistryEntry } from '../assets/repository-checker.js'
 import { pluginShardFilename } from '../assets/plugin-route.js'
-import { createDeploymentRegistry, generateSeoFiles, PAGES_MAX_FILE_BYTES } from '../scripts/generate-seo.mjs'
+import { compactPluginIndex, createDeploymentRegistry, generateSeoFiles, PAGES_MAX_FILE_BYTES, PAGES_WARN_FILE_BYTES } from '../scripts/generate-seo.mjs'
 
 async function fixture(t, source) {
   const root = await mkdtemp(join(tmpdir(), 'registry-artifact-'))
@@ -225,6 +227,49 @@ test('postbuild projects an oversized registry to the schema contract instead of
   await assertUploadSizes(options.distDir)
 })
 
+test('the compact native index reads back identically through the official parser', () => {
+  const git = { type: 'git', url: 'https://github.com/acme/tool', commit: 'a'.repeat(40) }
+  const same = 'line\nquote"\\中文😀'
+  const empty = { labels: [], sortKeys: {} }
+  const version = { version: '1.0.0', publishTimestamp: 1, source: git }
+  const index = {
+    format: 1, title: { en: 'Registry', zh: '目录' }, metadata: { categories: { tools: { title: { en: 'Tools', zh: '工具' } } } },
+    plugins: [
+      { name: '@acme/same', description: { zh: same, en: same }, metadata: { category: 'tools', keywords: [], ...empty }, versions: [{ ...version, engines: {} }] },
+      { name: '@acme/both', description: { zh: '工具', en: 'Tool' }, metadata: { category: 'tools', keywords: ['a'], ...empty }, versions: [{ ...version, engines: { dsh: '^0.3.0' } }] },
+      { name: '@acme/none', metadata: { keywords: [], ...empty }, versions: [{ ...version, engines: {} }] },
+    ],
+  }
+  const before = structuredClone(index)
+  const compact = compactPluginIndex(index)
+  assert.deepEqual(index, before)
+  assert.equal(compact.plugins[0].description, same)
+  assert.deepEqual(compact.plugins[1].description, { zh: '工具', en: 'Tool' })
+  assert.deepEqual(Object.keys(compact.plugins[2]), ['name', 'versions'])
+  const read = document => parseMarketIndex(document, 'https://plugin.dshdesk.com/data/plugin-index.json')
+  const expected = read(index)
+  expected.plugins[0].description = same
+  assert.deepEqual(read(compact), expected)
+})
+
+test('Functions run only for paths that need them', async t => {
+  const options = await fixture(t, JSON.stringify({ generatedAt: '2026-11-15T00:00:00Z', categories: {}, plugins: [] }))
+  const routes = async () => JSON.parse(await readFile(join(options.distDir, '_routes.json'), 'utf8')).include
+  await writeFile(join(options.distDir, 'data/plugin-index.json'), JSON.stringify({ format: 1, plugins: [] }))
+  await generateSeoFiles(options)
+  const base = await routes()
+  await writeFile(join(options.distDir, 'data/plugin-index.json'), JSON.stringify({ padding: 'x'.repeat(PAGES_MAX_FILE_BYTES) }))
+  await generateSeoFiles(options)
+  assert.deepEqual(await routes(), [...base, '/data/plugin-index.json'])
+  // A Function file outside these routes would silently never run.
+  const known = [...base, '/data/plugins.json', '/data/plugin-index.json']
+  for (const file of await readdir(new URL('../functions/', import.meta.url), { recursive: true })) {
+    if (!file.endsWith('.js') || file.startsWith('lib')) continue
+    const path = '/' + file.split(sep).join('/').replace(/\.js$/, '')
+    assert.ok(known.some(route => route === path || (route.endsWith('/*') && path.startsWith(route.slice(0, -1)))), path)
+  }
+})
+
 test('postbuild compacts the deployed native index without changing its content', async t => {
   const index = {
     format: 1, title: { en: 'Registry', zh: '目录' },
@@ -257,10 +302,60 @@ test('postbuild rejects any uploaded file over the Pages limit before publishing
   await assert.rejects(generateSeoFiles(options), /assets\/large\.bin is 26214401 bytes; Cloudflare Pages allows at most 26214400 bytes per file/)
   assert.equal(await readFile(markerPath, 'utf8'), '{"version":"previous"}')
 
-  // The native index grows with the registry and has no projection to fall back to.
-  await writeFile(assetPath, '')
-  const index = { format: 1, title: 'Registry', plugins: [], padding: 'x'.repeat(PAGES_MAX_FILE_BYTES) }
-  await writeFile(join(options.distDir, 'data/plugin-index.json'), JSON.stringify(index, null, 2))
-  await assert.rejects(generateSeoFiles(options), /data\/plugin-index\.json is \d+ bytes; Cloudflare Pages allows at most 26214400 bytes per file/)
-  assert.equal(await readFile(markerPath, 'utf8'), '{"version":"previous"}')
+})
+
+test('an oversized native index is stored compressed and still served as the same public JSON', async t => {
+  const options = await fixture(t, JSON.stringify({ generatedAt: '2026-11-15T00:00:00Z', categories: {}, plugins: [] }))
+  const indexPath = join(options.distDir, 'data/plugin-index.json')
+  const packedPath = join(options.distDir, 'data/plugin-index-json-gzip.bin')
+  const marker = async () => JSON.parse(await readFile(join(options.distDir, 'data/detail-build.json'), 'utf8'))
+  const serve = init => servePluginIndex(pages(options.distDir, new Request('https://example.com/data/plugin-index.json', init)))
+  const index = { format: 1, title: { en: 'Registry', zh: '目录' }, plugins: [], padding: '' }
+  index.padding = 'x'.repeat(PAGES_MAX_FILE_BYTES - Buffer.byteLength(JSON.stringify(index)))
+
+  // Exactly at the ceiling the plain static file is still what gets served.
+  await writeFile(indexPath, JSON.stringify(index, null, 2))
+  await generateSeoFiles(options)
+  assert.equal((await stat(indexPath)).size, PAGES_MAX_FILE_BYTES)
+  await assert.rejects(stat(packedPath), { code: 'ENOENT' })
+  assert.equal((await marker()).pluginIndexGzip, undefined)
+  assert.equal(await (await serve()).text(), JSON.stringify(index))
+
+  index.padding += 'x'
+  const expected = JSON.stringify(index)
+  await writeFile(indexPath, JSON.stringify(index, null, 2))
+  await generateSeoFiles(options)
+  await assert.rejects(stat(indexPath), { code: 'ENOENT' })
+  assert.ok((await stat(packedPath)).size < PAGES_MAX_FILE_BYTES)
+  // The two public documents switch independently of each other.
+  assert.equal((await marker()).pluginIndexGzip, true)
+  assert.equal((await marker()).registryGzip, undefined)
+  const response = await serve()
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type'), /application\/json/)
+  assert.equal(response.headers.get('access-control-allow-origin'), '*')
+  assert.equal(response.headers.get('content-length'), null)
+  assert.equal(await response.text(), expected)
+  assert.equal((await serve({ method: 'POST' })).status, 405)
+
+  // The next build starts from a fresh Vite copy and returns to the plain file.
+  await writeFile(indexPath, JSON.stringify({ ...index, padding: '' }))
+  await generateSeoFiles(options)
+  await assert.rejects(stat(packedPath), { code: 'ENOENT' })
+  assert.equal((await marker()).pluginIndexGzip, undefined)
+})
+
+test('postbuild reports a file without a fallback before it reaches the Pages limit', async t => {
+  const options = await fixture(t, JSON.stringify({ generatedAt: '2026-11-15T00:00:00Z', categories: {}, plugins: [] }))
+  const warnings = t.mock.method(console, 'warn', () => {})
+  await mkdir(join(options.distDir, 'assets'), { recursive: true })
+  await writeFile(join(options.distDir, 'assets/large.bin'), Buffer.alloc(PAGES_WARN_FILE_BYTES))
+  // The index has a compressed fallback, so its size alone is not worth a warning.
+  await writeFile(join(options.distDir, 'data/plugin-index.json'), JSON.stringify({ padding: 'x'.repeat(PAGES_WARN_FILE_BYTES) }))
+  await generateSeoFiles(options)
+  assert.equal(warnings.mock.callCount(), 0)
+  await writeFile(join(options.distDir, 'assets/large.bin'), Buffer.alloc(PAGES_WARN_FILE_BYTES + 1))
+  await generateSeoFiles(options)
+  assert.equal(warnings.mock.callCount(), 1)
+  assert.match(warnings.mock.calls[0].arguments[0], /^::warning title=Cloudflare Pages file size::assets\/large\.bin is \d+ bytes/)
 })

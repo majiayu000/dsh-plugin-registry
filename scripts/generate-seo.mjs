@@ -17,6 +17,9 @@ export { pluginRoute } from '../assets/plugin-route.js'
 
 // Cloudflare Pages limits each file as uploaded, independent of HTTP encoding.
 export const PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024
+// An asset with no fallback stops every deployment once it crosses the ceiling.
+// Report it while there is still time to change the format.
+export const PAGES_WARN_FILE_BYTES = Math.floor(PAGES_MAX_FILE_BYTES * 0.85)
 
 // The repository checker reads id/source, and public snapshot consumers rely
 // on every required field in the published schema. Richer browse and detail data ship separately in the content-addressed
@@ -47,15 +50,67 @@ export function createDeploymentRegistry(registry) {
 // output files even when a snapshot uses a compact or partitioned representation.
 async function assertPagesFileSizes(distDir) {
   const oversized = []
+  const approaching = []
   for (const entry of await readdir(distDir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue
     const path = join(entry.parentPath, entry.name)
     const { size } = await stat(path)
-    if (size > PAGES_MAX_FILE_BYTES) oversized.push(`${relative(distDir, path).split(sep).join('/')} is ${size} bytes`)
+    const name = relative(distDir, path).split(sep).join('/')
+    if (size > PAGES_MAX_FILE_BYTES) oversized.push(`${name} is ${size} bytes`)
+    // Both public JSON documents switch to a compressed asset on their own.
+    else if (size > PAGES_WARN_FILE_BYTES && !PACKABLE_FILES.has(name)) approaching.push(`${name} is ${size} bytes`)
   }
   if (oversized.length) {
     throw new Error(`${oversized.join('; ')}; Cloudflare Pages allows at most ${PAGES_MAX_FILE_BYTES} bytes per file.`)
   }
+  if (approaching.length) {
+    console.warn(`::warning title=Cloudflare Pages file size::${approaching.join('; ')}; builds fail above ${PAGES_MAX_FILE_BYTES} bytes.`)
+  }
+}
+
+const isEmpty = value => typeof value === 'object' && value !== null && Object.keys(value).length === 0
+const withoutEmpty = object => Object.fromEntries(Object.entries(object).filter(([, value]) => !isEmpty(value)))
+
+/**
+ * Drop what every index reader restores by itself: format 1 fills absent
+ * keywords, labels, sortKeys, and engines with empty values, and a plain string
+ * stands for a text that is the same in every language.
+ */
+export function compactPluginIndex(index) {
+  if (!Array.isArray(index?.plugins)) return index
+  return {
+    ...index,
+    plugins: index.plugins.map(plugin => {
+      const compact = { ...plugin }
+      const texts = plugin.description && typeof plugin.description === 'object' ? Object.values(plugin.description) : []
+      if (texts.length && texts.every(text => text === texts[0])) compact.description = texts[0]
+      if (plugin.metadata) compact.metadata = withoutEmpty(plugin.metadata)
+      if (Array.isArray(plugin.versions)) compact.versions = plugin.versions.map(withoutEmpty)
+      return withoutEmpty(compact)
+    }),
+  }
+}
+
+// Each request to an included path spends one of the 100,000 daily Functions
+// invocations. Include the public JSON documents only while they are compressed;
+// otherwise Pages serves the same file directly and keeps doing so past the quota.
+const FUNCTION_ROUTES = ['/api/*', '/plugins/*', '/plugin-detail', '/plugin-detail.html']
+
+// Some public JSON documents outgrow the static file ceiling. Store their exact
+// bytes compressed; a Pages Function streams JSON at the same public route.
+const PACKABLE_FILES = new Set(['data/plugins.json', 'data/plugin-index.json'])
+
+async function writePublicJson(distDir, name, text) {
+  const rawPath = join(distDir, 'data', `${name}.json`)
+  const packedPath = join(distDir, 'data', `${name}-json-gzip.bin`)
+  if (Buffer.byteLength(text) > PAGES_MAX_FILE_BYTES) {
+    await writeFile(packedPath, gzipSync(text))
+    await rm(rawPath, { force: true }) // Vite copied the oversized formatted document here.
+    return true
+  }
+  await writeFile(rawPath, text)
+  await rm(packedPath, { force: true })
+  return false
 }
 
 function xmlEscape(value) {
@@ -124,51 +179,8 @@ export function renderStaticPage(page, path, homepage) {
   return page.replace('</head>', () => tags.join('\n') + '\n</head>')
 }
 
-export async function generateSeoFiles({
-  distDir = resolve('dist'),
-  registryPath = resolve('public/data/plugins.json'),
-  homepage,
-} = {}) {
-  const [registry, packageDocument] = await Promise.all([
-    readFile(registryPath, 'utf8').then(JSON.parse),
-    homepage ? null : readFile(resolve('package.json'), 'utf8').then(JSON.parse),
-  ])
-  homepage ||= packageDocument.homepage
-  if (!homepage) throw new Error('package.json homepage is required to generate canonical plugin URLs.')
-  // Only change the deployment representation; the committed snapshot stays complete.
-  let registryText = JSON.stringify(registry)
-  if (Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES) {
-    registryText = JSON.stringify(createDeploymentRegistry(registry))
-  }
-  // Even the required fields can exceed the static file ceiling. Store their
-  // exact bytes compressed and stream JSON at the same public Pages route.
-  const packed = Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES ? gzipSync(registryText) : null
-  // Vite copies the formatted native index verbatim. As with the registry
-  // snapshot, keep the git copy readable and compact only the deployment copy.
-  const indexPath = join(distDir, 'data', 'plugin-index.json')
-  const indexSource = await readFile(indexPath, 'utf8').catch(error => {
-    if (error.code === 'ENOENT') return null
-    throw error
-  })
-  const indexText = indexSource === null ? null : JSON.stringify(JSON.parse(indexSource))
-  const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
-  const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
-  await mkdir(join(distDir, 'data'), { recursive: true })
-  const rawPath = join(distDir, 'data/plugins.json')
-  const packedPath = join(distDir, 'data/plugins-json-gzip.bin')
-  if (packed) {
-    await writeFile(packedPath, packed)
-    await rm(rawPath, { force: true }) // Vite copied the oversized formatted snapshot here.
-  } else {
-    await writeFile(rawPath, registryText)
-    await rm(packedPath, { force: true })
-  }
-  if (indexText !== null) await writeFile(indexPath, indexText)
-  for (const part of browseSnapshot.parts || []) {
-    await writeFile(join(distDir, 'data', part.filename), part.text)
-  }
-  await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
-
+/** Group every plugin's detail record into a fixed set of 256 small buckets. */
+export function createDetailShards(registry) {
   const peersByCategory = new Map()
   for (const plugin of registry.plugins) {
     const peers = peersByCategory.get(plugin.category) || []
@@ -185,6 +197,54 @@ export async function generateSeoFiles({
       .slice(0, limit)
       .map(peer => ({ id: peer.id, name: peer.name, owner: peer.owner, url: peer.url, stars: peer.stars, trustLevel: peer.trustLevel }))
   }
+
+  // Fixed file count; each cold request reads only one small bucket.
+  const shards = new Map(Array.from({ length: 256 }, (_, i) => [i.toString(16).padStart(2, '0'), {}]))
+  for (const plugin of registry.plugins) {
+    shards.get(pluginShardFilename(plugin.id))[plugin.id.toLowerCase()] = {
+      schemaVersion: 1,
+      generatedAt: registry.generatedAt ?? null,
+      categories: registry.categories || {},
+      plugin,
+      related: relatedPlugins(plugin),
+    }
+  }
+  return shards
+}
+
+export async function generateSeoFiles({
+  distDir = resolve('dist'),
+  registryPath = resolve('public/data/plugins.json'),
+  homepage,
+} = {}) {
+  const [registry, packageDocument] = await Promise.all([
+    readFile(registryPath, 'utf8').then(JSON.parse),
+    homepage ? null : readFile(resolve('package.json'), 'utf8').then(JSON.parse),
+  ])
+  homepage ||= packageDocument.homepage
+  if (!homepage) throw new Error('package.json homepage is required to generate canonical plugin URLs.')
+  // Only change the deployment representation; the committed snapshot stays complete.
+  let registryText = JSON.stringify(registry)
+  if (Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES) {
+    registryText = JSON.stringify(createDeploymentRegistry(registry))
+  }
+  // Vite copies the formatted native index verbatim. As with the registry
+  // snapshot, keep the git copy readable and compact only the deployment copy.
+  const indexPath = join(distDir, 'data', 'plugin-index.json')
+  const indexSource = await readFile(indexPath, 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  const indexText = indexSource === null ? null : JSON.stringify(compactPluginIndex(JSON.parse(indexSource)))
+  const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
+  const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
+  await mkdir(join(distDir, 'data'), { recursive: true })
+  const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
+  const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
+  for (const part of browseSnapshot.parts || []) {
+    await writeFile(join(distDir, 'data', part.filename), part.text)
+  }
+  await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
 
   let staticPageCount = 0
   for (const { file, path } of STATIC_PAGES) {
@@ -206,18 +266,9 @@ export async function generateSeoFiles({
     staticPageCount += 1
   }
 
-  // Fixed file count; each cold request reads only one small bucket.
-  const shards = new Map(Array.from({ length: 256 }, (_, i) => [i.toString(16).padStart(2, '0'), {}]))
+  const shards = createDetailShards(registry)
   for (const plugin of registry.plugins) {
-    const route = pluginRoute(plugin)
-    shards.get(pluginShardFilename(plugin.id))[plugin.id.toLowerCase()] = {
-      schemaVersion: 1,
-      generatedAt: registry.generatedAt ?? null,
-      categories: registry.categories || {},
-      plugin,
-      related: relatedPlugins(plugin),
-    }
-    urls.push({ loc: new URL(route, homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt })
+    urls.push({ loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt })
   }
   const shardDir = join(distDir, 'data', 'plugin-shards')
   await mkdir(shardDir, { recursive: true })
@@ -229,9 +280,14 @@ export async function generateSeoFiles({
     writeFile(join(distDir, 'sitemap.xml'), sitemap),
     writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', homepage).href}\n`),
   ])
+  await writeFile(join(distDir, '_routes.json'), JSON.stringify({
+    version: 1,
+    include: [...FUNCTION_ROUTES, ...(registryGzip ? ['/data/plugins.json'] : []), ...(pluginIndexGzip ? ['/data/plugin-index.json'] : [])],
+    exclude: [],
+  }))
   await assertPagesFileSizes(distDir)
   // Publish the cache version only after all files for this build are ready.
-  await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID(), ...(packed && { registryGzip: true }) }))
+  await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID(), ...(registryGzip && { registryGzip }), ...(pluginIndexGzip && { pluginIndexGzip }) }))
   console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs, 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and sitemap.xml.`)
 }
 
