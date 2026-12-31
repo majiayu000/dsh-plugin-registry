@@ -47,6 +47,8 @@
   }
   function failed(event) {
     if (!event.target || event.target.tagName !== 'SCRIPT') return;
+    /* Hosts and browser extensions add scripts of their own, which the CSP may block; the page works without them. */
+    if (event.target.src.indexOf(new URL('assets/', document.baseURI).href) !== 0) return;
     broken = true;
     reveal();
     showState();
