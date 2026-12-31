@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { inferCategory, mergeRegistryCategories, pluginOverride } from './registry-core.mjs'
+import { formatSnapshot } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const OUTPUT = resolve(process.env.DSH_REGISTRY_OUTPUT || 'public/data/plugins.json')
@@ -48,8 +49,8 @@ audit.pendingReview = (audit.pendingReview || []).map(classify)
 const validation = validateRegistry(registry)
 if (validation.errors.length) throw new Error(`Registry contract failed:\n- ${validation.errors.join('\n- ')}`)
 
-await writeFile(OUTPUT, `${JSON.stringify(registry, null, 2)}\n`)
-await writeFile(AUDIT_OUTPUT, `${JSON.stringify(audit, null, 2)}\n`)
+await writeFile(OUTPUT, formatSnapshot(registry))
+await writeFile(AUDIT_OUTPUT, formatSnapshot(audit))
 
 console.log('Published categories:', categoryCounts(registry.plugins))
 console.log('Pending-review categories:', categoryCounts(audit.pendingReview))

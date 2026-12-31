@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { formatSnapshot } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const GITHUB_API = 'https://api.github.com/graphql'
@@ -53,5 +54,5 @@ for (let offset = 0; offset < pending.length; offset += BATCH_SIZE) {
 registry.generatedAt = new Date().toISOString()
 const validation = validateRegistry(registry)
 if (validation.errors.length) throw new Error(`Registry contract failed:\n- ${validation.errors.join('\n- ')}`)
-await writeFile(OUTPUT, `${JSON.stringify(registry, null, 2)}\n`)
+await writeFile(OUTPUT, formatSnapshot(registry))
 console.log(`Language backfill complete: ${registry.plugins.filter(plugin => plugin.language).length}/${registry.plugins.length} repositories identified.`)

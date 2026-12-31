@@ -30,6 +30,7 @@ import {
 } from './registry-core.mjs'
 import { normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
 import { fetchJson, GITHUB_API, sleep, TOKEN } from './github-fetch.mjs'
+import { formatSnapshot, warnBeforeGitFileLimit } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const CURATED_SOURCE = resolve('sources/curated.json')
@@ -667,10 +668,12 @@ async function main() {
     quarantined,
   }
 
+  const snapshot = formatSnapshot(document)
+  warnBeforeGitFileLimit('public/data/plugins.json', snapshot)
   await mkdir(dirname(OUTPUT), { recursive: true })
   await mkdir(dirname(AUDIT_OUTPUT), { recursive: true })
-  await writeFile(OUTPUT, `${JSON.stringify(document, null, 2)}\n`)
-  await writeFile(AUDIT_OUTPUT, `${JSON.stringify(audit, null, 2)}\n`)
+  await writeFile(OUTPUT, snapshot)
+  await writeFile(AUDIT_OUTPUT, formatSnapshot(audit))
   // 极小的版本戳：浏览器用它做新鲜度门控，避免每次导航都重新拉取并解析整份快照。
   await writeFile(VERSION_OUTPUT, `${JSON.stringify({ schemaVersion: 1, generatedAt: document.generatedAt })}\n`)
   console.log(`Registry synced: ${plugins.length} published (${publishedCurated} curated + ${publishedDiscovered} manifest verified), ${pendingReview.length} pending review, ${quarantined.length} quarantined, ${contract.warnings.length} description warnings.`)
