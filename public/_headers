@@ -22,5 +22,8 @@
 /sitemap.xml
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/sitemap-*.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /robots.txt
   Cache-Control: public, max-age=3600

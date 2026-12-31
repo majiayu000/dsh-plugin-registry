@@ -53,7 +53,12 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
   assert.equal((await readdir(distDir)).includes('plugins'), false)
   assert.equal((await readdir(join(distDir, 'data/plugin-shards'))).length, 256)
   const page = await render('acme/tools#terminal')
-  const sitemap = await readFile(join(distDir, 'sitemap.xml'), 'utf8')
+  assert.match(await readFile(join(distDir, 'sitemap.xml'), 'utf8'), /<sitemap><loc>https:\/\/example\.com\/registry\/sitemap-1\.xml<\/loc>/)
+  const sitemap = await readFile(join(distDir, 'sitemap-1.xml'), 'utf8')
+  // Parts follow the plugin id, not the star order that changes on every sync.
+  assert.deepEqual([...sitemap.matchAll(/\/plugins\/([^<]+)<\/loc>/g)].map(match => match[1]),
+    ['acme/mono/pkgs/core/', 'acme/toolbox/', 'acme/tools/terminal/', 'acme/unicode/%E4%B8%AD%E6%96%87/'])
+  assert.match(await readFile(join(distDir, 'robots.txt'), 'utf8'), /^User-agent: \*\nAllow: \/\nDisallow: \/api\/\nSitemap: https:\/\/example\.com\/registry\/sitemap\.xml\n$/)
   for (const path of ['publish', 'policy', 'dashboard']) {
     assert.ok(sitemap.includes(`<loc>https://example.com/registry/${path}</loc>`))
     assert.ok(!sitemap.includes(`${path}.html`))
