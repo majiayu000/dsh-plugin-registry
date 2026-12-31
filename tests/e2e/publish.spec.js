@@ -129,6 +129,9 @@ test('an accepted submission shows a receipt that says how to follow the review'
   await expect(page.locator('#receipt-copy')).toContainText('Subscribe')
   await expect(page.locator('#receipt-link')).toHaveAttribute('href', issueUrl)
   await expect(page.locator('#review-fields')).toBeHidden()
+  // Hiding the form shortens the page; the sticky header must not cover the receipt.
+  await expect(page.locator('#submission-receipt')).toBeFocused()
+  await expect.poll(() => page.evaluate(() => document.getElementById('submission-receipt').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0)
 })
 
 test('the policy and publish pages have complete English copy', async ({ page }) => {

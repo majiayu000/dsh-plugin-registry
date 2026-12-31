@@ -124,7 +124,7 @@ const { checkOutcomeMessage, evaluateRepository, findRegistryEntry, githubFailur
       setStep('track'); reviewFields.hidden = true; submissionActions.hidden = true;
       var receipt = document.getElementById('submission-receipt'); receipt.hidden = false;
       document.getElementById('receipt-copy').textContent = (result.duplicate ? dynamicCopy.duplicate : dynamicCopy.received).replace('{number}', result.issueNumber);
-      document.getElementById('receipt-link').href = result.issueUrl; receipt.focus();
+      document.getElementById('receipt-link').href = result.issueUrl; receipt.focus({ preventScroll: true }); receipt.scrollIntoView({ block: 'nearest' });
       resetTurnstile();
     } catch (error) {
       resetTurnstile(); updateSubmissionState();
