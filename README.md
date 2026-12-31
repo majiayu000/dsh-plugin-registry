@@ -173,6 +173,12 @@ install command in `sources/curated.json` before exporting.
 
 Do not commit tokens or generated credentials. See [CONTRIBUTING.md](CONTRIBUTING.md) for the change workflow.
 
+### Languages
+
+Pages ship Chinese text and `assets/i18n.js` replaces it for English readers. The language comes from `?lang=en` or `?lang=zh` in the address, then the saved choice, then the browser. A link with `lang` applies to that tab only and does not change the saved choice.
+
+Texts are translated whole, never word by word. Every Chinese text in the HTML pages needs an entry in the `assets/i18n.js` dictionary; `tests/i18n.test.mjs` lists the missing ones. Text that comes from registry data, such as descriptions and categories, carries its English version in a `data-en` attribute written by `scripts/prerender-pages.mjs`. Mark text written by plugin authors with `data-dyn` so the dictionary leaves it alone.
+
 ### Project structure
 
 - `assets/` contains the registry UI modules, styles, and translations.

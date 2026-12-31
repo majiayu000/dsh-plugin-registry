@@ -29,6 +29,11 @@ const homeBrotli = brotliCompressSync(Buffer.from(home), { params: { [constants.
 assert.ok(homeBrotli <= 60_000, `homepage Brotli size ${homeBrotli} exceeds 60 KB`)
 // The complete search document is fetched on interaction. Budget the files
 // actually requested by the production homepage, rather than its deferred data.
+/** Chinese interface texts on an English page; authors' own names and descriptions do not count. */
+const untranslatedTexts = page => page.locator('body *:not(script, style, .locale-switch, .pavatar *)').evaluateAll(elements => elements
+  .filter(element => !element.closest('[data-dyn]') || element.closest('.pill, .prow-updated'))
+  .flatMap(element => [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && /\p{Script=Han}/u.test(node.nodeValue)))
+  .map(node => node.nodeValue.trim()))
 const server = await preview({ build: { outDir: distDir }, preview: { host: '127.0.0.1', port: 0 } })
 const origin = `http://127.0.0.1:${server.httpServer.address().port}`
 let browser
@@ -54,6 +59,7 @@ try {
     assert.equal(await page.locator('[data-freshness]').first().textContent(), 'Data updated 2d ago')
     assert.ok(await page.locator('[data-freshness]').first().evaluate(node => node.classList.contains('stale')))
     assert.ok(!requests.some(path => path.startsWith('/data/')), 'idle homepage must not fetch registry data')
+    assert.deepEqual(await untranslatedTexts(page), [], 'the homepage must not mix Chinese into the English interface')
     page.off('response', collectBody)
     const idleBytes = (await Promise.all(bodies)).reduce((sum, result) => {
       if (result.error) throw result.error

@@ -83,8 +83,7 @@ test('plugin detail reads embedded plugin data and hides install actions for pen
 test('dynamic i18n skips registry-rendered content marked data-dyn', async () => {
   const i18n = await readFile('assets/i18n.js', 'utf8')
   const listing = await readFile('assets/plugins.js', 'utf8')
-  assert.match(i18n, /closest\('\[data-dyn\]'\)\) return/)
-  assert.match(i18n, /!node\.parentElement\.closest\('\[data-dyn\]'\)/)
+  assert.match(i18n, /closest\('\[data-dyn\]'\) && !parent\.closest\('\.pill, \.prow-updated'\)\) return/)
   assert.match(listing, /prow-name" data-dyn/)
   assert.match(listing, /prow-desc" data-dyn/)
   assert.match(listing, /prow-meta"><b data-dyn/)

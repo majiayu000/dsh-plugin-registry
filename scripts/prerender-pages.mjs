@@ -61,6 +61,19 @@ function categoryName(categories, key) {
   return category?.zh || category?.en || key || '分类待确认'
 }
 
+/** Attribute with the English text for assets/i18n.js; omitted when both languages read the same. */
+function englishText(english, shown) {
+  return english && english !== shown ? ` data-en="${escapeHtml(english)}"` : ''
+}
+
+function categoryEnglish(categories, key) {
+  return englishText(categories?.[key]?.en || (key ? '' : 'Category pending'), categoryName(categories, key))
+}
+
+function descriptionEnglish(plugin) {
+  return englishText(plugin.description?.en || (plugin.description?.zh ? '' : 'No description provided. Review the GitHub source before installing.'), description(plugin))
+}
+
 function sourceLabel(plugin) {
   if (plugin.recommendationSource === 'x') return '来源：X 推荐'
   if (plugin.source === 'curated') return '来源：社区目录'
@@ -107,10 +120,10 @@ function staticRow(plugin, index, categories) {
     <span class="prow-av"><span class="pavatar${plugin.source === 'curated' ? '' : ' alt'}" aria-hidden="true"><span class="pavatar-fallback">${escapeHtml(plugin.name?.charAt(0).toUpperCase())}</span>${avatar}</span></span>
     <div class="prow-main">
       <div class="prow-name" data-dyn><a href="${escapeHtml(pluginRoute(plugin))}">${escapeHtml(plugin.name)}</a>${special}<span class="pill pill-source">${escapeHtml(sourceLabel(plugin))}</span>${manifest}</div>
-      <div class="prow-desc" data-dyn>${escapeHtml(description(plugin))}</div>
+      <div class="prow-desc" data-dyn${descriptionEnglish(plugin)}>${escapeHtml(description(plugin))}</div>
       <div class="prow-signals" data-dyn>${topicSignals(plugin)}${pluginSignals(plugin)}${updated}</div>
     </div>
-    <div class="prow-meta"><b data-dyn>@${escapeHtml(plugin.owner)}</b><br>${escapeHtml(categoryName(categories, plugin.category))}</div>
+    <div class="prow-meta"${categoryEnglish(categories, plugin.category)}><b data-dyn>@${escapeHtml(plugin.owner)}</b><br>${escapeHtml(categoryName(categories, plugin.category))}</div>
     <div class="prow-stars">${STAR}<b>${fmtNumber(plugin.stars)}</b><small>Stars</small></div>
     <div class="prow-forks">${plugin.forks == null ? '<b>—</b>' : `${FORK}<b>${fmtNumber(plugin.forks)}</b>`}<small>Forks</small></div>
     <div class="prow-act"><button class="btn btn-sm" type="button" data-install-plugin="${escapeHtml(plugin.id)}">安装步骤</button></div>
@@ -192,7 +205,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
   }
   const chips = [`<button class="chip on" type="button" data-cat="all" aria-pressed="true">全部 <span class="chip-count" id="all-count">${summary.count.toLocaleString()}</span></button>`]
   for (const key of Object.keys(registry.categories || {})) {
-    chips.push(`<button class="chip" type="button" data-cat="${escapeHtml(key)}" aria-pressed="false">${escapeHtml(categoryName(registry.categories, key))} <span class="chip-count">${(categoryCounts.get(key) || 0).toLocaleString()}</span></button>`)
+    chips.push(`<button class="chip" type="button" data-cat="${escapeHtml(key)}" aria-pressed="false"${categoryEnglish(registry.categories, key)}>${escapeHtml(categoryName(registry.categories, key))} <span class="chip-count">${(categoryCounts.get(key) || 0).toLocaleString()}</span></button>`)
   }
   const languages = ['<option value="all">全部语言</option>']
   for (const [language, count] of [...languageCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
@@ -249,7 +262,7 @@ export function prerenderDashboard(template, registry) {
     author.stars += Number(plugin.stars) || 0
     byAuthor.set(plugin.owner, author)
   }
-  const categoryRows = [...byCategory].map(([key, value]) => ({ name: categoryName(registry.categories, key), value })).sort((a, b) => b.value - a.value)
+  const categoryRows = [...byCategory].map(([key, value]) => ({ name: categoryName(registry.categories, key), english: categoryEnglish(registry.categories, key), value })).sort((a, b) => b.value - a.value)
   const curated = (registry.plugins || []).filter(plugin => plugin.source === 'curated').length
   const top = [...(registry.plugins || [])].sort((a, b) => b.stars - a.stars).slice(0, 10)
   const authors = [...byAuthor.values()].sort((a, b) => b.stars - a.stars).slice(0, 10)

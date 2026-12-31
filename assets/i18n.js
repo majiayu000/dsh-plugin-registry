@@ -1,19 +1,10 @@
-/* Harness Registry — lightweight zh-CN / en-US runtime i18n */
-(function () {
+/* Harness Registry — zh-CN / en-US runtime translation.
+   Pages ship Chinese text. For English readers each text is replaced as a whole:
+   data-en on its element wins, then an exact entry in this dictionary, then a
+   pattern for texts with numbers. Anything else stays as written; never translate
+   words inside a sentence, that is what produced half-English lines. */
+export const i18n = (function () {
   'use strict';
-
-  var STORAGE_KEY = 'harness-registry-locale';
-  var storageAvailable = true;
-  var saved = null;
-  try {
-    saved = localStorage.getItem(STORAGE_KEY);
-  } catch (error) {
-    // Privacy settings and sandboxed contexts can deny access to storage.
-    // Locale persistence is optional; the registry must still initialize.
-    storageAvailable = false;
-  }
-  var locale = saved === 'en-US' || saved === 'zh-CN'
-    ? saved : (navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en-US');
 
   var en = {
     "为什么插件还没有被收录？": "Why is my plugin not listed?",
@@ -31,6 +22,12 @@
     "已确认 Manifest，就是安全插件吗？": "Does manifest verification mean a plugin is safe?",
     "不是。本目录不运行插件代码，也不验证安装后的行为。安装前仍需检查源码、依赖和权限。DSH Desk 用户通过 Plugins… 进入桌面审查流程；目录验证不等于进入桌面的可信目录。": "No. The registry does not run plugin code or validate post-install behavior. Review source, dependencies, and permissions before installing. DSH Desk users enter the desktop review flow through Plugins…; registry verification does not add a plugin to the desktop trusted catalog.",
     '跳到主要内容': 'Skip to main content', '主要导航': 'Primary navigation',
+    '跳到插件列表': 'Skip to plugin list', '插件列表': 'Plugin list', '在 GitHub 上查看本项目': 'View this project on GitHub',
+    '统计 — DeepSeek Harness Plugin Registry': 'Stats — DeepSeek Harness Plugin Registry',
+    '插件详情 — DeepSeek Harness Plugin Registry': 'Plugin Details — DeepSeek Harness Plugin Registry',
+    '发布插件 — DeepSeek Harness Plugin Registry': 'Publish Plugin — DeepSeek Harness Plugin Registry',
+    '收录规范 — DeepSeek Harness Plugin Registry': 'Listing Policy — DeepSeek Harness Plugin Registry',
+    '页面未找到 — DeepSeek Harness Plugin Registry': 'Page Not Found — DeepSeek Harness Plugin Registry',
     '在 Harness 的发现页浏览这些插件': 'Browse these plugins inside Harness',
     '在「插件」中启用「自定义插件索引」，进入「发现」，选择「添加索引源」，粘贴下方地址。': 'Enable Custom plugin indexes under Plugins, open Discover, choose Add index source, and paste the URL below.',
     '此索引包含可固定到已核对提交的 Web 插件；其他来源仍可在网站浏览。安装前由 Harness 显示来源并请求确认。': 'This index includes Web plugins pinned to checked commits. Browse other sources on this website. Harness shows the source and asks for confirmation before installing.',
@@ -41,7 +38,8 @@
     '给 Harness 装上能力。': 'Give Harness new capabilities.',
     '社区目录与 GitHub 自动发现的插件都在这里。可安装条目会校验 dsh.bundle；GitHub 安装命令在有 verifiedCommit 时会钉到该 commit。': 'Community catalog and GitHub-discovered plugins in one place. Installable entries are checked for dsh.bundle; a GitHub install command pins that commit when a verifiedCommit exists.',
     '描述你想让 Harness 做什么…': 'Describe what you want Harness to do…',
-    '试试': 'Try', '终端界面': 'Terminal UI', '消息通知': 'Notifications', '网页搜索': 'Web search', '工作流': 'Workflows',
+    '试试': 'Try', '终端界面': 'Terminal UI', '消息通知': 'Notifications', '网页搜索': 'Web search', '工作流': 'Workflows', '记忆': 'Memory',
+    '搜索插件': 'Search plugins', '清除筛选': 'Clear filters', '智能推荐（质量 + 维护 + 信任）': 'Recommended (quality, upkeep, trust)',
     '收录插件': 'Plugins', '可浏览仓库': 'Browsable repositories', '可安装插件': 'Installable plugins', '全部': 'All', '工具': 'Tools', '检索': 'Retrieval', '路由': 'Routing', '评测': 'Evaluation',
     '安全': 'Security', '调试': 'Debugging', '集成': 'Integrations', '性能': 'Performance', '数据': 'Data',
     '按最近更新': 'Recently updated',
@@ -49,9 +47,9 @@
     '没有匹配的插件 —— 试试换个关键词，或': 'No matching plugins — try another keyword, or ',
     '自己发布一个': 'publish your own',
     'Registry 的脉搏。': 'The pulse of the registry.',
-    '分类分布': 'Category distribution', '插件榜': 'Plugin ranking',
+    'Stats · 公开数据': 'Stats · Public data', '分类分布': 'Category distribution', '插件榜': 'Plugin ranking',
     '作者榜': 'Author ranking',
-    '插件数': 'Plugins', '复制安装命令': 'Copy install command', '安装步骤': 'Install steps', '复制命令': 'Copy command', '收藏': 'Favorite',
+    '插件数': 'Plugins', '作者': 'Author', '复制安装命令': 'Copy install command', '安装步骤': 'Install steps', '复制命令': 'Copy command', '收藏': 'Favorite',
     '插件信息': 'Plugin information', '权限': 'Permissions', '依赖': 'Dependencies',
     '它能做什么': 'What it does', '维护者': 'Maintainer', '本周': 'This week', '信息': 'Information', '最近更新': 'Last updated', '仓库': 'Repository', '当前': 'Current', '运行时': 'Runtime', '协议': 'Protocol',
     '冲突': 'Conflicts',
@@ -62,8 +60,9 @@
     '按 Stars（已收录优先）': 'By Stars (listed first)', '按 Stars（含候选仓库）': 'By Stars (including candidates)', '按 Stars': 'By Stars', '按 Forks': 'By Forks',
     '全部语言': 'All languages', '编程语言': 'Programming language', '语言数据待同步': 'Language data pending',
     '插件数据暂时无法加载，请稍后重试。': 'Plugin data is temporarily unavailable. Please try again later.',
-    '插件数据暂时无法加载。': 'Plugin data is temporarily unavailable.', '社区目录收录': 'Community catalog', '查看 GitHub': 'View on GitHub', '验证范围': 'Verification scope', '社区数据': 'Community data',
+    '插件数据暂时无法加载。': 'Plugin data is temporarily unavailable.', '社区目录收录': 'Community catalog', '查看 GitHub': 'View on GitHub', '验证范围': 'Verification scope', '正在加载…': 'Loading…', 'Patch 文件': 'Patch file', '包名': 'Package', '社区数据': 'Community data',
     '来源': 'Source', '安装测试': 'Installation test', '未执行': 'Not performed', '它能做什么': 'What it does', '安装前请确认': 'Before installing', '校验 Commit': 'Verified commit',
+    '来源：GitHub 自动发现': 'Source: GitHub discovery', '来源：X 推荐': 'Source: X recommendation', '特别收录': 'Special listing',
     '查看 GitHub 仓库中的 README、依赖和额外配置。': 'Review the README, dependencies, and additional setup in the GitHub repository.',
     '本站不审计插件安全性，也没有执行安装测试。': 'This registry does not audit plugin security or perform installation tests.',
     '本站收录': 'Listed here', '同类插件': 'Similar plugins', '报告条目信息问题 ↗': 'Report listing data ↗',
@@ -73,7 +72,8 @@
     '已收录仓库合计': 'Across listed repositories', '可安装插件': 'Installable plugins', '公开列表条目': 'Public listing entries', '仅已收录条目 · 按 owner 去重': 'Listed entries only · unique owners',
     '格式检查通过': 'Format checked', 'dsh.bundle 声明格式有效': 'Valid dsh.bundle declarations', '公开列表中的数据来源': 'Data sources in the public list', '按公开列表条目数量': 'By public listing entries',
     '来源构成': 'Source composition', '已隔离': 'Quarantined', '数据生成于：': 'Generated: ', '按收录插件的 Stars 合计': 'Total Stars across listed plugins',
-    '每 2 小时自动同步': 'Auto-sync every 2 hours', '每 2 小时自动发现': 'Auto-discovery every 2 hours',
+    '每天自动同步数次': 'Synced several times a day', '预发布版本 · 数据每天自动同步数次': 'Preview · data synced several times a day',
+    '预发布版本': 'Pre-release', '数据刚刚更新': 'Data updated just now',
     '把仓库交给审核队列。': 'Send your repository to the review queue.',
     '检查仓库、补充审核资料、站内提交。你不需要离开页面；提交记录会公开进入 GitHub 队列，方便维护者反馈和持续跟进。': 'Check the repository, add review details, and submit without leaving the site. A public GitHub record keeps maintainer feedback and follow-up trackable.',
     '站内审核提交流程': 'On-site review submission flow', '补充资料': 'Add details', '审核所需信息': 'Review information', '站内提交': 'Submit here', '无需跳转': 'No redirect', '跟踪审核': 'Track review', '公开 Issue': 'Public issue',
@@ -85,12 +85,19 @@
     '提交插件仓库': 'Submit a plugin repository', '先确认仓库状态，再补充两项审核资料。整个过程大约需要一分钟。': 'Confirm the repository, then add the two required review details. It takes about a minute.',
     'GitHub 仓库': 'GitHub repository', '公开仓库存在': 'Public repository exists', '包含 dsh-plugin Topic': 'Includes the dsh-plugin topic',
     '声明有效的 dsh.bundle': 'Declares a valid dsh.bundle', 'Patch 文件是顶层 YAML 数组': 'Patch file is a top-level YAML array', '仓库未归档且不是 Fork': 'Repository is unarchived and not a fork',
-    '例如：owner/repo': 'Example: owner/repository', '自动发现检查结果': 'Auto-discovery check results', '待检查': 'Pending', '通过': 'Passed', '未通过': 'Failed',
+    '例如：owner/repo': 'Example: owner/repository', 'owner/repo 或 GitHub URL': 'owner/repo or GitHub URL', '例如：octocat': 'e.g. octocat', '自动发现检查结果': 'Auto-discovery check results', '待检查': 'Pending', '通过': 'Passed', '未通过': 'Failed',
     '提交到 GitHub': 'Submit to GitHub', '先检查仓库，GitHub 提交会自动带上预检结果。': 'Check the repository first. The GitHub submission will include the pre-check results.',
-    '补充审核资料': 'Add review details', 'GitHub 用户名': 'GitHub username', '用于在公开审核记录中联系你。': 'Used to contact you in the public review record.', '插件简介': 'Plugin summary', '补充说明': 'Additional notes', '可选': 'optional', '至少 20 个字符': '20 characters minimum',
+    '补充审核资料': 'Add review details', 'GitHub 用户名': 'GitHub username', '用于在公开审核记录中联系你。': 'Used to contact you in the public review record.', '插件简介': 'Plugin summary', '补充说明': 'Additional notes', '可选': 'optional', '/300 · 至少 20 个字符': '/300 · 20 characters minimum',
+    '用一两句话说明插件解决什么问题、提供什么能力。': 'In one or two sentences, explain the problem and capability.',
+    '可以补充已知限制、迁移说明或希望审核者重点关注的内容。': 'Add known limitations, migration notes, or anything reviewers should focus on.',
     '我是该仓库的所有者或主要维护者，并有权提交收录。': 'I own or substantially maintain this repository and am authorized to submit it.', '我理解仓库地址、简介和补充说明会公开进入 GitHub 审核 Issue。': 'I understand that the repository, summary, and notes will appear in a public GitHub review issue.',
     '由 Cloudflare Turnstile 保护，验证结果不会公开。': 'Protected by Cloudflare Turnstile. Verification results are not public.', '改用 GitHub 提交 ↗': 'Use GitHub instead ↗', '已进入审核队列': 'Added to the review queue', '查看公开审核记录 ↗': 'View public review record ↗',
+    '正在连接站内审核通道…': 'Connecting to the on-site review channel…',
     '发布前准备': 'Before you submit', '审核会怎样进行': 'How review works', '系统创建公开审核 Issue，并指派维护者。': 'The system creates a public review issue and assigns the maintainer.', '预检结果、作者说明和反馈集中记录。': 'Pre-checks, author context, and feedback stay together.', '需要调整时，在同一条审核记录中跟进。': 'Follow up in the same review record when changes are needed.', '符合收录契约后，由目录同步任务更新列表。': 'Once the listing contract is met, the sync job updates the directory.', '备用 GitHub 提交通道': 'GitHub fallback channel',
+    '从 GitHub 安装会拉取源码，不是构建产物。TypeScript 包需要自包含的': 'Installing from GitHub fetches source code, not a build. TypeScript packages need a self-contained',
+    '脚本；用户可能还要在 profile 的': 'script. Users may also need to open the profile\'s', '里允许': 'and set',
+    '。更稳妥的方式是发布到 npm，或让用户安装': '. It is safer to publish to npm or to have users install', '。': '.',
+    '官方打包说明：': 'Official packaging guide: ',
     '浏览 GitHub Topic': 'Browse GitHub topic', '检查中…': 'Checking…', '重新检查': 'Check again',
     '检查通过。这个仓库会在下一轮同步中被自动发现。': 'Checks passed. This repository will be discovered during the next sync.', '加载更多': 'Load more',
     '收录 · 本站规则': 'Listing · Registry policy', '怎样进入可安装列表。': 'How plugins enter the installable registry.',
@@ -99,11 +106,12 @@
     '仓库必须同时满足以下条件，才能进入可安装插件列表。缺少有效 dsh.bundle、但具有额外 DSH 关联信号的候选仓库不会出现在默认列表里，只在筛选「缺少有效 dsh.bundle」时展示，且不提供安装命令。': 'A repository must meet every requirement below to enter the installable plugin list. Candidates without a valid dsh.bundle stay out of the default list; they appear only when filtering for a missing dsh.bundle, and they do not get an install command.',
     '公开且可访问': 'Public and accessible', '同步任务必须能读取仓库元数据和根目录 package.json。': 'The sync job must be able to read repository metadata and the root package.json.',
     '已归档仓库和 Fork 不会被本站收录。': 'Archived repositories and forks are not listed.',
-    '带有发现标记': 'Discovery marker present', '候选相关性明确': 'Candidate relevance established', '缺少有效 bundle 时，仓库名称、简介或额外 Topic 必须还能表明它与 DSH 有关；仅有发现 Topic 的仓库不会展示。': 'Without a valid bundle, the repository name, description, or an additional topic must still establish a DSH connection. The discovery topic alone is not enough for display.',
+    '带有发现标记': 'Discovery marker present', '仓库需声明': 'The repository must declare the', 'Topic，供定时任务发现。': 'topic so that the scheduled job can find it.', '候选相关性明确': 'Candidate relevance established', '缺少有效 bundle 时，仓库名称、简介或额外 Topic 必须还能表明它与 DSH 有关；仅有发现 Topic 的仓库不会展示。': 'Without a valid bundle, the repository name, description, or an additional topic must still establish a DSH connection. The discovery topic alone is not enough for display.',
     '声明可安装 bundle': 'Installable bundle declared', 'Manifest 与 Patch 已确认': 'Manifest and patch confirmed', '自动发现，根目录 bundle 格式有效，且引用的 Patch 文件存在；可进入可安装列表。': 'Automatically discovered with a valid root bundle and an existing referenced patch file; eligible for the installable list.',
+    'package.json 的': 'In package.json,',
     '必须是安全的相对路径；引用文件必须存在，且必须是顶层 YAML 数组（允许空数组）。精选条目在能够检查时使用同一套契约。': 'must be a safe relative path; the referenced file must exist and be a top-level YAML array (empty arrays are allowed). Curated entries use the same contract when they can be checked.',
     '状态符合要求': 'Repository status eligible',
-    'Manifest 最低契约': 'Minimum manifest contract', '本站显示的状态': 'Statuses shown by this registry', '状态说明的是本站验证到了什么，不代表对插件代码作出安全背书。': 'Statuses describe what this registry verified; they are not a security endorsement of plugin code.',
+    'Manifest 最低契约': 'Minimum manifest contract', 'patch 路径不能是绝对路径，也不能通过': 'The patch path must not be absolute or use', '跳出仓库目录。对应文件需要随仓库一同维护。': 'to leave the repository. Keep the referenced file in the repository.', '本站显示的状态': 'Statuses shown by this registry', '状态说明的是本站验证到了什么，不代表对插件代码作出安全背书。': 'Statuses describe what this registry verified; they are not a security endorsement of plugin code.',
     'Manifest 格式检查通过': 'Manifest format checked', '来源：社区目录': 'Source: community catalog', '从社区维护的公开目录同步；本站没有检查其 Manifest、功能质量或安全性。': 'Synchronized from a community-maintained public catalog; this registry did not check its Manifest, functionality, quality, or security.',
     '精选': 'Curated', '缺少有效 dsh.bundle': 'Valid dsh.bundle missing', '仓库已被发现并显示在浏览列表中，但不提供安装命令；补充有效声明后会自动转为可安装状态。': 'The repository is visible in the directory, but no install command is provided. It becomes installable automatically after adding a valid declaration.',
     '仓库已被发现，但不出现在默认插件列表中，也不提供安装命令；补充有效声明后会自动转为可安装状态。': 'The repository has been discovered, but it is not in the default plugin list and has no install command. It becomes installable automatically after adding a valid declaration.',
@@ -113,121 +121,135 @@
     '同步与移除': 'Sync and removal', '公开数据按计划定时刷新。新仓库不会立即出现，元数据也可能在下一轮同步前保持旧值。': 'Public data refreshes on a schedule. New repositories do not appear immediately, and metadata may remain stale until the next sync.',
     '不再满足条件、已归档或被隔离的插件会从公开列表移除。为避免异常同步覆盖健康数据，数量大幅下降或发现不完整时会停止发布新快照。': 'Plugins that no longer qualify, are archived, or are quarantined are removed from the public list. A new snapshot is withheld when discovery is incomplete or counts drop unexpectedly.',
     '检查我的仓库': 'Check my repository', '返回插件列表': 'Back to plugins',
+    '匿名使用统计': 'Anonymous usage statistics', '本站收录规则': 'Registry listing rules',
+    '本站在你查看插件详情、复制安装命令或跳转 GitHub 仓库时，记录一条匿名事件（插件 ID + 事件类型），用于改进推荐排序。不使用 Cookie，不存储 IP 明文，只保存加盐哈希后的访问者摘要用于去重计数。': 'When you view a plugin, copy its install command, or open its GitHub repository, this site records one anonymous event (plugin ID and event type) to improve recommendations. It uses no cookies and does not store your IP address, only a salted hash of the visitor used to avoid double counting.',
+    '统计只反映站内行为：插件实际安装发生在你的终端，本站无法感知，也不会声称任何"下载量"。': 'The statistics cover activity on this site only. Installation happens in your terminal, where this site cannot see it, so no "download count" is ever claimed.',
     '本站掌握的信息': 'What this registry knows', '常见需求': 'Common needs', '页面目录': 'On this page'
   };
 
-  var placeholders = {
-    '描述你想让 Harness 做什么…': 'Describe what you want Harness to do…', 'owner/repo 或 GitHub URL': 'owner/repo or GitHub URL', '例如：octocat': 'e.g. octocat',
-    '用一两句话说明插件解决什么问题、提供什么能力。': 'In one or two sentences, explain the problem and capability.',
-    '可以补充已知限制、迁移说明或希望审核者重点关注的内容。': 'Add known limitations, migration notes, or anything reviewers should focus on.'
-  };
+  /* Texts with numbers. $1 and $2 stand for the captured values. */
+  var patterns = [
+    [/^([\d,]+) 个结果$/, '$1 results'],
+    [/^默认列表：共 ([\d,]+) 个可安装条目，隐藏 ([\d,]+) 个低信号条目$/, 'Default list: $1 installable entries, $2 low-signal entries hidden'],
+    [/^数据更新于 (\d+) 小时前$/, 'Data updated $1h ago'],
+    [/^数据更新于 (\d+) 天前$/, 'Data updated $1d ago'],
+    [/^快照生成时间：(.+)$/, 'Snapshot generated at $1'],
+    [/^更新于 (\d{4}-\d{2}-\d{2})$/, 'Updated $1']
+  ];
 
-  function translateText(raw) {
-    if (locale !== 'en-US' || !raw || !raw.trim()) return raw;
-    var lead = raw.match(/^\s*/)[0];
-    var tail = raw.match(/\s*$/)[0];
-    var text = raw.trim();
-    if (en[text]) return lead + en[text] + tail;
-    text = text
-      .replace(/^(\d+) 个结果$/, '$1 results')
-      .replace(/^默认列表：共 ([\d,]+) 个可安装条目，隐藏 ([\d,]+) 个低信号条目$/, 'Default list: $1 installable entries, $2 low-signal entries hidden')
-      .replace(/^(\d+) 天前$/, '$1 days ago')
-      .replace(/^(\d+) 周前$/, '$1 weeks ago')
-      .replace(/^(\d+) 个月前$/, '$1 months ago')
-      .replace(/^昨天$/, 'Yesterday')
-      .replace(/ · 官方$/, ' · Official')
-      .replace(/更新$/, ' updated')
-      .replace(/次 \/ 周$/, '/ week');
-    Object.keys(en).sort(function (a, b) { return b.length - a.length; }).forEach(function (key) {
-      if (text.indexOf(key) >= 0) text = text.split(key).join(en[key]);
-    });
-    return lead + text + tail;
+  /** The English version of one complete text, or null when there is none. */
+  function toEnglish(raw) {
+    var text = String(raw).trim();
+    if (Object.hasOwn(en, text)) return en[text];
+    var numbered = text.match(/^(\d{2}) (.+)$/);
+    if (numbered && Object.hasOwn(en, numbered[2])) return numbered[1] + ' ' + en[numbered[2]];
+    var pattern = patterns.find(function (entry) { return entry[0].test(text); });
+    return pattern ? text.replace(pattern[0], pattern[1]) : null;
+  }
+
+  if (typeof document === 'undefined') return { toEnglish: toEnglish };
+
+  var STORAGE_KEY = 'harness-registry-locale';
+  var storageAvailable = true;
+  var saved = null;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    // Privacy settings and sandboxed contexts can deny access to storage.
+    // Locale persistence is optional; the registry must still initialize.
+    storageAvailable = false;
+  }
+
+  /* A link with ?lang=en or ?lang=zh decides the language for this tab only, so
+     following it never overwrites the preference saved with the switch. */
+  function linkedLocale() {
+    var requested = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    var linked = /^en(-|$)/.test(requested) ? 'en-US' : (/^zh(-|$)/.test(requested) ? 'zh-CN' : null);
+    try {
+      if (linked) sessionStorage.setItem(STORAGE_KEY, linked);
+      return linked || sessionStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+      return linked;
+    }
+  }
+
+  var browserLocale = navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en-US';
+  var locale = [linkedLocale(), saved].find(function (value) { return value === 'en-US' || value === 'zh-CN'; }) || browserLocale;
+
+  function translateNode(node) {
+    var parent = node.parentElement;
+    var text = node.nodeValue.trim();
+    if (!text || !parent || /^(SCRIPT|STYLE|CODE)$/.test(parent.tagName)) return;
+    var english = parent.getAttribute('data-en');
+    // Page scripts may put another text here later; the attribute describes only this one.
+    if (english) parent.removeAttribute('data-en');
+    // [data-dyn] holds text written by plugin authors. Only the registry's own labels in it are translated.
+    else if (parent.closest('[data-dyn]') && !parent.closest('.pill, .prow-updated')) return;
+    else english = toEnglish(text);
+    if (english) node.nodeValue = node.nodeValue.replace(text, function () { return english; });
   }
 
   function translateElement(root) {
-    if (locale !== 'en-US') return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(function (node) {
-      var parent = node.parentElement;
-      if (!parent || /^(SCRIPT|STYLE|CODE)$/.test(parent.tagName)) return;
-      // [data-dyn] 标记的子树承载第三方注册表内容（插件名/简介），模糊词典不得改写。
-      if (parent.closest('[data-dyn]')) return;
-      node.nodeValue = translateText(node.nodeValue);
-    });
-    if (root.querySelectorAll) {
-      root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function (el) {
-        ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
-          var value = el.getAttribute(attr);
-          if (!value) return;
-          el.setAttribute(attr, placeholders[value] || translateText(value).trim());
-        });
+    nodes.forEach(translateNode);
+    [root].concat(Array.from(root.querySelectorAll('[placeholder],[title],[aria-label],[data-intent-en]'))).forEach(function (el) {
+      ['placeholder', 'title', 'aria-label'].forEach(function (attribute) {
+        var english = el.hasAttribute(attribute) && toEnglish(el.getAttribute(attribute));
+        if (english) el.setAttribute(attribute, english);
       });
-    }
+      if (el.dataset.intentEn) el.dataset.intent = el.dataset.intentEn;
+    });
   }
 
   function addSwitcher() {
     var host = document.querySelector('.topbar-r');
     if (!host || host.querySelector('.locale-switch')) return;
+    var next = locale === 'zh-CN' ? 'en-US' : 'zh-CN';
     var button = document.createElement('button');
     button.className = 'locale-switch';
     button.type = 'button';
+    button.lang = next;
     button.textContent = locale === 'zh-CN' ? 'EN' : '中';
     button.setAttribute('aria-label', locale === 'zh-CN' ? 'Switch to English' : '切换到中文');
     function disableSwitcher() {
-      storageAvailable = false;
       button.disabled = true;
       var message = locale === 'en-US' ? 'Language preference storage unavailable' : '无法保存语言偏好';
+      button.lang = locale;
       button.title = message;
       button.setAttribute('aria-label', message);
     }
     if (!storageAvailable) disableSwitcher();
     button.addEventListener('click', function () {
       try {
-        localStorage.setItem(STORAGE_KEY, locale === 'zh-CN' ? 'en-US' : 'zh-CN');
+        localStorage.setItem(STORAGE_KEY, next);
       } catch (error) {
         disableSwitcher();
         return;
       }
-      location.reload();
+      // Put the choice in the address as well, so that copying it shares this language.
+      var url = new URL(location.href);
+      url.searchParams.set('lang', next === 'en-US' ? 'en' : 'zh');
+      location.replace(url);
     });
     host.insertBefore(button, host.lastElementChild);
   }
 
-  function translateTitle() {
-    if (locale !== 'en-US') return;
-    if (document.body && document.body.dataset.page === 'not-found') {
-      document.title = 'Page Not Found — DeepSeek Harness Plugin Registry';
-      return;
-    }
-    var titles = {
-      '/': 'DeepSeek Harness Plugin Registry',
-      '/index.html': 'DeepSeek Harness Plugin Registry',
-      '/dashboard.html': 'Stats — DeepSeek Harness Plugin Registry',
-      '/plugin-detail.html': 'Plugin Details — DeepSeek Harness Plugin Registry',
-      '/publish.html': 'Publish Plugin — DeepSeek Harness Plugin Registry'
-      , '/policy.html': 'Listing Policy — DeepSeek Harness Plugin Registry'
-    };
-    document.title = titles[location.pathname] || document.title;
-  }
-
   document.documentElement.lang = locale;
-  translateTitle();
-  translateElement(document.body);
+  if (locale === 'en-US') {
+    document.title = toEnglish(document.title) || document.title;
+    translateElement(document.body);
+    new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        record.addedNodes.forEach(function (node) {
+          if (node.nodeType === Node.TEXT_NODE) translateNode(node);
+          else if (node.nodeType === Node.ELEMENT_NODE) translateElement(node);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
   addSwitcher();
 
-  var observer = new MutationObserver(function (records) {
-    records.forEach(function (record) {
-      record.addedNodes.forEach(function (node) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          if (node.parentElement && !node.parentElement.closest('[data-dyn]')) node.nodeValue = translateText(node.nodeValue);
-        }
-        else if (node.nodeType === Node.ELEMENT_NODE) translateElement(node);
-      });
-    });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
-
-  window.HRI18N = { locale: locale, translateText: translateText };
+  return window.HRI18N = { locale: locale, toEnglish: toEnglish };
 })();
