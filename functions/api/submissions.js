@@ -1,5 +1,6 @@
-import { githubContentsUrl, isPinnedCommitSha, unpinnedRefCheck, validateBundleManifest } from '../../assets/bundle-manifest.js'
+import { githubContentsUrl, isCommitSha, isSkippedCheck, unpinnedRefCheck, validateBundleManifest } from '../../assets/bundle-manifest.js'
 import { validateBundlePatch } from '../../assets/bundle-patch.js'
+import { repositoryCheckerCopy } from '../../assets/repository-checker.js'
 
 const DEFAULT_REGISTRY_REPOSITORY = 'majiayu000/dsh-plugin-registry'
 const DEFAULT_REVIEWER = 'majiayu000'
@@ -7,6 +8,7 @@ const GITHUB_API_VERSION = '2026-03-10'
 const GITHUB_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/
 const GITHUB_REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/
+const REASONS = repositoryCheckerCopy('zh-CN')
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -101,8 +103,10 @@ async function verifyTurnstile({ fetcher, secret, token, remoteIp, expectedHostn
   }
 }
 
+// GitHub decodes entities before it looks for mentions, so `&#64;name` notifies people like `@name`.
 function safeIssueText(value) {
   return String(value || '')
+    .replace(/&(?=#?\w+;)/g, '&amp;')
     .replaceAll('@', '@\u200b')
     .replaceAll('<!--', '&lt;!--')
     .replaceAll('-->', '--&gt;')
@@ -120,7 +124,7 @@ async function resolveDefaultBranchSha(fetcher, token, repository, branch) {
     )
     const payload = await response.json()
     const sha = payload?.commit?.sha
-    return isPinnedCommitSha(sha) ? sha : null
+    return isCommitSha(sha) ? sha : null
   } catch (error) {
     if (error.status === 404) return null
     throw error
@@ -132,13 +136,11 @@ async function inspectRepository(fetcher, token, repository) {
   const repositoryResponse = await githubRequest(fetcher, token, `/repos/${encodedRepository}`, { method: 'GET' })
   const metadata = await repositoryResponse.json()
   const sha = await resolveDefaultBranchSha(fetcher, token, repository, metadata?.default_branch)
-  let bundleCheck = { valid: false, reason_code: 'package_missing', reason: '根目录中没有 package.json。' }
-  let patchCheck = { valid: false, reason: '引用的 Patch 文件在仓库中不存在。' }
+  let bundleCheck = { valid: false, reason_code: 'package_missing' }
+  let patchCheck = null
 
-  if (!sha) {
-    bundleCheck = unpinnedRefCheck()
-    patchCheck = unpinnedRefCheck()
-  } else {
+  if (!sha) bundleCheck = unpinnedRefCheck()
+  else {
     const packageResponse = await fetcher(githubContentsUrl(repository, 'package.json', sha), {
       method: 'GET',
       headers: githubHeaders(token, 'application/vnd.github.raw+json'),
@@ -161,7 +163,7 @@ async function inspectRepository(fetcher, token, repository) {
           const error = new Error(`GitHub patch request failed with ${patchResponse.status}`)
           error.status = patchResponse.status
           throw error
-        } else patchCheck = { valid: false, reason: '引用的 Patch 文件在仓库中不存在。' }
+        } else patchCheck = { valid: false, reason_code: 'patch_file_missing' }
         if (!patchCheck.valid) break
       }
     }
@@ -171,11 +173,12 @@ async function inspectRepository(fetcher, token, repository) {
   return {
     repositoryPublic: metadata.visibility === 'public' || metadata.private === false,
     discoveryTopic: topics.includes('dsh-plugin'),
-    bundleManifest: Boolean(bundleCheck.valid),
-    bundlePatch: Boolean(patchCheck.valid),
+    // null: not checked, which is not the author's mistake.
+    bundleManifest: isSkippedCheck(bundleCheck) ? null : bundleCheck.valid,
+    bundlePatch: patchCheck ? patchCheck.valid : null,
     repositoryStatus: !metadata.archived && !metadata.fork,
-    bundleReason: bundleCheck.reason || '',
-    patchReason: patchCheck.reason || '',
+    bundleReason: REASONS[bundleCheck.reason_code] || '',
+    patchReason: REASONS[patchCheck?.reason_code] || '',
   }
 }
 
@@ -186,7 +189,7 @@ export function buildIssueBody(submission, checks) {
     ['声明有效的 dsh.bundle', checks.bundleManifest],
     ['Patch 文件是顶层 YAML 数组', checks.bundlePatch],
     ['仓库未归档且不是 Fork', checks.repositoryStatus],
-  ].map(([label, passed]) => `- [${passed ? 'x' : ' '}] ${label}`).join('\n')
+  ].map(([label, passed]) => `- [${passed ? 'x' : ' '}] ${label}${passed === null ? '（未检查）' : ''}`).join('\n')
 
   return [
     '## 插件仓库',
