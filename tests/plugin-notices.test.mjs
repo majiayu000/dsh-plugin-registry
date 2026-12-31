@@ -53,6 +53,17 @@ test('a long range never fills a list row', () => {
   assert.ok(installNotices({ ...plugin, dshRange, dshCompatible: false })[0].text.length < 200)
 })
 
+test('both languages agree on whether a row has a version pill', () => {
+  for (let length = 1; length < 30; length += 1) {
+    const dshRange = `^0.3.0 || ${'9'.repeat(length)}`
+    for (const dshCompatible of [undefined, true, false]) {
+      const [chinese, english] = [false, true].map(english => versionPill({ ...plugin, dshRange, dshCompatible }, { english }))
+      assert.equal(Boolean(chinese), Boolean(english), dshRange)
+      assert.equal(chinese?.text.includes(dshRange.slice(-1)), english?.text.includes(dshRange.slice(-1)), dshRange)
+    }
+  }
+})
+
 test('commands that do not install the checked commit say so', () => {
   assert.deepEqual(texts({}), [])
   assert.deepEqual(texts({ install: add('github:acme/tool') }), ['命令没有锁定到某次提交，会安装仓库里最新的代码。'])

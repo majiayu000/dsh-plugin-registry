@@ -7,6 +7,7 @@
 import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
 
 const STALE_DAYS = 90
+const PILL_RANGE_LENGTH = 20
 const COMMIT_SHA = /^[0-9a-f]{40}$/
 
 /** The commit the registry read when it checked the plugin, or ''. */
@@ -121,10 +122,12 @@ export function versionPill(plugin, { english = false, harnessVersion = '' } = {
   }
   const range = readableRange(plugin.dshRange, { english })
   const compatible = support === 'compatible'
-  if (range.length > 20 && !compatible) return null
+  // Measured in one language: a pill must exist in both or in neither.
+  const long = readableRange(plugin.dshRange).length > PILL_RANGE_LENGTH
+  if (long && !compatible) return null
   return {
     tone: 'info',
-    text: range.length > 20 ? (english ? 'Supports current DSH' : '支持当前 DSH') : `DSH ${range}`,
+    text: long ? (english ? 'Supports current DSH' : '支持当前 DSH') : `DSH ${range}`,
     tip: (english ? `The author declares support for DSH ${readableRange(plugin.dshRange, { english, limit: 120 })}` : `作者声明支持 DSH ${readableRange(plugin.dshRange, { limit: 120 })}`)
       + (compatible ? (english ? `, which includes ${currentVersion(harnessVersion, true)}.` : `，包含${currentVersion(harnessVersion, false)}。`) : (english ? '.' : '。')),
   }
