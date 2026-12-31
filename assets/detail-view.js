@@ -72,6 +72,12 @@ function relatedMarkup(related) {
   }).join('')
 }
 
+/** Topics lead to the directory search. The address resolves against <base>; to a crawler every search is the homepage. */
+function topicsMarkup(topics, fallback) {
+  if (!topics?.length) return `<span>${escapeHtml(fallback)}</span>`
+  return topics.map(topic => `<a class="topic-chip" href="?q=${escapeHtml(encodeURIComponent(topic))}" rel="nofollow">${escapeHtml(topic)}</a>`).join('')
+}
+
 /** Fields: { text | html, attributes, hidden } per element ID. */
 export function detailFields({ plugin, related, categories, harness }, { english = false, now = Date.now() } = {}) {
   const missing = english ? 'Not provided' : '未提供'
@@ -116,7 +122,7 @@ export function detailFields({ plugin, related, categories, harness }, { english
     'evidence-copy': { text: checked
       ? (english ? 'At sync time, the plugin’s package.json matched the dsh.bundle format and the patch-file check is shown separately. The registry did not run the plugin, test installation, or audit security.' : '同步时，插件目录的 package.json 符合 dsh.bundle 格式，Patch 文件检查结果单独展示；本站没有运行插件、测试安装或审计安全性。')
       : (english ? 'The entry was synchronized from a public community catalog. The registry did not check its manifest, run the plugin, test installation, or audit security.' : '该条目同步自公开社区目录；本站没有检查 Manifest、运行插件、测试安装或审计安全性。') },
-    'topic-list': { html: (plugin.topics?.length ? plugin.topics : ['dsh-plugin']).map(topic => `<span class="topic-chip">${escapeHtml(topic)}</span>`).join('') },
+    'topic-list': { html: topicsMarkup(plugin.topics, missing) },
     'related-section': { hidden: !siblings.length },
     'related-list': { html: relatedMarkup(siblings) },
     'stars-label': { text: starsLabel(plugin, english) },

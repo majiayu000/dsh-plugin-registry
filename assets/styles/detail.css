@@ -63,8 +63,9 @@
 .evidence-card b { font-size: 14px; }
 .evidence-card p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
 .evidence-check { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font: 600 13px var(--font-mono); flex: none; }
-.topic-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.topic-chip { padding: 6px 10px; border-radius: var(--radius-pill); background: var(--surface); color: var(--fg-2); font: 11px var(--font-mono); box-shadow: var(--elev-ring); }
+.topic-list { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); }
+.topic-chip { padding: 6px 10px; border-radius: var(--radius-pill); background: var(--surface); color: var(--fg-2); font: 11px var(--font-mono); box-shadow: var(--elev-ring); text-decoration: none; transition: color var(--motion-fast), background var(--motion-fast); }
+.topic-chip:hover { background: var(--blue-soft); color: var(--blue); text-decoration: underline; }
 .decision-list { max-width: 70ch; padding: 16px 18px !important; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .related-section { margin-top: 36px; }
 .related-list { display: grid; gap: 8px; }

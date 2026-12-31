@@ -44,6 +44,18 @@ test('every text field is written into its own element', () => {
   }
 })
 
+test('topics lead to the directory search for them', () => {
+  const topics = field => detailFields({ ...record, plugin: { ...plugin, topics: field } })['topic-list'].html
+  assert.equal(topics(['memory', 'c-plus-plus']),
+    '<a class="topic-chip" href="?q=memory" rel="nofollow">memory</a><a class="topic-chip" href="?q=c-plus-plus" rel="nofollow">c-plus-plus</a>')
+  // GitHub allows only letters, digits, and hyphens; anything else must stay one search word.
+  assert.match(topics(['a&b="\'#<']), /href="\?q=a%26b%3D%22&#39;%23%3C"/)
+  // Not a topic: the repository has none, or the registry does not know them.
+  assert.equal(topics([]), '<span>未提供</span>')
+  assert.equal(topics(undefined), '<span>未提供</span>')
+  assert.match(renderPluginPage(template, plugin, homepage, record), /id="topic-list"[^>]*><a class="topic-chip" href="\?q=memory" rel="nofollow">memory<\/a><\/div>/)
+})
+
 test('page titles tell plugins with the same name apart', () => {
   assert.equal(detailTitle(plugin), 'Core（@acme）— DeepSeek Harness 插件')
   assert.equal(detailTitle(plugin, true), 'Core (@acme) — DeepSeek Harness plugin')
