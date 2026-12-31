@@ -4,7 +4,7 @@ import { hasDshCandidateContext } from './candidate-relevance.js'
 import { loadPluginDocument } from './plugin-detail.js'
 import { pluginRoute } from './plugin-route.js'
 import { computeRankingScore } from './registry-ranking.js'
-import { trackPluginEvent } from './track.js'
+import { trackPluginEvent, trackSearch } from './track.js'
 import { loadBrowseDocument, fromBrowseDocument } from './browse-snapshot.js'
 import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
 
@@ -164,6 +164,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
           : (english ? 'Command copied. The plugin is not installed yet. Switch to your terminal, paste the command, and press Enter.' : '命令已复制，插件尚未安装。请切换到终端，粘贴命令并按 Enter。');
       });
     });
+    dialog.querySelector('[data-install-repo]').addEventListener('click', function () { if (activeInstallPlugin) trackPluginEvent(activeInstallPlugin.id, 'outbound'); });
     dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', function () {
       document.documentElement.classList.remove('modal-open');
@@ -519,6 +520,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     installActionLabel: installActionLabel,
     sourcePill: sourcePill,
     track: trackPluginEvent,
+    trackSearch: trackSearch,
     detailHref: detailHref,
     row: row,
     escapeHtml: escapeHtml,
