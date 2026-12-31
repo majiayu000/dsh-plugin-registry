@@ -96,6 +96,35 @@ test('returning from a plugin page restores the expanded list and scroll positio
   ))).toBeLessThan(5)
 })
 
+test('a click while the list is still coming back keeps the page where the visitor is', async ({ page }) => {
+  await openDirectory(page, '/?q=widget', many)
+  await page.locator('#list .prow').nth(50).scrollIntoViewIfNeeded()
+  await page.locator('#list .prow').nth(50).locator('.prow-name a').click()
+  await expect(page).not.toHaveURL(/q=widget/)
+  const arrived = Promise.withResolvers()
+  await page.route('**/data/plugins.json', async route => { await arrived.promise; await route.fallback() })
+  await page.goBack()
+  await expect(page.locator('#list-note')).toHaveText('正在搜索…')
+  // A press of the mouse button without a wheel, touch or key before it.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await page.mouse.click(5, 300)
+  arrived.resolve()
+  await expect(page.locator('#list .prow')).toHaveCount(60)
+  await page.waitForTimeout(400)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('buttons that disappear hand the keyboard on instead of sending it to the page top', async ({ page }) => {
+  // 50 listings of one publisher without a star are hidden as low signal.
+  const bulk = Array.from({ length: 50 }, (_, i) => plugin('dsh-bulk-' + i, { id: 'farm/dsh-bulk-' + i, owner: 'farm', source: 'discovered' }))
+  await openDirectory(page, '/?q=dsh', [...many, ...bulk])
+  const showAll = page.locator('#list-note').getByRole('button', { name: /显示全部/ })
+  await showAll.press('Enter')
+  await expect(page.locator('#listing')).toHaveValue('all')
+  await expect(showAll).toHaveCount(0)
+  await expect(page.locator('#list')).toBeFocused()
+})
+
 test('an empty result offers the way out that actually has results', async ({ page }) => {
   await openDirectory(page, '/?q=widget&category=notify', [plugin('dsh-widget'), plugin('dsh-bell', { category: 'notify' })])
   const empty = page.locator('#list .prow-empty')

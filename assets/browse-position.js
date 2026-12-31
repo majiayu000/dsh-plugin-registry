@@ -6,7 +6,7 @@ export function savedPosition() {
   if (!browse || !(browse.limit > 0)) return null
   const saved = { ...browse, moved: false }
   // 数据还在加载时用户已经自己动了，就不要再把页面拉走。
-  for (const type of ['wheel', 'touchstart', 'keydown']) window.addEventListener(type, () => { saved.moved = true }, { once: true, passive: true })
+  for (const type of ['wheel', 'pointerdown', 'keydown', 'click']) window.addEventListener(type, () => { saved.moved = true }, { once: true, passive: true })
   return saved
 }
 
