@@ -104,9 +104,9 @@ export function avatarMarkup(plugin, { large = false } = {}) {
 }
 
 /** Attributes, the closing bracket and the text of an element that shows one of the registry's own labels. */
-function labelled(label, { english, prerendered }) {
+function labelled(label, { english, prerendered }, before = '') {
   const alternative = prerendered && label.en !== label.zh ? ` data-en="${escapeHtml(label.en)}"` : ''
-  return `${alternative}>${escapeHtml(pick(label, english))}`
+  return `${alternative}>${before}${escapeHtml(pick(label, english))}`
 }
 
 /** A pill whose explanation opens on hover, keyboard focus and tap (assets/plugins.js). */
@@ -185,7 +185,7 @@ export function pluginRowMarkup(plugin, index, options = {}) {
     + `<div class="prow-desc" data-dyn${labelled(descriptionLabel(plugin), options)}</div>`
     + `<div class="prow-signals" data-dyn>${pluginSignals(plugin, options)}</div>`
     + '</div>'
-    + `<div class="prow-meta"><b data-dyn>@${escapeHtml(plugin.owner)}</b><br><span${labelled(categoryLabel(options.categories, plugin.category), options)}</span></div>`
+    + `<div class="prow-meta"${labelled(categoryLabel(options.categories, plugin.category), options, `<b data-dyn>@${escapeHtml(plugin.owner)}</b><br>`)}</div>`
     + `<div class="prow-stars">${STAR}<b>${fmtNumber(plugin.stars)}</b><small${labelled(both(starsLabel(plugin), starsLabel(plugin, true)), options)}</small></div>`
     + `<div class="prow-forks">${plugin.forks == null ? '<b>—</b>' : `${FORK}<b>${fmtNumber(plugin.forks)}</b>`}<small>Forks</small></div>`
     + `<div class="prow-act">${rowAction(plugin, options)}</div>`

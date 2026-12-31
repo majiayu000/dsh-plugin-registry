@@ -31,7 +31,7 @@ test('static rows carry the English text that the browser renders for English re
   const options = { categories, harnessVersion: '0.4.0-rc.2' }
   for (const plugin of registry.plugins) {
     const prerendered = pluginRowMarkup(plugin, 0, { ...options, prerendered: true })
-    const translated = prerendered.replace(/ data-en="([^"]*)">[^<]*/g, '>$1').replace(' data-prerendered-row', '')
+    const translated = prerendered.replace(/ data-en="([^"]*)">((?:<b\b[^>]*>[^<]*<\/b><br>)?)[^<]*/g, '>$2$1').replace(' data-prerendered-row', '')
     assert.equal(translated, pluginRowMarkup(plugin, 0, { ...options, english: true }))
   }
 })
