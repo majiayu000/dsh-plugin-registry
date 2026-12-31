@@ -25,6 +25,10 @@ async function servePluginPage(page, { mode = 'server', locale = 'zh-CN', script
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [LOCALE_KEY, locale])
   await page.route('https://avatars.githubusercontent.com/**', route => route.fulfill({ contentType: 'image/png', body: avatar }))
   await page.route('**/api/track', route => route.fulfill({ status: 204 }))
+  await page.route('**/data/version.json', async route => {
+    await new Promise(resolve => setTimeout(resolve, 400))
+    await route.fulfill({ json: { schemaVersion: 1, generatedAt: new Date(Date.now() - 3.5 * 36e5).toISOString() } })
+  })
   await page.route(`**${ROUTE}`, route => route.fulfill({
     contentType: 'text/html', body: mode === 'shell' ? template : renderPluginPage(template, plugin, 'https://example.com/', record),
   }))
@@ -58,6 +62,9 @@ for (const mode of ['server', 'shell']) {
       await page.goto(ROUTE)
       await settled(page)
       await expect(page.locator('#avatar-slot .has-image')).toHaveCount(1)
+      const header = await page.locator('.topbar').boundingBox()
+      await expect(page.locator('.freshness')).toHaveText(locale === 'en-US' ? 'Data updated 3h ago' : '数据更新于 3 小时前')
+      expect(await page.locator('.topbar').boundingBox()).toEqual(header)
       await page.waitForTimeout(300)
       expect(await page.evaluate(() => window.shifts.reduce((sum, value) => sum + value, 0))).toBeLessThan(0.01)
       await expect(page.locator('#avatar-slot .pavatar')).toHaveCount(1)
@@ -79,6 +86,16 @@ for (const mode of ['server', 'shell']) {
     })
   }
 }
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the header leaves no place for the missing data age', async ({ page }) => {
+    await servePluginPage(page)
+    await page.goto(ROUTE)
+    await expect(page.locator('#plugin-name')).toHaveText('Core Memory')
+    await expect(page.locator('.freshness')).toHaveCSS('display', 'none')
+  })
+})
 
 test('the information bar has no empty cell at any width', async ({ page }) => {
   await servePluginPage(page)

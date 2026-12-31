@@ -4,9 +4,12 @@
 /* Set by public/detail-early.js while the text is about to be replaced; hidden content cannot shift. */
 .detail-pending #detail-root { visibility: hidden; }
 .detail-pending #detail-root h1, .detail-pending #avatar-slot { visibility: visible; }
-/* The unrendered template learns the age of the data from the plugin record; keep its place in the header. */
-.detail-pending .freshness[hidden] { display: inline-block !important; visibility: hidden; }
-.detail-pending .freshness[hidden]::before { content: '数据更新于 00 小时前'; }
+/* A script fills in the age of the data; keep its place in the header, but leave no gap without scripts. */
+@media (scripting: enabled) {
+  .freshness[hidden] { display: inline-block !important; visibility: hidden; }
+  .freshness[hidden]::before { content: '数据更新于 00 小时前'; }
+  .freshness[hidden]:lang(en)::before { content: 'Data updated 00h ago'; }
+}
 .side-card .kv { gap: 14px; }
 .side-card .kv .k { flex: none; }
 .side-card .kv .v { min-width: 0; text-align: right; overflow-wrap: anywhere; }

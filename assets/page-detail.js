@@ -51,8 +51,17 @@ import { loadPluginDocument, pluginIdFromPath, readPluginDocument } from './plug
     });
   }
 
+  /* The time is not part of the page: a new time would change every static page (scripts/render-plugin-page.mjs). */
+  function showDataAge() {
+    fetch('data/version.json', { priority: 'low' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(HR.updateFreshness)
+      .catch(function () { /* The page is complete without the label. */ });
+  }
+
   if (shell) document.getElementById('plugin-name').textContent = english ? 'Loading…' : '正在加载…';
   linkBackToList();
+  showDataAge();
   var data = null;
   if (requested) {
     try {
@@ -88,7 +97,6 @@ import { loadPluginDocument, pluginIdFromPath, readPluginDocument } from './plug
   HR.PUBLISHED = [plugin];
   HR.PENDING = [];
   HR.PLUGINS = [plugin].concat(data.related || []);
-  HR.updateFreshness({ generatedAt: data.generatedAt });
   document.title = detailTitle(plugin, english);
   HR.track(plugin.id, 'view');
 

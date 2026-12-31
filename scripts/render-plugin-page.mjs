@@ -1,7 +1,7 @@
 import { detailTitle } from '../assets/detail-view.js'
 import { categoryName } from '../assets/plugin-markup.js'
 import { pluginRoute } from '../assets/plugin-route.js'
-import { escapeHtml, freshnessMarkup, prerenderPluginDetail } from './prerender-pages.mjs'
+import { escapeHtml, prerenderPluginDetail } from './prerender-pages.mjs'
 
 /** Without an author's description, the known facts still tell same-named plugins apart. */
 function knownFacts(plugin, categories) {
@@ -32,7 +32,12 @@ function deploymentBasePath(template, homepage) {
   return new URL(homepage).pathname
 }
 
-export function renderPluginPage(template, plugin, homepage, { related = [], categories = {}, generatedAt = null, harness = null } = {}) {
+/**
+ * The time of the snapshot is left out on purpose: it would change all static pages
+ * with every sync, and each of them would be uploaded again. assets/page-detail.js
+ * reads it from data/version.json.
+ */
+export function renderPluginPage(template, plugin, homepage, { related = [], categories = {}, harness } = {}) {
   const route = pluginRoute(plugin)
   const canonical = new URL(route, homepage).href
   const title = detailTitle(plugin)
@@ -115,8 +120,7 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
     .replace('<body>', () => `<body data-plugin-id="${escapeHtml(plugin.id)}">`)
     // A bare fragment would resolve against <base>, which is the homepage.
     .replace('href="#main-content"', () => `href="${escapeHtml(route)}#main-content"`)
-    .replace('<span class="freshness" data-freshness hidden></span>', () => freshnessMarkup(generatedAt))
-  const data = JSON.stringify({ schemaVersion: 1, generatedAt, harness, categories, plugin, related }).replace(/</g, '\\u003c')
+  const data = JSON.stringify({ schemaVersion: 1, harness: harness && { version: harness.version }, categories, plugin, related }).replace(/</g, '\\u003c')
   return prerenderPluginDetail(page, plugin, related, categories, harness)
     .replace('</body>', () => `<script id="plugin-data" type="application/json">${data}</script>\n</body>`)
 }

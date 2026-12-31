@@ -56,6 +56,26 @@ test('owners whose paths differ only in letter case stay on the Function', () =>
   assert.deepEqual(prefixes, ['/plugins/kim/', '/plugins/lee/'])
 })
 
+test('a sync that changes one plugin changes one page', async t => {
+  const template = await readFile(new URL('../plugin-detail.html', import.meta.url), 'utf8')
+  const pages = async (minute, stars) => {
+    const distDir = await mkdtemp(join(tmpdir(), 'static-churn-'))
+    t.after(() => rm(distDir, { recursive: true, force: true }))
+    const time = `2026-12-31T00:${minute}:00Z`
+    const plugins = [plugin('acme/popular', stars), plugin('acme/second', 7), plugin('acme/third', 5)]
+    const shards = createDetailShards({ generatedAt: time, harness: { version: '0.4.0', checkedAt: time }, categories: {}, plugins })
+    await writeStaticPluginPages(distDir, { plugins, prefixes: ['/plugins/a'], shards, template, homepage })
+    return Promise.all(plugins.map(item => readFile(join(distDir, pluginRoute(item), 'index.html'), 'utf8')))
+  }
+  const [before, after, grown] = [await pages('10', 23_555), await pages('50', 23_590), await pages('50', 24_010)]
+  assert.deepEqual(after.map((page, index) => page === before[index]), [false, true, true])
+  assert.match(before[1], /popular.*?23k ★/s)
+  assert.match(grown[1], /popular.*?24k ★/s)
+  // assets/page-detail.js fills the label in; without scripts it stays away.
+  assert.match(before[0], /<span class="freshness" data-freshness hidden><\/span>/)
+  assert.doesNotMatch(before.join(), /2026-12-31T00:/)
+})
+
 test('an owner with a name that cannot be deployed stays on the Function', t => {
   const warnings = t.mock.method(console, 'warn', () => {})
   for (const id of ['mallory/tool#index.html', 'mallory/tool#packages/Node_Modules', 'mallory/node_modules', 'mallory/.DS_Store', `mallory/tool#${'x'.repeat(260)}`]) {

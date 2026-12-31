@@ -201,6 +201,15 @@ export function renderStaticPage(page, path, homepage) {
   return page.replace('</head>', () => tags.join('\n') + '\n</head>')
 }
 
+/**
+ * Round down to two digits: 23555 → 23000. Thousands of pages name the same related
+ * plugin, and with the exact number each new star would change all of them.
+ */
+function roundedStars(stars) {
+  const unit = 10 ** Math.max(0, String(stars).length - 2)
+  return Math.floor(stars / unit) * unit
+}
+
 /** Group every plugin's detail record into a fixed set of 256 small buckets. */
 export function createDetailShards(registry) {
   const peersByCategory = new Map()
@@ -217,7 +226,7 @@ export function createDetailShards(registry) {
       .slice(0, limit + 1)
       .filter(peer => peer.id !== plugin.id)
       .slice(0, limit)
-      .map(peer => ({ id: peer.id, name: peer.name, owner: peer.owner, url: peer.url, stars: peer.stars, trustLevel: peer.trustLevel }))
+      .map(peer => ({ id: peer.id, name: peer.name, owner: peer.owner, url: peer.url, stars: roundedStars(peer.stars || 0), trustLevel: peer.trustLevel }))
   }
 
   // Fixed file count; each cold request reads only one small bucket.

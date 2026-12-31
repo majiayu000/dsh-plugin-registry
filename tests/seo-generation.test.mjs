@@ -73,7 +73,6 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
   const dataFile = embedded(page)
   assert.equal((await readdir(join(distDir, 'data'))).includes('plugins'), false)
   assert.equal(dataFile.schemaVersion, 1)
-  assert.equal(dataFile.generatedAt, '2026-08-16T00:00:00.000Z')
   assert.equal(dataFile.plugin.id, 'acme/tools#terminal')
   assert.deepEqual(dataFile.categories, { tools: { zh: '工具', en: 'Tools' } })
   assert.deepEqual(dataFile.related.map(related => related.id), ['acme/toolbox'])
