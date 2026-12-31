@@ -113,6 +113,24 @@ for (const locale of ['zh-CN', 'en-US']) {
   })
 }
 
+test('an accepted submission shows a receipt that says how to follow the review', async ({ page }) => {
+  await openPublish(page, { channel: true })
+  const issueUrl = 'https://github.com/majiayu000/dsh-plugin-registry/issues/7'
+  await page.route('**/api/submissions', route => route.request().method() === 'POST'
+    ? route.fulfill({ status: 201, json: { ok: true, duplicate: false, issueNumber: 7, issueUrl } })
+    : route.fallback())
+  await check(page)
+  await page.locator('#submitter-input').fill('octocat')
+  await page.locator('#summary-input').fill('Exports a session as Markdown for sharing.')
+  await page.locator('#ownership-confirmed').check()
+  await page.locator('#public-review-confirmed').check()
+  await page.locator('#review-submit').click()
+  await expect(page.locator('#receipt-copy')).toContainText('审核工单 #7')
+  await expect(page.locator('#receipt-copy')).toContainText('Subscribe')
+  await expect(page.locator('#receipt-link')).toHaveAttribute('href', issueUrl)
+  await expect(page.locator('#review-fields')).toBeHidden()
+})
+
 test('the policy and publish pages have complete English copy', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('harness-registry-locale', 'en-US'))
   for (const path of ['/policy.html', '/publish.html']) {

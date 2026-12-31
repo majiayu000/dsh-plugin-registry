@@ -21,8 +21,8 @@ export const PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024
 // Report it while there is still time to change the format.
 export const PAGES_WARN_FILE_BYTES = Math.floor(PAGES_MAX_FILE_BYTES * 0.85)
 
-// The repository checker reads id/source, and public snapshot consumers rely
-// on every required field in the published schema. Richer browse and detail data ship separately in the content-addressed
+// Public snapshot consumers rely on every required field in the published
+// schema; the repository checker reads the detail shards instead. Richer browse and detail data ship separately in the content-addressed
 // browse snapshot and the 256 detail shards, both derived from the complete
 // canonical registry. Deriving the projection from the schema keeps it from
 // drifting away from the published contract.

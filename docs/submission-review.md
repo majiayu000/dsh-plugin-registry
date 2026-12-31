@@ -34,7 +34,7 @@ Turnstile Widget 需要允许 `plugin.dshdesk.com`。生产环境不要使用测
 npm run dev:cloudflare
 ```
 
-普通的 `npm run dev` 只启动 Vite 静态前端，因此站内通道会显示“尚未配置”，GitHub 备用提交仍然可用。
+普通的 `npm run dev` 只启动 Vite 静态前端，因此检查完未收录的仓库后，站内通道会显示“站内提交暂时不可用”，GitHub 备用提交仍然可用。
 
 ## 安全边界
 

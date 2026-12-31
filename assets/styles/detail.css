@@ -101,7 +101,7 @@
 .receipt-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--success); color: #fff; font: 600 18px var(--font-mono); }
 .receipt-kicker { color: var(--success); font: 500 9px var(--font-mono); letter-spacing: .12em; }
 .submission-receipt h3 { margin-top: 5px; font-size: 23px; }
-.submission-receipt h3::before { content: none; }
+.repo-checker .submission-receipt h3::before { content: none; }
 .submission-receipt div > p:not(.receipt-kicker) { margin-top: 7px; color: var(--fg-2); font-size: 13px; }
 .submission-receipt a { display: inline-block; margin-top: 12px; color: var(--fg); font: 500 11px var(--font-mono); text-underline-offset: 3px; }
 .submission-receipt a:hover { color: var(--blue); }
