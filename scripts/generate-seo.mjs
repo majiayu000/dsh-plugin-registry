@@ -132,17 +132,22 @@ async function inlinePageStyles(page, distDir) {
   return page.replace(match[0], `<style data-critical-css>${stylesheet.replace(/<\/style/gi, '<\\/style')}</style>`)
 }
 
-async function deferPageModule(page, distDir) {
+/**
+ * Start the page module from assets/browse-loader.js, which first records early
+ * clicks. Vite lists every module the page imports as a preload; the loader
+ * inserts those after the first paint instead of competing with it.
+ */
+export async function deferPageModule(page, distDir) {
   const match = page.match(/<script type="module"(?:\s+crossorigin)?\s+src="([^"]+)"><\/script>/)
   if (!match) return page
-  const moduleUrl = match[1]
-  const loader = `(function(){var started=false;function start(){if(started)return;started=true;document.documentElement.dataset.enhancementBoot="ready";var script=document.createElement("script");script.type="module";script.src=${JSON.stringify(moduleUrl)};script.onerror=function(){document.documentElement.dataset.registryHydration="failed";var note=document.getElementById("list-note");if(note)note.textContent="插件交互暂时无法加载；当前列表仍可浏览。"};document.head.appendChild(script)}["pointerdown","keydown","focusin"].forEach(function(type){addEventListener(type,start,{once:true,capture:true})});addEventListener("load",function(){setTimeout(start,100)},{once:true})})();`
-  const digest = createHash('sha256').update(loader).digest('hex').slice(0, 12)
-  const filename = `browse-loader-${digest}.js`
+  const preloads = [...page.matchAll(/<link rel="modulepreload"[^>]*\shref="([^"]+)"[^>]*>/g)].map(([, href]) => href)
+  const loader = await readFile(new URL('../assets/browse-loader.js', import.meta.url), 'utf8')
+  const filename = `browse-loader-${createHash('sha256').update(loader).digest('hex').slice(0, 12)}.js`
   await writeFile(join(distDir, 'assets', filename), loader)
   return page
-    .replace(match[0], `<script defer src="/assets/${filename}"></script>`)
-    .replace(/\s*<link rel="modulepreload"[^>]+>\n?/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]+>\n?/g, '\n')
+    .replace(match[0], '')
+    .replace('<title>', `<script async src="/assets/${filename}" data-module="${match[1]}" data-preload="${preloads.join(' ')}"></script>\n<title>`)
 }
 
 export function renderStaticPage(page, path, homepage) {

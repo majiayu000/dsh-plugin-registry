@@ -167,11 +167,14 @@
 .pavatar-fallback { position: relative; z-index: 0; }
 .pavatar img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 180ms var(--ease-standard), transform 240ms var(--ease-standard); }
 .pavatar.has-image img { opacity: 1; }
+.pavatar.has-image .pavatar-fallback { visibility: hidden; }
 .pavatar.has-image { background: var(--surface); box-shadow: var(--elev-ring); }
 .prow:hover .pavatar img { transform: scale(1.04); }
 
 /* ---------- 插件列表行 ---------- */
-.plist { border-top: 1px solid var(--border-soft); margin-top: 0; }
+.plist { border-top: 1px solid var(--border-soft); margin-top: 0; transition: opacity var(--motion-fast) var(--ease-standard); }
+.plist[aria-busy="true"] { opacity: .45; }
+[data-install-plugin][aria-busy="true"], .load-more-wrap [aria-busy="true"] { opacity: .5; cursor: progress; }
 .prow {
   display: grid;
   grid-template-columns: 48px 40px minmax(0, 1fr) 150px 92px 82px 116px;
