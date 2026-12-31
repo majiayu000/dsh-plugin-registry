@@ -1,4 +1,5 @@
 export const GITHUB_API = 'https://api.github.com'
+export const GITHUB_GRAPHQL = `${GITHUB_API}/graphql`
 export const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 const USER_AGENT = 'harness-registry-sync'
 
@@ -77,9 +78,18 @@ export function rateLimitWaitMs(response, retry) {
   return clamp(RATE_LIMIT_BASE_WAIT_MS * 2 ** retry)
 }
 
-// GraphQL reports a spent quota as HTTP 200 with this error type instead of 403.
-function isGraphqlRateLimit(body) {
-  return Array.isArray(body?.errors) && body.errors.some(error => error?.type === 'RATE_LIMITED' || error?.type === 'RATE_LIMIT')
+/**
+ * GraphQL can report a limit as HTTP 200: as a typed error, or for a secondary
+ * limit as nothing but a message. Any other answer without data or errors is a
+ * failure too. Read as a result, it would mean that no repository exists.
+ */
+function isGraphqlRateLimit(body, url) {
+  const errors = Array.isArray(body?.errors) ? body.errors : []
+  if (errors.some(error => error?.type === 'RATE_LIMITED' || error?.type === 'RATE_LIMIT')) return true
+  if (body?.data) return false
+  if ([body, ...errors].some(part => /rate limit/i.test(part?.message))) return true
+  if (errors.length) return false
+  throw new Error(`GitHub GraphQL answered without data: ${url}${body?.message ? ` (${body.message})` : ''}`)
 }
 
 async function readJson(response, url) {
@@ -95,24 +105,24 @@ async function readJson(response, url) {
   }
 }
 
-export async function fetchJson(url, options = {}) {
+export async function fetchJson(url, { fetchImpl = fetch, sleep: pause = sleep, timeoutMs = 30_000, ...options } = {}) {
   const github = new URL(url).origin === GITHUB_API
   let transientAttempt = 0
   let rateLimitRetry = 0
   for (;;) {
     try {
-      const response = await fetch(url, {
+      const response = await fetchImpl(url, {
         ...options,
         // Community discovery uses the same retry policy, never GitHub credentials.
         headers: {
           ...(github ? headers : { accept: 'application/json', 'user-agent': USER_AGENT }),
           ...options.headers,
         },
-        signal: options.signal || AbortSignal.timeout(30_000),
+        signal: options.signal || AbortSignal.timeout(timeoutMs),
       })
       if (response.ok) {
         const body = await readJson(response, url)
-        if (!github || !isGraphqlRateLimit(body)) return body
+        if (url !== GITHUB_GRAPHQL || !isGraphqlRateLimit(body, url)) return body
       } else if (response.status !== 403 && response.status !== 429) {
         throw new Error(`${response.status} ${response.statusText}: ${url}`)
       }
@@ -127,13 +137,13 @@ export async function fetchJson(url, options = {}) {
       console.warn(
         `GitHub rate limit (${status}); waiting ${Math.round(wait / 1_000)}s before retry ${rateLimitRetry}/${RATE_LIMIT_RETRIES}: ${url}`,
       )
-      await sleep(wait)
+      await pause(wait)
     } catch (error) {
       if (error?.retryable === false) throw error
       transientAttempt += 1
       if (transientAttempt >= TRANSIENT_ATTEMPTS) throw error
       console.warn(`GitHub request failed; retrying (${transientAttempt}/${TRANSIENT_ATTEMPTS}): ${error.message}`)
-      await sleep(2_000 * transientAttempt)
+      await pause(2_000 * transientAttempt)
     }
   }
 }

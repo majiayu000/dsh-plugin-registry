@@ -6,6 +6,7 @@ import { parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index'
 import { parseInstallCommand, githubSpecIsPinned } from '../assets/install-command.js'
 import { validateBundleManifest } from '../assets/bundle-manifest.js'
 import { bundleDirectoryFromUrl, parseGithubRepositoryUrl } from './registry-core.mjs'
+import { fetchJson, GITHUB_GRAPHQL } from './github-fetch.mjs'
 import { formatSnapshot } from './snapshot-format.mjs'
 
 const INDEX_URL = 'https://plugin.dshdesk.com/data/plugin-index.json'
@@ -39,6 +40,8 @@ export function dshRange(manifest) {
       .flatMap(([name, range]) => /^@deepseek-ai\/dsh(?:-|$)/u.test(name) && typeof range === 'string' && !current.has(range) ? [range] : [])
   const used = [...new Set(ranges.map(range => range.trim()))].filter(range => range !== '*')
   if (used.length === 0) return undefined
+  // Combining thousands of ranges takes minutes; no real package declares more than a few.
+  if (used.join().length > 4_096) return new Error('DSH ranges are too long')
   let combinations = [[]]
   for (const range of used) {
     if (range === '' || range.startsWith('workspace:') || semver.validRange(range) === null) {
@@ -117,41 +120,6 @@ function previousEntries(previous) {
   return entries
 }
 
-const REQUEST_ATTEMPTS = 3
-const RETRY_AFTER_MAX_MS = 120_000
-const pause = ms => new Promise(resolvePromise => setTimeout(resolvePromise, ms))
-
-/* This step runs after a ~50-minute sync, so one gateway error must not discard the run.
-   Retry transport failures, 5xx and rate-limit answers a bounded number of times; a request
-   GitHub rejects outright, or one that keeps failing, still aborts and keeps the old index. */
-async function requestMetadata(query, fetchImpl, token, sleep) {
-  for (let attempt = 1; ; attempt++) {
-    let response
-    let failure
-    try {
-      response = await fetchImpl('https://api.github.com/graphql', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ query }),
-        signal: AbortSignal.timeout(60_000),
-      })
-      if (response.ok) return await response.json()
-    } catch (error) {
-      // Network error, timeout, or an empty/truncated body behind a 200.
-      response = undefined
-      failure = error
-    }
-    if (response) {
-      failure = new Error(`GitHub index metadata request failed (HTTP ${response.status})`)
-      if (response.status !== 403 && response.status !== 429 && response.status < 500) throw failure
-    }
-    if (attempt >= REQUEST_ATTEMPTS) throw failure
-    const retryAfter = Number(response?.headers?.get?.('retry-after'))
-    console.warn(`Retrying index metadata request (${attempt}/${REQUEST_ATTEMPTS}): ${failure.message}`)
-    await sleep(retryAfter > 0 ? Math.min(retryAfter * 1_000, RETRY_AFTER_MAX_MS) : 2_000 * attempt)
-  }
-}
-
 async function fetchBatch(batch, fetchImpl, token, sleep) {
   const fields = batch.map((item, index) => {
     const [owner, name] = item.fullName.split('/')
@@ -161,7 +129,13 @@ async function fetchBatch(batch, fetchImpl, token, sleep) {
       manifest: object(expression: ${JSON.stringify(file)}) { ... on Blob { text } }
     }`
   })
-  const payload = await requestMetadata(`query { ${fields.join('\n')} }`, fetchImpl, token, sleep)
+  // This step runs after a ~50-minute sync, so it waits for limits and retries like the sync does.
+  const payload = await fetchJson(GITHUB_GRAPHQL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ query: `query { ${fields.join('\n')} }` }),
+    timeoutMs: 60_000, fetchImpl, sleep,
+  })
   const absent = new Set()
   for (const error of payload.errors || []) {
     const alias = error.path?.[0]
@@ -201,7 +175,7 @@ async function fetchBatch(batch, fetchImpl, token, sleep) {
 }
 
 /** Export only the snapshot's verified Web Git targets; no package code is installed or executed. */
-export async function exportPluginIndex({ snapshot, previous, fetchImpl = fetch, token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN, sleep = pause } = {}) {
+export async function exportPluginIndex({ snapshot, previous, fetchImpl = fetch, token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN, sleep } = {}) {
   if (!Array.isArray(snapshot?.plugins)) throw new Error('Registry snapshot must contain plugins')
   const stats = { input: snapshot.plugins.length, eligible: 0, cached: 0, fetched: 0, exported: 0, skipped: {} }
   const skip = reason => { stats.skipped[reason] = (stats.skipped[reason] || 0) + 1 }

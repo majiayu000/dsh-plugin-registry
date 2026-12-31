@@ -21,13 +21,13 @@ test('GitHub requests retry when reading a successful response body is terminate
     }
     return {
       ok: true,
-      json: async () => ({ recovered: true }),
+      json: async () => ({ data: { recovered: true } }),
     }
   }
   console.warn = () => {}
 
   try {
-    assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { recovered: true })
+    assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { data: { recovered: true } })
     assert.equal(calls, 2)
   } finally {
     globalThis.fetch = originalFetch
@@ -50,13 +50,13 @@ test('GitHub requests retry when a successful response body is empty or truncate
     }
     return {
       ok: true,
-      json: async () => ({ recovered: true }),
+      json: async () => ({ data: { recovered: true } }),
     }
   }
   console.warn = () => {}
 
   try {
-    assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { recovered: true })
+    assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { data: { recovered: true } })
     assert.equal(calls, 2)
   } finally {
     globalThis.fetch = originalFetch
@@ -143,12 +143,12 @@ test('GitHub requests retry a secondary rate limit instead of failing the sync',
         headers: headersOf({ 'retry-after': '1', 'x-ratelimit-remaining': '4966' }),
       }
     }
-    return { ok: true, json: async () => ({ recovered: true }) }
+    return { ok: true, json: async () => ({ data: { recovered: true } }) }
   }
   console.warn = () => {}
 
   try {
-    assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { recovered: true })
+    assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { data: { recovered: true } })
     assert.equal(calls, 2)
   } finally {
     globalThis.fetch = originalFetch
@@ -199,9 +199,9 @@ function mockRequests(t, responses) {
 test('a spent quota is retried once at its reset instead of every two minutes', async t => {
   const { waits, calls } = mockRequests(t, [
     { ok: false, status: 403, statusText: 'Forbidden', headers: quotaSpent(20) },
-    { ok: true, json: async () => ({ recovered: true }) },
+    { ok: true, json: async () => ({ data: { recovered: true } }) },
   ])
-  assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { recovered: true })
+  assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { data: { recovered: true } })
   assert.equal(calls(), 2)
   assert.ok(waits[0] > 19 * 60_000 && waits[0] <= 21 * 60_000, `waited ${waits[0]} ms`)
 })
@@ -220,6 +220,32 @@ test('a GraphQL quota error sent as HTTP 200 is retried, and other GraphQL error
   assert.deepEqual(await fetchJson('https://api.github.com/graphql'), partial)
   assert.equal(calls(), 2)
   assert.deepEqual(waits, [3_000])
+})
+
+const secondaryLimit = { message: 'You have exceeded a secondary rate limit. Please wait a few minutes before you try again.' }
+
+test('a limit sent as HTTP 200 with only a message waits as retry-after says and never becomes a result', async t => {
+  const reply = body => ({ ok: true, status: 200, headers: headersOf({ 'retry-after': '60' }), json: async () => body })
+  const once = mockRequests(t, [reply(secondaryLimit), reply({ data: null, errors: [secondaryLimit] }), reply({ data: { r0: null } })])
+  assert.deepEqual(await fetchJson('https://api.github.com/graphql'), { data: { r0: null } })
+  assert.deepEqual(once.waits, [60_000, 60_000])
+  t.mock.restoreAll()
+
+  const always = mockRequests(t, [reply(secondaryLimit)])
+  await assert.rejects(fetchJson('https://api.github.com/graphql'), /429 GraphQL rate limit/)
+  assert.equal(always.calls(), 6)
+})
+
+test('a GraphQL answer without data and errors fails after three attempts', async t => {
+  for (const body of [{}, null, { data: null }, { message: 'Something went wrong' }]) {
+    const { calls } = mockRequests(t, [{ ok: true, status: 200, json: async () => body }])
+    await assert.rejects(fetchJson('https://api.github.com/graphql'), /GitHub GraphQL answered without data/)
+    assert.equal(calls(), 3)
+    t.mock.restoreAll()
+  }
+  // Only GraphQL wraps its answers.
+  mockRequests(t, [{ ok: true, status: 200, json: async () => ({ items: [] }) }])
+  assert.deepEqual(await fetchJson('https://api.github.com/search/repositories?q=x'), { items: [] })
 })
 
 test('parallel requests waiting for the same reset use the wait budget once', () => {

@@ -140,6 +140,9 @@ test('official DSH range semantics keep explicit precedence, workspace peers and
   assert.equal(semver.satisfies('0.2.0', range, { includePrerelease: true }), false)
   assert.ok(dshRange({ peerDependencies: { '@deepseek-ai/dsh': '^1.0.0', '@deepseek-ai/dsh-ui': '^2.0.0' } }) instanceof Error)
   assert.ok(dshRange({ engines: { dsh: 'workspace:^0.2.0' } }) instanceof Error)
+  // Without a limit this manifest keeps the export busy for minutes.
+  const peers = Object.fromEntries(Array.from({ length: 12_000 }, (_, i) => [`@deepseek-ai/dsh-${i}`, `>=0.0.${i}`]))
+  assert.match(dshRange({ peerDependencies: peers }).message, /too long/)
 })
 
 test('missing/invalid version, invalid engines and changed package identity are skipped, never inferred', async () => {
@@ -187,8 +190,8 @@ test('GraphQL absent objects are skipped; unknown failures and incomplete data a
   ]) await assert.rejects(generate(undefined, undefined, { fetchImpl }))
 })
 
-test('transient GitHub failures are retried with bounded backoff; rejected requests and spent attempts still abort', async () => {
-  const status = (code, headers = {}) => () => ({ ok: false, status: code, headers: { get: name => headers[name] ?? null } })
+test('transient GitHub failures are retried with bounded backoff; spent attempts still abort', async () => {
+  const status = (code, headers = {}) => () => ({ ok: false, status: code, statusText: 'Bad Gateway', headers: { get: name => headers[name] ?? null } })
   async function attempt(failures) {
     const waits = []
     let calls = 0
@@ -210,8 +213,12 @@ test('transient GitHub failures are retried with bounded backoff; rejected reque
     assert.deepEqual(await attempt([() => ({ ok: true, json: async () => { throw new SyntaxError('Unexpected end of JSON input') } })]), { exported: 1, calls: 2, waits: [2000] })
     assert.deepEqual(await attempt([status(429, { 'retry-after': '7' })]), { exported: 1, calls: 2, waits: [7000] })
     assert.deepEqual(await attempt([status(403, { 'retry-after': '3600' })]), { exported: 1, calls: 2, waits: [120000] })
-    assert.deepEqual(await attempt([status(502), status(502), status(502)]), { error: 'GitHub index metadata request failed (HTTP 502)', calls: 3, waits: [2000, 4000] })
-    assert.deepEqual(await attempt([status(401)]), { error: 'GitHub index metadata request failed (HTTP 401)', calls: 1, waits: [] })
+    assert.deepEqual(await attempt([status(502), status(502), status(502)]), { error: '502 Bad Gateway: https://api.github.com/graphql', calls: 3, waits: [2000, 4000] })
+    // Limits that GraphQL reports as HTTP 200, one of them without data or errors.
+    const answer = body => () => ({ ok: true, headers: { get: name => name === 'retry-after' ? '9' : null }, json: async () => body })
+    assert.deepEqual(await attempt([answer({ errors: [{ type: 'RATE_LIMITED' }] })]), { exported: 1, calls: 2, waits: [9000] })
+    assert.deepEqual(await attempt([answer({ message: 'You have exceeded a secondary rate limit.' })]), { exported: 1, calls: 2, waits: [9000] })
+    assert.deepEqual(await attempt([answer({})]), { exported: 1, calls: 2, waits: [2000] })
   } finally { console.warn = warn }
 })
 
@@ -241,14 +248,15 @@ test('a failed metadata request stops the remaining batches instead of draining 
   const answer = github()
   let calls = 0
   const fetchImpl = async (...args) => {
-    // Ten batches for four workers: the first request is rejected outright, three more are in flight.
-    if (++calls === 1) return { ok: false, status: 401, headers: { get: () => null } }
+    // Ten batches for four workers: every attempt for the first batch fails while three others are in flight.
+    calls += 1
+    if (args[1].body.includes('\\"repo0\\"')) return { ok: false, status: 401, statusText: 'Unauthorized', headers: { get: () => null } }
     await new Promise(resolve => setTimeout(resolve, 5))
     return answer(...args)
   }
-  await assert.rejects(generate(plugins, undefined, { fetchImpl }), /HTTP 401/)
+  await assert.rejects(generate(plugins, undefined, { fetchImpl }), /401 Unauthorized/)
   await new Promise(resolve => setTimeout(resolve, 200))
-  assert.equal(calls, 4)
+  assert.equal(calls, 6)
 })
 
 test('failed refresh leaves the old artifact byte-for-byte intact; successful refresh is parseable', async () => {
