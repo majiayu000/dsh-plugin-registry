@@ -122,6 +122,8 @@ const STATIC_PAGES = [
   { file: 'dashboard.html', path: 'dashboard' },
 ]
 
+const SOCIAL_IMAGE = 'og-image.png' // public/og-image.png, 1200 x 630
+
 async function inlinePageStyles(page, distDir) {
   const match = page.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>/)
   if (!match) return page
@@ -148,21 +150,24 @@ export function renderStaticPage(page, path, homepage) {
   const title = page.match(/<title>([^<]*)<\/title>/)?.[1]
   if (!title) throw new Error(`Static page ${canonical} is missing a <title> element for SEO tags.`)
   const description = page.match(/<meta name="description" content="([^"]*)" ?\/>/)?.[1]
-  const icon = page.match(/<link rel="icon" href="([^"]+)"[^>]*>/)?.[1]
+  const image = escapeHtml(new URL(SOCIAL_IMAGE, homepage).href)
   const tags = [
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     '<meta property="og:type" content="website" />',
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     description ? `<meta property="og:description" content="${escapeHtml(description)}" />` : '',
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
-    icon ? `<meta property="og:image" content="${escapeHtml(new URL(icon, canonical).href)}" />` : '',
+    `<meta property="og:image" content="${image}" />`,
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="DeepSeek Harness 插件目录" />',
     '<meta property="og:site_name" content="DeepSeek Harness Plugin Registry" />',
     '<meta property="og:locale" content="zh_CN" />',
     '<meta property="og:locale:alternate" content="en_US" />',
-    '<meta name="twitter:card" content="summary" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     description ? `<meta name="twitter:description" content="${escapeHtml(description)}" />` : '',
-    icon ? `<meta name="twitter:image" content="${escapeHtml(new URL(icon, canonical).href)}" />` : '',
+    `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebPage',
