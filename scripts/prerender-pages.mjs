@@ -1,7 +1,5 @@
-import { createHash } from 'node:crypto'
 import { pluginRoute } from '../assets/plugin-route.js'
 import { rankPlugins } from '../assets/registry-ranking.js'
-import { toBrowseDocument } from '../assets/browse-snapshot.js'
 import { partitionListing, totalRepositoryStars } from '../assets/listing-quality.js'
 
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'
@@ -144,47 +142,7 @@ function freshnessMarkup(generatedAt) {
   return `<span class="freshness${stale}" data-freshness title="快照生成时间：${escapeHtml(generatedAt)}">${escapeHtml(freshnessLabel(generatedAt))}</span>`
 }
 
-export function createBrowseSnapshot(registry, { maxBytes = 25 * 1024 * 1024, partBytes = 12 * 1024 * 1024 } = {}) {
-  const doc = toBrowseDocument(registry)
-  const snapshot = text => {
-    const digest = createHash('sha256').update(text).digest('hex').slice(0, 12)
-    return { filename: `browse-${digest}.json`, text }
-  }
-  const text = JSON.stringify(doc)
-  if (Buffer.byteLength(text) <= maxBytes) return snapshot(text)
-
-  // Each part is a JSON array. Account for brackets, commas and UTF-8 bytes.
-  const target = Math.min(partBytes, maxBytes)
-  const parts = []
-  let rows = []
-  let bytes = 2
-  const flush = () => {
-    if (!rows.length) return
-    const text = '[' + rows.join(',') + ']'
-    const digest = createHash('sha256').update(text).digest('hex')
-    parts.push({ filename: `browse-part-${digest}.json`, text, count: rows.length })
-    rows = []
-    bytes = 2
-  }
-  for (const row of doc.plugins) {
-    const encoded = JSON.stringify(row)
-    const width = Buffer.byteLength(encoded)
-    if (width + 2 > maxBytes) throw new Error('A browse row exceeds the Pages file size limit')
-    if (rows.length && bytes + 1 + width > target) flush()
-    bytes += width + (rows.length ? 1 : 0)
-    rows.push(encoded)
-  }
-  flush()
-
-  const manifest = JSON.stringify({
-    ...doc, schemaVersion: 2, plugins: undefined, count: doc.plugins.length,
-    parts: parts.map(({ filename, count }) => ({ filename, count })),
-  })
-  if (Buffer.byteLength(manifest) > maxBytes) throw new Error('The browse manifest exceeds the Pages file size limit')
-  return { ...snapshot(manifest), parts }
-}
-
-export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
+export function prerenderRegistryHome(template, registry, browseUrl, homepage, viewsUrl = '') {
   // 首页默认列表与浏览端一致：隐藏低信号条目，统计只计默认列表。
   const listing = partitionListing(registry.plugins || [])
   const summary = registrySummary(registry, listing.standard)
@@ -220,6 +178,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
   let page = addHtmlAttributes(template, {
     'data-registry-prerendered': 'true',
     'data-registry-src': browseUrl,
+    ...(viewsUrl && { 'data-registry-views': viewsUrl }),
     'data-generated-at': registry.generatedAt || '',
   })
   page = page.replace(/<span class="freshness" data-freshness hidden><\/span>/, freshnessMarkup(registry.generatedAt))

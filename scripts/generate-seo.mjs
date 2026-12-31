@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
+import { createBrowseSnapshot, createBrowseViews } from './browse-files.mjs'
 import {
-  createBrowseSnapshot,
   escapeHtml,
   prerenderDashboard,
   prerenderRegistryHome,
@@ -238,13 +238,13 @@ export async function generateSeoFiles({
   const indexText = indexSource === null ? null : JSON.stringify(compactPluginIndex(JSON.parse(indexSource)))
   const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
   const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
+  const browseViews = createBrowseViews(registry)
   await mkdir(join(distDir, 'data'), { recursive: true })
   const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
   const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
-  for (const part of browseSnapshot.parts || []) {
-    await writeFile(join(distDir, 'data', part.filename), part.text)
+  for (const { filename, text } of [...(browseSnapshot.parts || []), ...browseViews.files, browseSnapshot]) {
+    await writeFile(join(distDir, 'data', filename), text)
   }
-  await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
 
   let staticPageCount = 0
   for (const { file, path } of STATIC_PAGES) {
@@ -256,7 +256,7 @@ export async function generateSeoFiles({
     if (page === null) continue
     let rendered = renderStaticPage(page, path, homepage)
     if (file === 'index.html') {
-      rendered = prerenderRegistryHome(rendered, registry, `data/${browseSnapshot.filename}`, homepage)
+      rendered = prerenderRegistryHome(rendered, registry, `data/${browseSnapshot.filename}`, homepage, `data/${browseViews.prefix}`)
     } else if (file === 'dashboard.html') {
       rendered = prerenderDashboard(rendered, registry)
     }

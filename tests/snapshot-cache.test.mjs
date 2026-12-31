@@ -52,7 +52,6 @@ const stalePending = {
 function installBrowserGlobals(fetchImpl) {
   const buckets = new Map()
   globalThis.window = globalThis
-  globalThis.HR_DEFER_REGISTRY = true
   globalThis.document = {
     baseURI: 'https://plugin.dshdesk.com/',
     documentElement: { classList: { add() {}, remove() {}, toggle() {} } },

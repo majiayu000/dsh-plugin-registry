@@ -1,6 +1,6 @@
 /*
  * 低信号条目：默认浏览列表隐藏、但仍保留在快照、详情页与「全部条目」筛选中的可安装插件。
- * 只用快照已有字段在浏览端/构建端计算，不改快照结构、不增加部署文件体积。
+ * 只用快照已有字段在构建端计算；浏览快照带上结果，没有结果的数据在浏览端现算。
  * 阈值集中在 LISTING_QUALITY_CONFIG，依据见 docs/registry-governance.md。
  */
 export const LISTING_QUALITY_CONFIG = {
@@ -102,9 +102,15 @@ export function classifyLowSignal(plugins, config = LISTING_QUALITY_CONFIG) {
   return reasons
 }
 
+// 浏览快照不带 commit，构建时已把判定结果写进每个条目的 lowSignal（正常条目为 null）。
+function recordedReasons(plugins) {
+  if (plugins[0]?.lowSignal === undefined) return null
+  return new Map(plugins.filter(plugin => plugin.lowSignal).map(plugin => [String(plugin.id || '').toLowerCase(), plugin.lowSignal]))
+}
+
 /* 默认列表：去掉低信号条目后的已收录插件。 */
 export function partitionListing(plugins, config = LISTING_QUALITY_CONFIG) {
-  const reasons = classifyLowSignal(plugins, config)
+  const reasons = recordedReasons(plugins) || classifyLowSignal(plugins, config)
   const standard = []
   const lowSignal = []
   for (const plugin of plugins) (reasons.has(String(plugin.id || '').toLowerCase()) ? lowSignal : standard).push(plugin)

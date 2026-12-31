@@ -5,7 +5,7 @@ import { loadPluginDocument } from './plugin-detail.js'
 import { pluginRoute } from './plugin-route.js'
 import { computeRankingScore } from './registry-ranking.js'
 import { trackPluginEvent } from './track.js'
-import { loadBrowseDocument, fromBrowseDocument } from './browse-snapshot.js'
+import { loadBrowseRegistry } from './browse-snapshot.js'
 import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
 
 (function () {
@@ -477,8 +477,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     options = options || {};
     var browseUrl = options.url || (document.documentElement.dataset && document.documentElement.dataset.registrySrc) || '';
     if (browseUrl) {
-      var browse = await loadBrowseDocument(new URL(browseUrl, document.baseURI));
-      return applyRegistry(fromBrowseDocument(browse), { pendingReview: [] });
+      return applyRegistry(await loadBrowseRegistry(new URL(browseUrl, document.baseURI)), { pendingReview: [] });
     }
     var version = await currentSnapshotVersion();
     if (version) {
@@ -538,8 +537,6 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
     });
     return HR.ready;
   }
-  /* 页面可在 import 本模块前设置 HR_DEFER_REGISTRY（详情页先取单插件小数据，缺失时再全量加载） */
+  /* 本模块不主动取数据：首页等第一次操作，详情页先取单插件小数据。 */
   HR.startRegistryLoad = startRegistryLoad;
-  if (window.HR_DEFER_REGISTRY) HR.ready = null;
-  else startRegistryLoad();
 })();

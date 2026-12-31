@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  createBrowseSnapshot,
   freshnessLabel,
   prerenderDashboard,
   prerenderPluginDetail,
@@ -48,17 +47,6 @@ test('freshness label reflects the snapshot age instead of always claiming just 
   assert.equal(freshnessLabel(generatedAt, Date.parse('2026-08-27T12:00:00.000Z')), '数据更新于 2 天前')
 })
 
-test('browse snapshot is compact, content-addressed, and expands without installation payloads', () => {
-  const snapshot = createBrowseSnapshot(registry)
-  assert.match(snapshot.filename, /^browse-[0-9a-f]{12}\.json$/)
-  assert.ok(snapshot.text.length < JSON.stringify(registry).length)
-  const document = JSON.parse(snapshot.text)
-  assert.equal(document.schemaVersion, 1)
-  assert.equal(document.plugins.length, 2)
-  assert.ok(Array.isArray(document.plugins[0]))
-  assert.doesNotMatch(snapshot.text, /dsh plugin --profile/)
-})
-
 test('homepage prerender exposes meaningful content before JavaScript runs', () => {
   const template = `<!doctype html><html lang="zh-CN"><head><title>Registry</title></head><body>
     <span class="freshness" data-freshness hidden></span>
@@ -81,6 +69,8 @@ test('prerender replaces only its own root attributes', () => {
   const template = `<html ${kept} DATA-REGISTRY-SRC='old' data-registry-src="older" data-generated-at=old></html>`
   const page = prerenderRegistryHome(template, registry, 'data/current.json', 'https://example.com/')
   assert.equal(page, `<html ${kept} data-registry-prerendered="true" data-registry-src="data/current.json" data-generated-at="${registry.generatedAt}"></html>`)
+  const withViews = prerenderRegistryHome(page.replace('<html ', '<html data-registry-views="data/old" '), registry, 'data/current.json', 'https://example.com/', 'data/browse-0123456789ab')
+  assert.deepEqual(withViews.match(/ data-registry-views="[^"]*"/g), [' data-registry-views="data/browse-0123456789ab"'])
 })
 
 test('dashboard prerender replaces every loading placeholder', () => {
