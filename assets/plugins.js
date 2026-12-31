@@ -1,6 +1,7 @@
 /* Harness Registry — real registry loader and shared render helpers */
 import { writeClipboardText } from './clipboard.js'
 import { hasDshCandidateContext } from './candidate-relevance.js'
+import { loadPluginDocument } from './plugin-detail.js'
 import { pluginRoute } from './plugin-route.js'
 import { computeRankingScore } from './registry-ranking.js'
 import { trackPluginEvent } from './track.js'
@@ -259,10 +260,8 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
   }
 
   async function loadPluginDetail(pluginId) {
-    var response = await fetch('api/' + pluginRoute({ id: pluginId }));
-    if (!response.ok) throw new Error('Plugin detail HTTP ' + response.status);
-    var detailDocument = await response.json();
-    if (detailDocument?.plugin?.id?.toLowerCase() !== pluginId.toLowerCase()) throw new Error('Invalid plugin detail document');
+    var detailDocument = await loadPluginDocument(pluginId);
+    if (!detailDocument) throw new Error('Plugin detail not found: ' + pluginId);
     return detailDocument.plugin;
   }
 

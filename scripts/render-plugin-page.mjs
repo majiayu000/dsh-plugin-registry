@@ -82,6 +82,8 @@ export function renderPluginPage(template, plugin, homepage, { related = [], cat
   }).replace(/</g, '\\u003c')
 
   const page = template
+    // The template's own base serves the unrendered fallback; this page sets its own.
+    .replace(/<base [^>]*>\n?/, '')
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, () => `<meta name="description" content="${escapeHtml(description)}" />`)
     .replace('</head>', () => [
