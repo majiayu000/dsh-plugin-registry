@@ -14,6 +14,7 @@ import {
   prerenderRegistryHome,
 } from './prerender-pages.mjs'
 import { createSitemapFiles } from './sitemap.mjs'
+import { redirectsWithStaticPrefixes, selectStaticPrefixes, writeStaticPluginPages } from './static-plugin-pages.mjs'
 
 export { pluginRoute } from '../assets/plugin-route.js'
 
@@ -22,6 +23,10 @@ export const PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024
 // An asset with no fallback stops every deployment once it crosses the ceiling.
 // Report it while there is still time to change the format.
 export const PAGES_WARN_FILE_BYTES = Math.floor(PAGES_MAX_FILE_BYTES * 0.85)
+// The Free plan also limits the number of files. Static plugin pages take what the
+// other files leave, minus a reserve, so catalog growth cannot reach the ceiling.
+export const PAGES_MAX_FILES = 20_000
+const PAGES_RESERVED_FILES = 1_000
 
 // Public snapshot consumers rely on every required field in the published
 // schema; the repository checker reads the detail shards instead. Richer browse and detail data ship separately in the content-addressed
@@ -47,14 +52,21 @@ export function createDeploymentRegistry(registry) {
   }
 }
 
+async function listFiles(distDir) {
+  return (await readdir(distDir, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())
+}
+
 // wrangler aborts the whole upload when any single file is over the limit, and by
 // then a scheduled sync may already have pushed its snapshot commit. Scan all
 // output files even when a snapshot uses a compact or partitioned representation.
-async function assertPagesFileSizes(distDir) {
+async function assertPagesLimits(distDir) {
   const oversized = []
   const approaching = []
-  for (const entry of await readdir(distDir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile()) continue
+  const files = await listFiles(distDir)
+  if (files.length > PAGES_MAX_FILES) {
+    throw new Error(`The build has ${files.length} files; Cloudflare Pages allows at most ${PAGES_MAX_FILES}.`)
+  }
+  for (const entry of files) {
     const path = join(entry.parentPath, entry.name)
     const { size } = await stat(path)
     const name = relative(distDir, path).split(sep).join('/')
@@ -238,6 +250,19 @@ export function createRepositoryShards(registry) {
   return shards
 }
 
+/** Deploy as many plugin pages as files as the Free plan holds; a Function renders the others. */
+async function generateStaticPluginPages(distDir, { plugins, shards, homepage }) {
+  await rm(join(distDir, 'plugins'), { recursive: true, force: true })
+  const template = await readFile(join(distDir, 'plugin-detail.html'), 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  if (template === null) return { prefixes: [], count: 0 }
+  const maxPages = Math.max(0, PAGES_MAX_FILES - PAGES_RESERVED_FILES - (await listFiles(distDir)).length)
+  const prefixes = selectStaticPrefixes(plugins, { maxPages })
+  return { prefixes, count: await writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage }) }
+}
+
 export async function generateSeoFiles({
   distDir = resolve('dist'),
   registryPath = resolve('public/data/plugins.json'),
@@ -314,15 +339,21 @@ export async function generateSeoFiles({
     // Crawlers that run scripts would spend a Functions invocation per page on tracking.
     writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${new URL('sitemap.xml', homepage).href}\n`),
   ])
+
+  const staticPlugins = await generateStaticPluginPages(distDir, { plugins: listing.plugins, shards, homepage })
+  const [redirects, blocklist] = await Promise.all(['../public/_redirects', '../sources/blocklist.json']
+    .map(path => readFile(new URL(path, import.meta.url), 'utf8')))
+  await writeFile(join(distDir, '_redirects'), redirectsWithStaticPrefixes(
+    redirects, staticPlugins.prefixes, JSON.parse(blocklist).repositories.map(({ repo }) => repo)))
   await writeFile(join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
     include: [...FUNCTION_ROUTES, ...(registryGzip ? ['/data/plugins.json'] : []), ...(pluginIndexGzip ? ['/data/plugin-index.json'] : [])],
-    exclude: [],
+    exclude: staticPlugins.prefixes.map(prefix => `${prefix}*`),
   }))
-  await assertPagesFileSizes(distDir)
+  await assertPagesLimits(distDir)
   // Publish the cache version only after all files for this build are ready.
   await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID(), ...(registryGzip && { registryGzip }), ...(pluginIndexGzip && { pluginIndexGzip }) }))
-  console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs, 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and ${sitemaps.length} sitemap files.`)
+  console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs (${staticPlugins.count} as static files under ${staticPlugins.prefixes.length} prefixes), 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and ${sitemaps.length} sitemap files.`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

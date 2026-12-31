@@ -50,9 +50,9 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
     const data = await detail(id)
     return renderPluginPage(await readFile(join(distDir, 'plugin-detail.html'), 'utf8'), data.plugin, 'https://example.com/registry/', data)
   }
-  assert.equal((await readdir(distDir)).includes('plugins'), false)
   assert.equal((await readdir(join(distDir, 'data/plugin-shards'))).length, 256)
   const page = await render('acme/tools#terminal')
+  assert.equal(await readFile(join(distDir, 'plugins/acme/tools/terminal/index.html'), 'utf8'), page)
   assert.match(await readFile(join(distDir, 'sitemap.xml'), 'utf8'), /<sitemap><loc>https:\/\/example\.com\/registry\/sitemap-1\.xml<\/loc>/)
   const sitemap = await readFile(join(distDir, 'sitemap-1.xml'), 'utf8')
   // Parts follow the plugin id, not the star order that changes on every sync.
