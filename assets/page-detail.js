@@ -62,7 +62,7 @@ import { loadPluginDocument, pluginIdFromPath, readPluginDocument } from './plug
       /* The template's own buttons and links have nothing to act on without the record. */
       var failure = document.createElement('div');
       failure.className = 'prow-empty';
-      failure.innerHTML = '<h1 id="plugin-name">' + (english ? 'Unable to load plugin data' : '插件数据加载失败') + '</h1><p>' +
+      failure.innerHTML = '<h1 id="plugin-name">' + (english ? 'Unable to load plugin data' : '插件数据加载失败') + '</h1><p class="prow-empty-tip">' +
         (english ? 'Check your connection, then reload the page.' : '请检查网络，然后重新加载。') + '</p>' +
         '<div class="prow-empty-actions"><button class="btn btn-primary" type="button">' + (english ? 'Reload' : '重新加载') + '</button></div>';
       failure.querySelector('button').addEventListener('click', function () { location.reload(); });

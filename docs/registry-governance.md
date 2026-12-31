@@ -56,9 +56,11 @@ GitHub 确认改名后的仓库为同一公开仓库，且精选与自动发现�
 
 - `published`：命令会装到的版本存在，`version` 是该版本。
 - `deprecated`：作者弃用了命令会装到的版本。
-- `missing`：包或指定的版本不存在，包括全部版本被撤回的包。
+- `missing`：装不到。`missing` 字段说明原因：`package` 是包不存在，或全部版本已撤回；`version` 是包还在，但没有命令要装的版本。旧快照没有这个字段。
 
-查询最多 8 个并发，总时长不超过 3 分钟。没有得到结果的包沿用上一次的状态。一次新增的 `missing` 超过 5 个且超过一成时，视为 npm 故障，也沿用上一次的状态。这项检查不会中止同步。Actions 日志会用告警列出 `missing` 和 `deprecated` 的条目，由维护者在 `sources/` 中改正命令。
+`dshRange` 是该版本声明支持的 DSH 版本：先看 `engines.dsh`，没有时看对 DSH 包的 `peerDependencies`，与 GitHub 插件规则相同。没有声明、不是有效的 SemVer 范围或超过 1000 个字符时不写。网页用它判断 npm 命令装到的版本是否支持当前 DSH；GitHub 命令仍按锁定提交里的 `package.json` 判断。
+
+查询最多 8 个并发，总时长不超过 3 分钟。没有得到结果的包沿用上一次的记录。一次新增的 `missing` 超过 5 个且超过一成时，视为 npm 故障，也沿用上一次的状态。这项检查不会中止同步。Actions 日志会用告警列出 `missing` 和 `deprecated` 的条目，由维护者在 `sources/` 中改正命令。
 
 快照顶层的 `harness` 记录 npm 上 `@deepseek-ai/dsh` 的 `latest` 版本和查询时间。查询失败时保留上一次的记录。
 
