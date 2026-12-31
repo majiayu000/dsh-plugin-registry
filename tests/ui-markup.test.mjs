@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { readStyles } from './helpers/styles.mjs'
 
 const pages = ['index.html', 'dashboard.html', 'plugin-detail.html', 'publish.html', 'policy.html']
 
@@ -11,7 +12,7 @@ test('preview pages do not claim a deployment or a signed-in user', async () => 
 })
 
 test('mobile styles keep primary navigation available', async () => {
-  const css = await readFile('assets/registry.css', 'utf8')
+  const css = await readStyles()
   assert.doesNotMatch(css, /\.nav\s*\{\s*display:\s*none/)
   assert.match(css, /\.nav\s*\{[\s\S]*display:\s*flex;\s*order:\s*3;/)
   assert.match(css, /\.installbox\s*\{\s*flex-wrap:\s*wrap;/)
@@ -46,7 +47,7 @@ test('primary pages expose keyboard and assistive-technology navigation', async 
 test('homepage links to the registry GitHub repository', async () => {
   const [html, css] = await Promise.all([
     readFile('index.html', 'utf8'),
-    readFile('assets/registry.css', 'utf8'),
+    readStyles(),
   ])
   assert.match(html, /class="github-link" href="https:\/\/github\.com\/majiayu000\/dsh-plugin-registry"/)
   assert.match(html, /aria-label="在 GitHub 上查看本项目"/)
@@ -107,7 +108,7 @@ test('plugin rows expose topics and update dates as decision signals', async () 
 test('special listings receive a distinct bilingual marker', async () => {
   const [script, css] = await Promise.all([
     readFile('assets/plugins.js', 'utf8'),
-    readFile('assets/registry.css', 'utf8'),
+    readStyles(),
   ])
   assert.match(script, /Special listing.*特别收录/)
   assert.match(script, /Source: X recommendation.*来源：X 推荐/)
@@ -118,7 +119,7 @@ test('pending GitHub candidates remain visible without exposing an install actio
   const [html, script, css] = await Promise.all([
     readFile('index.html', 'utf8'),
     readFile('assets/plugins.js', 'utf8'),
-    readFile('assets/registry.css', 'utf8'),
+    readStyles(),
   ])
   assert.match(script, /data\/registry-audit\.json/)
   assert.match(script, /pending_review/)

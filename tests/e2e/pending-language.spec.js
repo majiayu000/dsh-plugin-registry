@@ -10,7 +10,7 @@ const pendingReview = [
 ]
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!127\.0\.0\.1:5173\/)/, route => route.abort())
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1:\d+\/)/, route => route.abort())
   await page.route('**/data/version.json', route => route.fulfill({ json: {} }))
   await page.route('**/data/plugins.json', route => route.fulfill({ json: { plugins: published, categories: { tools: { en: 'Tools', zh: '工具' } } } }))
   await page.route('**/data/registry-audit.json', route => route.fulfill({ json: { pendingReview } }))

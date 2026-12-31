@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { readStyles } from './helpers/styles.mjs'
 
 test('publish flow uses semantic steps, code, and heading order', async () => {
   const html = await readFile('publish.html', 'utf8')
@@ -42,7 +43,7 @@ test('the turnstile token resets after both successful and failed submissions', 
 })
 
 test('repository field and result states have matching styles', async () => {
-  const css = await readFile('assets/registry.css', 'utf8')
+  const css = await readStyles()
   assert.match(css, /\.field-label\s*\{/)
   assert.match(css, /\.field input, \.field select, \.field textarea/)
   assert.match(css, /\.repo-checker \.check-row\.fail/)
