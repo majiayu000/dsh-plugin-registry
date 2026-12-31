@@ -565,7 +565,7 @@ test('sync records npm package states and the DSH release, and an npm outage kee
   assert.deepEqual(outage.document.harness, deprecated.document.harness)
 
   const missing = await fixture.sync({ npm: 'missing' })
-  assert.deepEqual(row(missing).npm, { status: 'missing' })
+  assert.deepEqual(row(missing).npm, { status: 'missing', missing: 'package' })
 })
 
 test('sync dates a plugin when it first appears and keeps the date after a short absence', async t => {

@@ -68,9 +68,16 @@ function versionNotice(plugin, { english, harnessVersion }) {
 
 function npmNotice(plugin, { english }) {
   if (plugin.npm?.status === 'missing') {
-    return { kind: 'npm', tone: 'warn', text: english
-      ? 'This package is not on npm any more, so the command will fail.'
-      : 'npm 上已经没有这个包，执行命令会失败。' }
+    const texts = {
+      package: ['npm 上已经没有这个包，执行命令会失败。',
+        'This package is not on npm any more, so the command will fail.'],
+      version: ['npm 上有这个包，但没有这条命令要装的版本，执行会失败。请到仓库里看现在该用哪个版本。',
+        'npm has this package but not the version this command installs, so the command will fail. Check the repository for the version to use.'],
+    }
+    // Snapshots from before the two cases were told apart do not say which one it is.
+    const text = texts[plugin.npm.missing] || ['npm 上找不到这条命令要装的包或版本，执行会失败。',
+      'npm does not have the package or version this command installs, so the command will fail.']
+    return { kind: 'npm', tone: 'warn', text: text[english ? 1 : 0] }
   }
   if (plugin.npm?.status === 'deprecated') {
     return { kind: 'npm', tone: 'warn', text: english

@@ -113,11 +113,21 @@
             "additionalProperties": false,
             "properties": {
               "status": { "enum": ["published", "missing", "deprecated"] },
-              "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.+-]+)?$" }
+              "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.+-]+)?$" },
+              "dshRange": {
+                "description": "SemVer range of DeepSeek Harness versions that this npm version declares: its engines.dsh, or its peer dependencies on DSH packages. Absent when it declares none.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "missing": {
+                "description": "What npm does not have: the whole package, or only the version that the command installs. Absent in snapshots from before the two were told apart.",
+                "enum": ["package", "version"]
+              }
             },
             "if": { "properties": { "status": { "const": "missing" } } },
-            "then": { "not": { "required": ["version"] } },
-            "else": { "required": ["version"] }
+            "then": { "properties": { "version": false, "dshRange": false } },
+            "else": { "required": ["version"], "properties": { "missing": false } }
           },
           "profile": { "enum": ["web", "tui", "headless", "desktop"] },
           "packageName": { "type": "string", "minLength": 1 },

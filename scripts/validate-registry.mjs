@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+import semver from 'semver'
 import { INSTALL_PROFILES, githubSpecIsPinned, parseInstallCommand } from '../assets/install-command.js'
 import { parseGithubRepositoryUrl, repoKey } from './registry-core.mjs'
 
@@ -12,8 +13,10 @@ const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/
 const ISO_DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/
 const NPM_SPEC_PATTERN = /^(?:@[^/:]+\/)?[^/:]+$/
 const NPM_STATUSES = ['published', 'missing', 'deprecated']
+const DSH_RANGE_MAX_LENGTH = 1000
 
 const isDateTime = value => typeof value === 'string' && ISO_DATE_TIME_PATTERN.test(value) && !Number.isNaN(Date.parse(value))
+const isDshRange = value => typeof value === 'string' && value.trim() !== '' && value.length <= DSH_RANGE_MAX_LENGTH && semver.validRange(value) !== null
 const isVersion = value => typeof value === 'string' && VERSION_PATTERN.test(value)
 
 function npmErrors(npm, spec) {
@@ -21,6 +24,12 @@ function npmErrors(npm, spec) {
   const errors = []
   if (npm.status === 'missing' ? npm.version !== undefined : !isVersion(npm.version)) {
     errors.push('version must be the installed version, and absent when the package is missing.')
+  }
+  if (npm.missing !== undefined && !(npm.status === 'missing' && ['package', 'version'].includes(npm.missing))) {
+    errors.push('missing must be "package" or "version", and absent unless the status is missing.')
+  }
+  if (npm.dshRange !== undefined && !(npm.status !== 'missing' && isDshRange(npm.dshRange))) {
+    errors.push(`dshRange must be a SemVer range of at most ${DSH_RANGE_MAX_LENGTH} characters, and absent when the package is missing.`)
   }
   if (!NPM_SPEC_PATTERN.test(spec || '')) errors.push('applies only to npm install commands.')
   return errors

@@ -187,6 +187,18 @@ test('tui and headless profiles are valid install targets', () => {
   })).errors, [])
 })
 
+test('the schema, the validator, and the sync agree on the longest DSH range of an npm package', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { DSH_RANGE_MAX_LENGTH } = await import('../scripts/npm-registry.mjs')
+  const schema = JSON.parse(await readFile('schema/registry.schema.json', 'utf8'))
+  assert.equal(schema.properties.plugins.items.properties.npm.properties.dshRange.maxLength, DSH_RANGE_MAX_LENGTH)
+  const errors = length => validateRegistry(registry({
+    install: 'dsh plugin --profile web add @acme/plugin', npm: { status: 'published', version: '1.2.3', dshRange: '^0.4.0'.padStart(length) },
+  })).errors
+  assert.deepEqual(errors(DSH_RANGE_MAX_LENGTH), [])
+  assert.match(errors(DSH_RANGE_MAX_LENGTH + 1).join(' '), /dshRange must be a SemVer range/)
+})
+
 test('invalid verification.patch values are rejected', () => {
   const result = validateRegistry(registry({
     verification: { manifest: 'shape_validated', patch: 'invalid', installation: 'not_tested' },
@@ -258,7 +270,11 @@ test('npm status, first-seen date, and DSH release are optional but checked when
   assert.deepEqual(errors({ install: npmInstall, npm: { status: 'published', version: '1.2.3-rc.1' }, firstSeenAt: '2026-12-31T10:32:25.000Z' },
     { harness: { version: '0.4.0-rc.2', checkedAt: '2026-12-31T10:32:25.000Z' } }), [])
   assert.deepEqual(errors({ install: npmInstall, npm: { status: 'missing' } }), [])
-  for (const npm of [null, 'published', { status: 'unknown' }, { status: 'published' }, { status: 'deprecated', version: '' }, { status: 'missing', version: '1.0.0' }]) {
+  for (const missing of ['package', 'version']) assert.deepEqual(errors({ install: npmInstall, npm: { status: 'missing', missing } }), [])
+  assert.deepEqual(errors({ install: npmInstall, npm: { status: 'deprecated', version: '1.2.3', dshRange: '>=0.3.0 <0.4.0-0 || 0.4.0-rc.2' } }), [])
+  for (const npm of [null, 'published', { status: 'unknown' }, { status: 'published' }, { status: 'deprecated', version: '' }, { status: 'missing', version: '1.0.0' },
+    { status: 'missing', missing: 'everything' }, { status: 'published', version: '1.0.0', missing: 'version' }, { status: 'missing', dshRange: '^0.4.0' },
+    ...['', ' ', 'latest', 4, '1.0.0 || '.repeat(200) + '1.0.0'].map(dshRange => ({ status: 'published', version: '1.0.0', dshRange }))]) {
     assert.match(errors({ install: npmInstall, npm }).join(' '), /plugins\[0\]\.npm /, JSON.stringify(npm))
   }
   assert.match(errors({ npm: { status: 'missing' } }).join(' '), /npm applies only to npm install commands/)
