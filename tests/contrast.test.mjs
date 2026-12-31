@@ -35,6 +35,13 @@ test('small text keeps a 4.5:1 contrast on every surface it appears on', () => {
   }
 })
 
+test('text links keep a 4.5:1 contrast, before and after hovering', () => {
+  for (const name of ['blue', 'blue-hover']) {
+    const ratio = contrast(channels(token(name)), channels(token('bg')))
+    assert.ok(ratio >= 4.5, `--${name} is ${ratio.toFixed(2)}:1`)
+  }
+})
+
 test('the focus ring stands out from the page', () => {
   assert.match(base, /--focus-ring: [^;]*var\(--blue\);/)
   for (const surface of ['bg', 'surface', 'surface-warm']) assert.ok(contrast(channels(token('blue')), channels(token(surface))) >= 3)
