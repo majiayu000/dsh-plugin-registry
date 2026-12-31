@@ -208,5 +208,11 @@
 .prow-forks svg { color: var(--muted); }
 .prow-stars small, .prow-forks small { grid-column: 2; display: block; font: 400 9px var(--font-mono); color: var(--muted); letter-spacing: 0.06em; }
 .prow-empty { padding: 64px 0; text-align: center; color: var(--muted); font-size: var(--text-sm); }
+.prow-empty strong { display: block; font-weight: 500; color: var(--fg); }
+.prow-empty-tip { margin: 8px 0 0; }
+.prow-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.prow-hint { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--border-soft); color: var(--muted); font-size: var(--text-sm); }
+.prow-hint q, .prow-empty q { color: var(--fg); overflow-wrap: anywhere; }
+.prow-hint a, .prow-empty a { color: var(--fg); text-decoration: underline; }
 .load-more-wrap { display: flex; justify-content: center; padding: 28px 0 0; }
 .load-more-wrap[hidden] { display: none; }

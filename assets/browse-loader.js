@@ -9,7 +9,7 @@
   var script = document.currentScript;
   var root = document.documentElement;
   var SELECTS = ['source', 'manifest', 'listing', 'language', 'sort'];
-  var early = window.HR_EARLY = { choices: {}, reveal: false, more: false, install: null, release: release };
+  var early = window.HR_EARLY = { choices: {}, reveal: false, more: false, composing: false, install: null, release: release };
   var resultNote = null;
   var started = false;
   var broken = false;
@@ -87,6 +87,9 @@
   function onEdit(event) {
     var control = event.target;
     if (control.id !== 'q' && SELECTS.indexOf(control.id) === -1) return;
+    // 拼音选字完成（compositionend）前，框里的字母不是搜索词。
+    early.composing = control.id === 'q' && event.type !== 'compositionend' && Boolean(event.isComposing);
+    if (early.composing) return;
     forgetInstall();
     early.choices[control.id] = control.value.trim();
     show();
@@ -122,6 +125,7 @@
     document.removeEventListener('click', onClick, true);
     document.removeEventListener('input', onEdit, true);
     document.removeEventListener('change', onEdit, true);
+    document.removeEventListener('compositionend', onEdit, true);
   }
 
   /* 仍然记录之后的选择，重试时一起带上。 */
@@ -144,7 +148,7 @@
         if (early.choices[key] && early.choices[key] !== 'all') next.set(key, early.choices[key]);
         else next.delete(key);
       });
-      history.replaceState(null, '', location.pathname + (next.size ? '?' + next : '') + location.hash);
+      history.replaceState(history.state, '', location.pathname + (next.size ? '?' + next : '') + location.hash);
       location.reload();
     });
     note.appendChild(retry);
@@ -172,6 +176,7 @@
   document.addEventListener('click', onClick, true);
   document.addEventListener('input', onEdit, true);
   document.addEventListener('change', onEdit, true);
+  document.addEventListener('compositionend', onEdit, true);
   ['pointerdown', 'keydown', 'focusin'].forEach(function (type) {
     document.addEventListener(type, function () { whenParsed(start); }, { once: true, capture: true });
   });

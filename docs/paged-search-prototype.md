@@ -8,6 +8,11 @@ now lives in `experiments/in-memory`, with reusable indexing/query code in
 `experiments/shared`. The production browser and SEO build keep their original
 on-demand browse behavior; there is no production `/api/search` route.
 
+Both experiments reproduce the literal substring search the site used when they
+were measured, frozen in `experiments/shared/literal-search.js`. The live search
+has since gained synonyms, Chinese segmentation, repository links and spelling
+help, so results and costs recorded here no longer describe it.
+
 The current isolated implementation and acceptance boundaries are described in
 [d1-search-experiment.md](d1-search-experiment.md). Merging these experiments does
 not enable production search or a D1 publisher.

@@ -2,10 +2,13 @@
 // in this order. The built page gets its preload list from the same imports.
 import './i18n.js';
 import './plugins.js';
+import { rememberPosition, restoreScroll, savedPosition } from './browse-position.js';
+import { createResultList, resultCount } from './browse-results.js';
 import { loadBrowseView } from './browse-snapshot.js';
 import { partitionListing, totalRepositoryStars } from './listing-quality.js';
 import { orderPlugins } from './plugin-order.js';
-import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-search.js';
+import { createPluginSearchIndex, searchContext, searchPlugins } from './registry-search.js';
+import { listenToSearchInput } from './search-input.js';
 
 (function () {
   'use strict';
@@ -13,24 +16,32 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
   var params = new URLSearchParams(location.search);
   // browse-loader.js kept what the visitor did before this module was ready.
   // From here on the handlers below see every event themselves.
-  var early = window.HR_EARLY || { choices: {}, reveal: false, more: false, install: null, release: function () {} };
+  var early = window.HR_EARLY || { choices: {}, reveal: false, more: false, composing: false, install: null, release: function () {} };
   early.release();
+  // 回到这一页后又点了别的，就按新的选择来，不再还原位置。
+  var saved = Object.keys(early.choices).length || early.more ? null : savedPosition();
 
   /* 顺序：脚本就绪前的操作、链接参数、控件现有的值（浏览器后退时会还原）。 */
   function initial(key, fallback) {
     var control = document.getElementById(key);
-    return early.choices[key] ?? (params.get(key) || (control && control.value.trim()) || fallback);
+    // 拼音还没选字时，框里的字母不是搜索词。
+    var typed = control && !(key === 'q' && early.composing) && control.value.trim();
+    return early.choices[key] ?? (params.get(key) || typed || fallback);
   }
 
   var state = {
     q: initial('q', ''), cat: initial('category', 'all'), source: initial('source', 'all'),
     manifest: initial('manifest', 'all'), language: initial('language', 'all'), listing: initial('listing', 'standard'),
-    sort: initial('sort', 'relevance'), limit: 60
+    sort: initial('sort', 'relevance'), limit: saved ? saved.limit : 60
   };
   var list = document.getElementById('list');
   var note = document.getElementById('list-note');
   var clearBtn = document.getElementById('clear-filters');
   var moreBtn = document.getElementById('load-more');
+  var results = createResultList(list, function (plugin, index) { return HR.row(plugin, index); }, function () { return window.HRI18N.locale === 'en-US'; });
+  // 一次浏览里按同一时刻算分：数万条的推荐分只算一次，翻页时顺序也不会变。
+  var rankedAt = Date.now();
+  var upToDate = false;
   var publishedIndex = [], pendingIndex = [], hydrated = false;
   var pendingLoad = null, pendingReady = false, refreshVersion = 0, facetsKey = null;
   var views = new Map(), waitTimer = null, waitExplained = false;
@@ -45,9 +56,7 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
     return state.manifest === 'not_validated' ? published.concat(HR.PENDING) : published;
   }
 
-  function searchableText(plugin) {
-    return plugin.id + ' ' + HR.description(plugin) + ' ' + plugin.owner + ' ' + HR.categoryName(plugin.category) + ' ' + (plugin.language || '') + ' ' + (plugin.topics || []).join(' ') + ' ' + (plugin.packageName || '') + ' ' + (plugin.profile || '');
-  }
+  function searchableText(plugin) { return searchContext(plugin, HR.registry.categories); }
 
   function setText(id, value) {
     var element = document.getElementById(id);
@@ -163,7 +172,15 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
     if (state.listing !== 'standard') next.set('listing', state.listing);
     if (state.sort !== 'relevance') next.set('sort', state.sort);
     if (params.has('lang')) next.set('lang', params.get('lang'));
-    history.replaceState(null, '', location.pathname + (next.size ? '?' + next.toString() : '') + location.hash);
+    history.replaceState(history.state, '', location.pathname + (next.size ? '?' + next.toString() : '') + location.hash);
+  }
+
+  function filtered() {
+    return state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all' || state.language !== 'all' || state.listing === 'low_signal';
+  }
+
+  function order(plugins) {
+    return state.sort === 'relevance' && state.q ? plugins : orderPlugins(plugins, state.sort, { now: rankedAt });
   }
 
   function apply() {
@@ -175,29 +192,32 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
       facetsKey = state.listing + ':' + state.manifest;
     }
     var searchIndex = state.manifest === 'not_validated' ? publishedIndex.concat(pendingIndex) : publishedIndex;
-    var rows = filterPluginSearchIndex(searchIndex, { category: state.cat, source: state.source, manifest: state.manifest, query: state.q });
-    if (state.language !== 'all') rows = rows.filter(function (plugin) { return plugin.language === state.language; });
-    var hiddenCount = 0;
-    if (state.listing === 'low_signal') rows = rows.filter(isLowSignal);
-    else if (state.listing === 'standard') rows = rows.filter(function (plugin) { if (!isLowSignal(plugin)) return true; hiddenCount += 1; return false; });
-    if (state.sort !== 'relevance' || !state.q) rows = orderPlugins(rows, state.sort);
-    render(rows, rows.length, hiddenCount);
+    var only = state.listing === 'low_signal' ? isLowSignal : null;
+    var hide = state.listing === 'standard' ? isLowSignal : null;
+    var found = searchPlugins(searchIndex, { category: state.cat, source: state.source, manifest: state.manifest, language: state.language, only: only, hide: hide, query: state.q });
+    // 相近结果始终排在完全匹配之后，排序只在各自内部进行。
+    var rows = order(found.plugins.slice(0, found.exact)).concat(order(found.plugins.slice(found.exact)));
+    var elsewhere = !rows.length && state.q && filtered()
+      ? searchPlugins(publishedIndex, { query: state.q, hide: isLowSignal }).exact : 0;
+    render({ ...found, rows: rows, query: state.q, elsewhere: elsewhere });
   }
 
-  /* total 可以大于 rows：分类首屏文件只有前面一部分，但带着整个列表的条数。 */
-  function render(rows, total, hiddenCount) {
-    list.innerHTML = '';
-    if (!rows.length) list.innerHTML = '<div class="prow-empty">' + (window.HRI18N.locale === 'en-US' ? 'No matching plugins.' : '没有匹配的插件 —— 试试换个关键词。') + '</div>';
-    else rows.slice(0, state.limit).forEach(function (plugin, index) { list.appendChild(HR.row(plugin, index)); });
-    var pendingCount = rows.filter(HR.pendingReview).length;
+  /* 分类首屏文件只有列表的前面一部分，result.total 是整个列表的条数。 */
+  function render(result) {
+    results.show(result, state.limit);
+    upToDate = true;
+    var pendingCount = result.rows.filter(HR.pendingReview).length;
     var english = window.HRI18N.locale === 'en-US';
-    note.innerHTML = total.toLocaleString() + (english ? ' results' : ' 个结果') + (pendingCount ? ' · ' + pendingCount + (english ? ' candidates need a valid ' : ' 个候选仓库待补充 ') + bundleTerm(english) : '')
-      + (hiddenCount ? ' · <button class="fb-link" type="button" data-show-all-listings>' + hiddenCount.toLocaleString() + (english ? ' low-signal entries hidden — show all' : ' 个低信号条目已隐藏，显示全部') + '</button>' : '');
+    note.innerHTML = resultCount(result, english) + (pendingCount ? ' · ' + pendingCount + (english ? ' candidates need a valid ' : ' 个候选仓库待补充 ') + bundleTerm(english) : '')
+      + (result.hidden ? ' · <button class="fb-link" type="button" data-show-all-listings>' + result.hidden.toLocaleString() + (english ? ' low-signal entries hidden — show all' : ' 个低信号条目已隐藏，显示全部') + '</button>' : '');
     clearBtn.textContent = english ? 'Clear filters' : '清除筛选';
-    clearBtn.hidden = state.source === 'all' && state.manifest === 'all' && state.language === 'all' && state.listing === 'standard';
-    document.getElementById('load-more-wrap').hidden = total <= state.limit;
+    clearBtn.hidden = !filtered() && state.listing === 'standard';
+    document.getElementById('load-more-wrap').hidden = results.total <= state.limit;
     syncUrl();
-    HR.trackSearch({ query: state.q, category: state.cat, results: rows.length, narrowed: state.cat !== 'all' || !clearBtn.hidden });
+    // 只有相近结果也算没搜到，这样统计才看得出缺哪些说法。
+    HR.trackSearch({ query: state.q, category: state.cat, results: state.q ? result.exact : results.total, narrowed: !clearBtn.hidden });
+    if (saved) restoreScroll(list.querySelectorAll('.prow'), saved);
+    saved = null;
   }
 
   /* 默认列表的开头是构建时生成的小文件，点分类和加载更多不必等完整目录。 */
@@ -253,13 +273,15 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
 
   async function refresh() {
     var version = ++refreshVersion;
+    typing.cancel();
+    upToDate = false;
     if (!hydrated || (state.manifest === 'not_validated' && !pendingReady)) showLoading();
     try {
       var view = await firstScreen();
       if (version !== refreshVersion) return;
       if (view) {
         HR.registry.categories = view.categories;
-        render(view.plugins, view.total, view.hidden);
+        render({ rows: view.plugins, exact: view.plugins.length, total: view.total, hidden: view.hidden, query: '' });
       } else {
         if (!hydrated) explainLongWait();
         await hydrate(state.manifest === 'not_validated');
@@ -283,16 +305,17 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
     window.scrollBy({ top: top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
-  document.getElementById('q').value = state.q;
+  var searchBox = document.getElementById('q');
+  if (!early.composing) searchBox.value = state.q;
   ['source', 'manifest', 'listing', 'language', 'sort'].forEach(function (id) {
     var select = document.getElementById(id);
     if ([...select.options].some(function (option) { return option.value === state[id]; })) select.value = state[id];
   });
   syncCategorySelection();
   // Typing usually follows, so the download can start with the click.
-  document.getElementById('q').addEventListener('focus', function () { HR.startRegistryLoad().catch(function () {}); });
-  document.getElementById('q').addEventListener('keydown', function (event) { if (event.key === 'Enter' && !event.isComposing) revealResults(); });
-  document.getElementById('q').addEventListener('input', function (event) { state.q = event.target.value.trim(); state.limit = 60; refresh(); });
+  searchBox.addEventListener('focus', function () { HR.startRegistryLoad().catch(function () {}); });
+  searchBox.addEventListener('keydown', function (event) { if (event.key === 'Enter' && !event.isComposing) revealResults(); });
+  var typing = listenToSearchInput(searchBox, function (value) { state.q = value; state.limit = 60; upToDate = false; }, refresh);
   document.getElementById('source').addEventListener('change', function (event) { state.source = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('manifest').addEventListener('change', function (event) { state.manifest = event.target.value; state.limit = 60; refresh(); });
   function setListing(value) {
@@ -311,12 +334,31 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
   });
   document.getElementById('language').addEventListener('change', function (event) { state.language = event.target.value; state.limit = 60; refresh(); });
   document.getElementById('sort').addEventListener('change', function (event) { state.sort = event.target.value; state.limit = 60; refresh(); });
-  clearBtn.addEventListener('click', function () {
-    state.source = 'all'; state.manifest = 'all'; state.language = 'all'; state.listing = 'standard'; state.limit = 60;
+  function clearFilters() {
+    state.cat = 'all'; state.source = 'all'; state.manifest = 'all'; state.language = 'all'; state.listing = 'standard'; state.limit = 60;
     ['source', 'manifest', 'language', 'listing'].forEach(function (id) { document.getElementById(id).value = state[id]; });
+    syncCategorySelection();
+    focusList();
     refresh();
+  }
+  /* 按钮用完就消失，焦点放到列表上，否则键盘用户会被送回页首。放到搜索框会在手机上弹出键盘。 */
+  function focusList() { list.focus({ preventScroll: true }); }
+  clearBtn.addEventListener('click', clearFilters);
+  list.addEventListener('click', function (event) {
+    if (event.target.closest('[data-search-everywhere]')) clearFilters();
+    else if (event.target.closest('[data-show-all-listings]')) { focusList(); setListing('all'); }
   });
-  moreBtn.addEventListener('click', function () { state.limit = state.limit < 60 ? 60 : state.limit + 60; refresh(); });
+  moreBtn.addEventListener('click', async function () {
+    var from = results.shown || list.querySelectorAll('.prow').length;
+    state.limit = state.limit < 60 ? 60 : state.limit + 60;
+    if (upToDate && results.loaded >= Math.min(state.limit, results.total)) {
+      results.more(state.limit);
+      document.getElementById('load-more-wrap').hidden = results.total <= state.limit;
+    } else await refresh();
+    // 等待下载时访客可能已经去做别的，不要抢走焦点。
+    if (document.activeElement === moreBtn || document.activeElement === document.body) results.focusRow(from);
+  });
+  window.addEventListener('pagehide', function () { if (results.total) rememberPosition(list.querySelectorAll('.prow'), state.limit); });
   document.getElementById('chips').addEventListener('click', function (event) {
     var chip = event.target.closest('.chip'); if (!chip) return;
     state.cat = chip.dataset.cat; state.limit = 60;
@@ -325,10 +367,10 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
   });
   document.querySelector('.intent-row').addEventListener('click', function (event) {
     var button = event.target.closest('[data-intent]'); if (!button) return;
-    var input = document.getElementById('q'); input.value = button.dataset.intent; state.q = button.dataset.intent; state.limit = 60;
+    searchBox.value = button.dataset.intent; state.q = button.dataset.intent; state.limit = 60;
     refresh(); revealResults();
     // Focusing on a phone opens the keyboard over the results.
-    if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+    if (matchMedia('(pointer: fine)').matches) searchBox.focus({ preventScroll: true });
   });
   async function openInstall(button) {
     button.removeAttribute('aria-busy');
@@ -343,15 +385,15 @@ import { createPluginSearchIndex, filterPluginSearchIndex } from './registry-sea
     if (button) openInstall(button);
   });
   document.addEventListener('keydown', function (event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'k') { event.preventDefault(); document.getElementById('q').focus(); }
+    if ((event.metaKey || event.ctrlKey) && event.key === 'k') { event.preventDefault(); searchBox.focus(); }
   });
 
   document.getElementById('typer').textContent = 'dsh plugin --profile web add github:owner/plugin';
   HR.updateFreshness({ generatedAt: document.documentElement.dataset.generatedAt });
   var prerendered = document.documentElement.dataset.registryPrerendered === 'true';
-  if (!prerendered || early.more || state.q || state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all'
+  if (!prerendered || early.more || (saved && saved.limit > 8) || state.q || state.cat !== 'all' || state.source !== 'all' || state.manifest !== 'all'
     || state.language !== 'all' || state.listing !== 'standard' || state.sort !== 'relevance') refresh();
-  else state.limit = document.querySelectorAll('#list .prow').length;
+  else { saved = null; state.limit = document.querySelectorAll('#list .prow').length; }
   if (early.reveal) revealResults();
   if (early.install) openInstall(early.install);
 })();

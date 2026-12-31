@@ -1,14 +1,15 @@
 import { rankPlugins } from './registry-ranking.js'
 
-const newest = value => String(value || '')
+// ISO 时间直接比较字符串；localeCompare 在几万条上要慢几十倍。
+const newest = (a, b) => (a || '') < (b || '') ? 1 : (a || '') > (b || '') ? -1 : 0
 const manifestChecked = plugin => Number(plugin.verification?.manifest === 'shape_validated')
 const byStars = (a, b) => (b.stars || 0) - (a.stars || 0)
 
 const ORDERS = {
   stars: byStars,
-  forks: (a, b) => b.forks - a.forks,
-  new: (a, b) => newest(b.pushedAt).localeCompare(newest(a.pushedAt)),
-  added: (a, b) => newest(b.addedAt || b.firstSeenAt).localeCompare(newest(a.addedAt || a.firstSeenAt)),
+  forks: (a, b) => (b.forks || 0) - (a.forks || 0) || byStars(a, b),
+  new: (a, b) => newest(a.pushedAt, b.pushedAt) || byStars(a, b),
+  added: (a, b) => newest(a.addedAt || a.firstSeenAt, b.addedAt || b.firstSeenAt) || byStars(a, b),
   manifest: (a, b) => manifestChecked(b) - manifestChecked(a) || byStars(a, b),
 }
 

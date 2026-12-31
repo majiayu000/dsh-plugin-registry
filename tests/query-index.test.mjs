@@ -3,7 +3,7 @@ import test from 'node:test'
 import { buildSearchDocument } from '../experiments/shared/build-search-index.mjs'
 import { queryIndex, QUERY_COLUMN } from '../experiments/shared/query-index.js'
 import { hasDshCandidateContext, normalizePendingPlugin } from '../assets/candidate-relevance.js'
-import { createPluginSearchIndex, filterPluginSearchIndex } from '../assets/registry-search.js'
+import { createPluginSearchIndex, filterPluginSearchIndex } from '../experiments/shared/literal-search.js'
 import { computeRankingScore, rankPlugins } from '../assets/registry-ranking.js'
 
 const GENERATED = '2026-11-07T00:00:00Z'
@@ -37,8 +37,9 @@ const audit = { pendingReview: [
   null,
 ] }
 
-// Reference the current browser functions and apply() sequence, with only the
-// wall clock fixed to registry.generatedAt so quality scores remain comparable.
+// Reference the frozen literal search and the apply() sequence it was measured
+// with. The live browser search is covered by registry-search.test.mjs. Only the
+// wall clock is fixed to registry.generatedAt so quality scores remain comparable.
 function reference(registry, pendingAudit, options = {}) {
   const now = Date.parse(registry.generatedAt)
   const locale = options.locale === 'en' || options.locale === 'en-US' ? 'en' : 'zh'
@@ -87,7 +88,7 @@ test('query documents contain fixed scores and separate install-free cards', () 
   assert.throws(() => buildSearchDocument({ ...registry, generatedAt: null }, audit), /generatedAt/)
 })
 
-test('localized descriptions, category fallbacks and display names match browser filtering', () => {
+test('localized descriptions, category fallbacks and display names match the literal filtering', () => {
   const registry = fixture()
   const { index } = buildSearchDocument(registry, audit)
   for (const locale of ['en', 'zh', 'en-US']) {
@@ -101,7 +102,7 @@ test('localized descriptions, category fallbacks and display names match browser
   assert.ok(all(index, { q: 'exclusive', locale: 'en' }).includes('same/dsh-memory-extra'))
 })
 
-test('all sorts and filter combinations retain browser ordering, including stable ties after relevance', () => {
+test('all sorts and filter combinations retain the literal ordering, including stable ties after relevance', () => {
   const registry = fixture()
   const { index } = buildSearchDocument(registry, audit)
   for (const sort of ['relevance', 'stars', 'forks', 'new', 'added', 'manifest']) {
