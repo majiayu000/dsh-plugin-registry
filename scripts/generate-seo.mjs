@@ -6,12 +6,14 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
+import { withDshCompatibility } from './dsh-compatibility.mjs'
 import {
   createBrowseSnapshot,
   escapeHtml,
   prerenderDashboard,
   prerenderRegistryHome,
 } from './prerender-pages.mjs'
+import { createSitemapFiles } from './sitemap.mjs'
 
 export { pluginRoute } from '../assets/plugin-route.js'
 
@@ -113,16 +115,14 @@ async function writePublicJson(distDir, name, text) {
   return false
 }
 
-function xmlEscape(value) {
-  return escapeHtml(value).replace(/&#39;/g, '&apos;')
-}
-
 const STATIC_PAGES = [
   { file: 'index.html', path: '' },
   { file: 'publish.html', path: 'publish' },
   { file: 'policy.html', path: 'policy' },
   { file: 'dashboard.html', path: 'dashboard' },
 ]
+
+const SOCIAL_IMAGE = 'og-image.png' // public/og-image.png, 1200 x 630
 
 async function inlinePageStyles(page, distDir) {
   const match = page.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>/)
@@ -150,21 +150,24 @@ export function renderStaticPage(page, path, homepage) {
   const title = page.match(/<title>([^<]*)<\/title>/)?.[1]
   if (!title) throw new Error(`Static page ${canonical} is missing a <title> element for SEO tags.`)
   const description = page.match(/<meta name="description" content="([^"]*)" ?\/>/)?.[1]
-  const icon = page.match(/<link rel="icon" href="([^"]+)"[^>]*>/)?.[1]
+  const image = escapeHtml(new URL(SOCIAL_IMAGE, homepage).href)
   const tags = [
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     '<meta property="og:type" content="website" />',
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     description ? `<meta property="og:description" content="${escapeHtml(description)}" />` : '',
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
-    icon ? `<meta property="og:image" content="${escapeHtml(new URL(icon, canonical).href)}" />` : '',
+    `<meta property="og:image" content="${image}" />`,
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="DeepSeek Harness 插件目录" />',
     '<meta property="og:site_name" content="DeepSeek Harness Plugin Registry" />',
     '<meta property="og:locale" content="zh_CN" />',
     '<meta property="og:locale:alternate" content="en_US" />',
-    '<meta name="twitter:card" content="summary" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     description ? `<meta name="twitter:description" content="${escapeHtml(description)}" />` : '',
-    icon ? `<meta name="twitter:image" content="${escapeHtml(new URL(icon, canonical).href)}" />` : '',
+    `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -204,6 +207,7 @@ export function createDetailShards(registry) {
     shards.get(pluginShardFilename(plugin.id))[plugin.id.toLowerCase()] = {
       schemaVersion: 1,
       generatedAt: registry.generatedAt ?? null,
+      ...(registry.harness ? { harness: registry.harness } : {}),
       categories: registry.categories || {},
       plugin,
       related: relatedPlugins(plugin),
@@ -235,9 +239,11 @@ export async function generateSeoFiles({
     if (error.code === 'ENOENT') return null
     throw error
   })
-  const indexText = indexSource === null ? null : JSON.stringify(compactPluginIndex(JSON.parse(indexSource)))
-  const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
-  const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
+  const index = indexSource === null ? null : JSON.parse(indexSource)
+  const indexText = index === null ? null : JSON.stringify(compactPluginIndex(index))
+  // Pages show more than the published snapshot; registryText must not use this copy.
+  const listing = withDshCompatibility(registry, index)
+  const browseSnapshot = createBrowseSnapshot(listing, { maxBytes: PAGES_MAX_FILE_BYTES })
   await mkdir(join(distDir, 'data'), { recursive: true })
   const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
   const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
@@ -256,7 +262,7 @@ export async function generateSeoFiles({
     if (page === null) continue
     let rendered = renderStaticPage(page, path, homepage)
     if (file === 'index.html') {
-      rendered = prerenderRegistryHome(rendered, registry, `data/${browseSnapshot.filename}`, homepage)
+      rendered = prerenderRegistryHome(rendered, listing, `data/${browseSnapshot.filename}`, homepage)
     } else if (file === 'dashboard.html') {
       rendered = prerenderDashboard(rendered, registry)
     }
@@ -266,19 +272,24 @@ export async function generateSeoFiles({
     staticPageCount += 1
   }
 
-  const shards = createDetailShards(registry)
-  for (const plugin of registry.plugins) {
-    urls.push({ loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt })
-  }
+  const shards = createDetailShards(listing)
   const shardDir = join(distDir, 'data', 'plugin-shards')
   await mkdir(shardDir, { recursive: true })
   await Promise.all([...shards].map(([id, documents]) =>
     writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents }))))
 
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(({ loc, lastmod }) => `  <url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${xmlEscape(String(lastmod).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
+  const pluginUrls = registry.plugins
+    .map(plugin => ({ id: plugin.id, loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt }))
+    // Snapshot order follows stars and would reshuffle the sitemap parts on every sync.
+    .sort((a, b) => a.id < b.id ? -1 : 1)
+  const sitemaps = createSitemapFiles([
+    ...STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt })),
+    ...pluginUrls,
+  ], homepage)
   await Promise.all([
-    writeFile(join(distDir, 'sitemap.xml'), sitemap),
-    writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', homepage).href}\n`),
+    ...sitemaps.map(({ filename, text }) => writeFile(join(distDir, filename), text)),
+    // Crawlers that run scripts would spend a Functions invocation per page on tracking.
+    writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${new URL('sitemap.xml', homepage).href}\n`),
   ])
   await writeFile(join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
@@ -288,7 +299,7 @@ export async function generateSeoFiles({
   await assertPagesFileSizes(distDir)
   // Publish the cache version only after all files for this build are ready.
   await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID(), ...(registryGzip && { registryGzip }), ...(pluginIndexGzip && { pluginIndexGzip }) }))
-  console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs, 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and sitemap.xml.`)
+  console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs, 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and ${sitemaps.length} sitemap files.`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

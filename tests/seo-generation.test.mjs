@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import test from 'node:test'
 import { renderPluginPage } from '../scripts/render-plugin-page.mjs'
 import { pluginShardFilename } from '../assets/plugin-route.js'
-import { generateSeoFiles, pluginRoute, renderStaticPage } from '../scripts/generate-seo.mjs'
+import { createDetailShards, generateSeoFiles, pluginRoute, renderStaticPage } from '../scripts/generate-seo.mjs'
 
 test('SEO generation creates bounded detail shards and a complete sitemap', async () => {
   const root = await mkdtemp(join(tmpdir(), 'harness-registry-seo-'))
@@ -53,7 +53,12 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
   assert.equal((await readdir(distDir)).includes('plugins'), false)
   assert.equal((await readdir(join(distDir, 'data/plugin-shards'))).length, 256)
   const page = await render('acme/tools#terminal')
-  const sitemap = await readFile(join(distDir, 'sitemap.xml'), 'utf8')
+  assert.match(await readFile(join(distDir, 'sitemap.xml'), 'utf8'), /<sitemap><loc>https:\/\/example\.com\/registry\/sitemap-1\.xml<\/loc>/)
+  const sitemap = await readFile(join(distDir, 'sitemap-1.xml'), 'utf8')
+  // Parts follow the plugin id, not the star order that changes on every sync.
+  assert.deepEqual([...sitemap.matchAll(/\/plugins\/([^<]+)<\/loc>/g)].map(match => match[1]),
+    ['acme/mono/pkgs/core/', 'acme/toolbox/', 'acme/tools/terminal/', 'acme/unicode/%E4%B8%AD%E6%96%87/'])
+  assert.match(await readFile(join(distDir, 'robots.txt'), 'utf8'), /^User-agent: \*\nAllow: \/\nDisallow: \/api\/\nSitemap: https:\/\/example\.com\/registry\/sitemap\.xml\n$/)
   for (const path of ['publish', 'policy', 'dashboard']) {
     assert.ok(sitemap.includes(`<loc>https://example.com/registry/${path}</loc>`))
     assert.ok(!sitemap.includes(`${path}.html`))
@@ -89,7 +94,8 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
   const home = await readFile(join(distDir, 'index.html'), 'utf8')
   assert.match(home, /rel="canonical" href="https:\/\/example.com\/registry\/"/)
   assert.match(home, /property="og:title" content="Registry"/)
-  assert.match(home, /property="og:image" content="https:\/\/example.com\/assets\/logo\.png"/)
+  assert.match(home, /property="og:image" content="https:\/\/example.com\/registry\/og-image\.png"/)
+  assert.match(home, /name="twitter:card" content="summary_large_image"/)
   const publish = await readFile(join(distDir, 'publish.html'), 'utf8')
   assert.match(publish, /rel="canonical" href="https:\/\/example.com\/registry\/publish"/)
   assert.match(publish, /property="og:title" content="Publish"/)
@@ -107,6 +113,33 @@ test('SEO generation creates bounded detail shards and a complete sitemap', asyn
   assert.equal(JSON.parse(await readFile(join(distDir, sources[0][1]), 'utf8')).generatedAt, updated.generatedAt)
   assert.deepEqual(rebuilt.match(/ data-generated-at="[^"]*"/g), [' data-generated-at="' + updated.generatedAt + '"'])
   assert.deepEqual(rebuilt.match(/ data-registry-prerendered="[^"]*"/g), [' data-registry-prerendered="true"'])
+})
+
+test('pages carry declared DSH ranges while the published snapshot stays unchanged', async t => {
+  const distDir = await mkdtemp(join(tmpdir(), 'harness-registry-ranges-'))
+  t.after(() => rm(distDir, { recursive: true, force: true }))
+  const registryPath = join(distDir, 'source.json')
+  const commit = 'a'.repeat(40)
+  const registry = {
+    generatedAt: '2026-12-31T00:00:00.000Z', harness: { version: '0.4.0-rc.2', checkedAt: '2026-12-31T00:00:00.000Z' }, categories: {},
+    plugins: [{
+      id: 'acme/tool', name: 'Tool', owner: 'acme', url: 'https://github.com/acme/tool', description: {}, category: 'tools',
+      packageName: 'dsh-tool', verifiedCommit: commit,
+    }],
+  }
+  await mkdir(join(distDir, 'data'))
+  await writeFile(registryPath, JSON.stringify(registry))
+  await writeFile(join(distDir, 'data/plugin-index.json'), JSON.stringify({ format: 1, plugins: [{
+    name: 'dsh-tool', versions: [{ version: '1.0.0', source: { type: 'git', url: 'https://github.com/acme/tool', commit }, engines: { dsh: '^0.3.0' } }],
+  }] }))
+  await generateSeoFiles({ distDir, registryPath, homepage: 'https://example.com/' })
+  const shard = JSON.parse(await readFile(join(distDir, 'data/plugin-shards', pluginShardFilename('acme/tool') + '.json'), 'utf8'))
+  const document = shard.documents['acme/tool']
+  assert.equal(document.plugin.dshRange, '^0.3.0')
+  assert.equal(document.plugin.dshCompatible, false)
+  assert.deepEqual(document.harness, registry.harness)
+  assert.deepEqual(JSON.parse(await readFile(join(distDir, 'data/plugins.json'), 'utf8')), registry)
+  assert.equal(Object.hasOwn(createDetailShards({ plugins: registry.plugins }).get(pluginShardFilename('acme/tool'))['acme/tool'], 'harness'), false)
 })
 
 test('renderStaticPage rejects pages without a title', () => {

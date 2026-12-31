@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { preview } from 'vite'
@@ -106,7 +106,8 @@ assert.match(detail, /data-plugin-prerendered="true"/, 'plugin pages must expose
 assert.ok(detail.includes(`id="plugin-name" data-dyn>${sample.name}<`), 'plugin page must contain its visible name')
 assert.match(detail, /application\/ld\+json/, 'plugin pages must contain structured data')
 
-const sitemapSize = (await stat(join(distDir, 'sitemap.xml'))).size
+const sitemapFiles = (await readdir(distDir)).filter(name => /^sitemap.*\.xml$/.test(name))
+const sitemapSize = (await Promise.all(sitemapFiles.map(name => stat(join(distDir, name))))).reduce((sum, { size }) => sum + size, 0)
 console.log(JSON.stringify({
   homepageBrotliBytes: homeBrotli,
   deferredBrowseSnapshotBrotliBytes: browseBrotli,
