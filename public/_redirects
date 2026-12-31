@@ -5,6 +5,7 @@
 # An owner has no page of its own; functions/lib/plugin-detail.js answers the same.
 /plugins/:owner /?q=:owner 302
 /plugins/:owner/ /?q=:owner 302
+# The build inserts one rule per statically deployed path prefix here.
 # Remaining plugin pages come from a Function. Without it, answer with the detail
 # template, which loads the record from its static shard.
 /plugins/* /plugin-detail 200

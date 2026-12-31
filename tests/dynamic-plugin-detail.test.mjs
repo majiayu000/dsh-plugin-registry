@@ -39,7 +39,7 @@ test('dynamic HTML reads build metadata and skips shard and template reads on ca
   assert.match(html, /rel="canonical"/)
   assert.match(html, /application\/ld\+json/)
   assert.match(html, /\\u003c\/script>/)
-  assert.match(response.headers.get('cache-control'), /s-maxage=300/)
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=300')
   assert.equal(f.fetched.length, 3)
   assert.ok(f.fetched.some(path => /^\/data\/plugin-shards\/[a-f0-9]{2}\.json$/.test(path)))
   const warm = await handlePluginDetail(f.context, 'html', f.cache)

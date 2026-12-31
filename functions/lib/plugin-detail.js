@@ -71,7 +71,8 @@ export async function handlePluginDetail(context, format, cache = caches.default
     headers: {
       ...headers,
       'content-type': format === 'json' ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=300',
+      // A repeat view within this time costs no Functions invocation.
+      'cache-control': 'public, max-age=300',
     },
   })
   context.waitUntil(cache.put(key, response.clone()).catch(error => console.error('Plugin detail cache write failed', error)))
