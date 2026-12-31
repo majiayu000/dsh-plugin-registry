@@ -1,8 +1,20 @@
+import { showFreshness, snapshotTime } from './freshness.js'
+
 window.HR_DEFER_REGISTRY = true;
 await import('/assets/i18n.js');
 (async function () {
   'use strict';
-  if (document.documentElement.dataset.registryPrerendered === 'true') return;
+  var english = window.HRI18N.locale === 'en-US';
+  function showGeneratedAt(generatedAt) {
+    showFreshness(generatedAt, english);
+    var time = snapshotTime(generatedAt, { english: english });
+    if (time) document.getElementById('updated').textContent = (english ? 'Generated: ' : '数据生成于：') + time;
+  }
+  if (document.documentElement.dataset.registryPrerendered === 'true') {
+    // The page was written at build time; only the visitor's clock and time zone are missing.
+    showGeneratedAt(document.documentElement.dataset.generatedAt);
+    return;
+  }
   await import('/assets/plugins.js');
   try { await HR.startRegistryLoad(); } catch (error) { document.querySelector('main').innerHTML = '<div class="prow-empty">插件数据暂时无法加载。</div>'; return; }
   const { totalRepositoryStars } = await import('/assets/listing-quality.js');
@@ -26,15 +38,14 @@ await import('/assets/i18n.js');
   plugins.forEach(function (plugin) { byCategory[plugin.category] = (byCategory[plugin.category] || 0) + 1; });
   bars('cats', Object.keys(byCategory).map(function (key) { return { name: HR.categoryName(key), value: byCategory[key] }; }).sort(function (a, b) { return b.value - a.value; }));
   var curated = plugins.filter(function (plugin) { return plugin.source === 'curated'; }).length;
-  var english = window.HRI18N.locale === 'en-US';
   bars('sources', [
     { name: english ? 'Community catalog' : '社区目录', value: curated },
     { name: english ? 'GitHub discovery' : 'GitHub 自动发现', value: plugins.length - curated }
   ]);
-  document.getElementById('updated').textContent = (window.HRI18N.locale === 'en-US' ? 'Generated: ' : '数据生成于：') + new Date(HR.registry.generatedAt).toLocaleString();
+  showGeneratedAt(HR.registry.generatedAt);
 
   document.getElementById('top-rows').innerHTML = plugins.slice().sort(function (a, b) { return b.stars - a.stars; }).slice(0, 10).map(function (plugin, index) {
-    return '<tr><td class="r" style="color:var(--faint)">' + (index + 1) + '</td><td class="nm"><a href="' + HR.detailHref(plugin) + '">' + HR.escapeHtml(plugin.id) + '</a></td><td class="r">' + plugin.stars.toLocaleString() + '</td><td class="r">' + plugin.forks.toLocaleString() + '</td></tr>';
+    return '<tr><td class="r">' + (index + 1) + '</td><td class="nm"><a href="' + HR.detailHref(plugin) + '">' + HR.escapeHtml(plugin.id) + '</a></td><td class="r">' + plugin.stars.toLocaleString() + '</td><td class="r">' + plugin.forks.toLocaleString() + '</td></tr>';
   }).join('');
 
   var byAuthor = {};

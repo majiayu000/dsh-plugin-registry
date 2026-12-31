@@ -148,6 +148,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     if (state.language !== 'all') next.set('language', state.language);
     if (state.listing !== 'standard') next.set('listing', state.listing);
     if (state.sort !== 'relevance') next.set('sort', state.sort);
+    if (params.has('lang')) next.set('lang', params.get('lang'));
     history.replaceState(null, '', location.pathname + (next.size ? '?' + next.toString() : '') + location.hash);
   }
 

@@ -32,8 +32,27 @@ function developmentDetailShards() {
   }
 }
 
+// Pages ship Chinese text, and page scripts reach assets/i18n.js only after other
+// downloads. Request it from the head instead, so English readers get their text at once.
+// The extra attribute keeps generate-seo.mjs from taking this tag for the page script.
+function earlyTranslations() {
+  return {
+    name: 'early-translations',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const chunk = Object.values(bundle || {}).find(({ type, moduleIds }) => type === 'chunk' && moduleIds.some(id => id.endsWith('/assets/i18n.js')))
+        if (bundle && !chunk) throw new Error('The build has no chunk with assets/i18n.js')
+        const source = `/${chunk?.fileName || 'assets/i18n.js'}`
+        if (html.includes(`src="${source}"`)) return html
+        return html.replace('<title>', `<script type="module" data-i18n crossorigin src="${source}"></script>\n<title>`)
+      },
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [developmentDetailShards()],
+  plugins: [developmentDetailShards(), earlyTranslations()],
   build: {
     rollupOptions: {
       input: {

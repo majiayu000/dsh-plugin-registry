@@ -2,10 +2,13 @@ import { createHash } from 'node:crypto'
 import { pluginRoute } from '../assets/plugin-route.js'
 import { rankPlugins } from '../assets/registry-ranking.js'
 import { toBrowseDocument } from '../assets/browse-snapshot.js'
+import { freshnessLabel, isStale, snapshotTime } from '../assets/freshness.js'
 import { partitionListing, totalRepositoryStars } from '../assets/listing-quality.js'
 
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'
 const FORK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2c0 3 2 4 6 4s6-1 6-4V7M12 13v4"/></svg>'
+
+export { freshnessLabel }
 
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -58,6 +61,19 @@ function categoryName(categories, key) {
   return category?.zh || category?.en || key || '分类待确认'
 }
 
+/** Attribute with the English text for assets/i18n.js; omitted when both languages read the same. */
+function englishText(english, shown) {
+  return english && english !== shown ? ` data-en="${escapeHtml(english)}"` : ''
+}
+
+function categoryEnglish(categories, key) {
+  return englishText(categories?.[key]?.en || (key ? '' : 'Category pending'), categoryName(categories, key))
+}
+
+function descriptionEnglish(plugin) {
+  return englishText(plugin.description?.en || (plugin.description?.zh ? '' : 'No description provided. Review the GitHub source before installing.'), description(plugin))
+}
+
 function sourceLabel(plugin) {
   if (plugin.recommendationSource === 'x') return '来源：X 推荐'
   if (plugin.source === 'curated') return '来源：社区目录'
@@ -99,15 +115,15 @@ function staticRow(plugin, index, categories) {
   const avatar = plugin.icon
     ? `<img src="${escapeHtml(plugin.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
     : ''
-  return `<div class="prow" data-prerendered-row>
+  return `<div class="prow" role="listitem" data-prerendered-row>
     <span class="prow-idx">${String(index + 1).padStart(3, '0')}</span>
     <span class="prow-av"><span class="pavatar${plugin.source === 'curated' ? '' : ' alt'}" aria-hidden="true"><span class="pavatar-fallback">${escapeHtml(plugin.name?.charAt(0).toUpperCase())}</span>${avatar}</span></span>
     <div class="prow-main">
       <div class="prow-name" data-dyn><a href="${escapeHtml(pluginRoute(plugin))}">${escapeHtml(plugin.name)}</a>${special}<span class="pill pill-source">${escapeHtml(sourceLabel(plugin))}</span>${manifest}</div>
-      <div class="prow-desc" data-dyn>${escapeHtml(description(plugin))}</div>
+      <div class="prow-desc" data-dyn${descriptionEnglish(plugin)}>${escapeHtml(description(plugin))}</div>
       <div class="prow-signals" data-dyn>${topicSignals(plugin)}${pluginSignals(plugin)}${updated}</div>
     </div>
-    <div class="prow-meta"><b data-dyn>@${escapeHtml(plugin.owner)}</b><br>${escapeHtml(categoryName(categories, plugin.category))}</div>
+    <div class="prow-meta"${categoryEnglish(categories, plugin.category)}><b data-dyn>@${escapeHtml(plugin.owner)}</b><br>${escapeHtml(categoryName(categories, plugin.category))}</div>
     <div class="prow-stars">${STAR}<b>${fmtNumber(plugin.stars)}</b><small>Stars</small></div>
     <div class="prow-forks">${plugin.forks == null ? '<b>—</b>' : `${FORK}<b>${fmtNumber(plugin.forks)}</b>`}<small>Forks</small></div>
     <div class="prow-act"><button class="btn btn-sm" type="button" data-install-plugin="${escapeHtml(plugin.id)}">安装步骤</button></div>
@@ -123,25 +139,16 @@ function registrySummary(registry, plugins = registry.plugins || []) {
   }
 }
 
-function snapshotAgeHours(generatedAt, now = Date.now()) {
-  const generated = Date.parse(generatedAt)
-  if (Number.isNaN(generated)) return null
-  return Math.max(0, (now - generated) / 36e5)
-}
-
-export function freshnessLabel(generatedAt, now = Date.now(), english = false) {
-  const hours = snapshotAgeHours(generatedAt, now)
-  if (hours == null) return ''
-  if (hours < 1) return english ? 'Data updated just now' : '数据刚刚更新'
-  if (hours < 24) return english ? `Data updated ${Math.floor(hours)}h ago` : `数据更新于 ${Math.floor(hours)} 小时前`
-  return english ? `Data updated ${Math.floor(hours / 24)}d ago` : `数据更新于 ${Math.floor(hours / 24)} 天前`
-}
-
 function freshnessMarkup(generatedAt) {
   if (!generatedAt) return '<span class="freshness" data-freshness hidden></span>'
-  const hours = snapshotAgeHours(generatedAt)
-  const stale = hours != null && hours >= 24 ? ' stale' : ''
+  const stale = isStale(generatedAt) ? ' stale' : ''
   return `<span class="freshness${stale}" data-freshness title="快照生成时间：${escapeHtml(generatedAt)}">${escapeHtml(freshnessLabel(generatedAt))}</span>`
+}
+
+// The build machine does not know the visitor's time zone; page-dashboard.js rewrites this in it.
+function generatedMarkup(generatedAt) {
+  const [chinese, english] = [false, true].map(english => snapshotTime(generatedAt, { english, timeZone: 'UTC' }))
+  return chinese && `<span data-en="Generated: ${escapeHtml(english)}">数据生成于：${escapeHtml(chinese)}</span>`
 }
 
 export function createBrowseSnapshot(registry, { maxBytes = 25 * 1024 * 1024, partBytes = 12 * 1024 * 1024 } = {}) {
@@ -198,7 +205,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
   }
   const chips = [`<button class="chip on" type="button" data-cat="all" aria-pressed="true">全部 <span class="chip-count" id="all-count">${summary.count.toLocaleString()}</span></button>`]
   for (const key of Object.keys(registry.categories || {})) {
-    chips.push(`<button class="chip" type="button" data-cat="${escapeHtml(key)}" aria-pressed="false">${escapeHtml(categoryName(registry.categories, key))} <span class="chip-count">${(categoryCounts.get(key) || 0).toLocaleString()}</span></button>`)
+    chips.push(`<button class="chip" type="button" data-cat="${escapeHtml(key)}" aria-pressed="false"${categoryEnglish(registry.categories, key)}>${escapeHtml(categoryName(registry.categories, key))} <span class="chip-count">${(categoryCounts.get(key) || 0).toLocaleString()}</span></button>`)
   }
   const languages = ['<option value="all">全部语言</option>']
   for (const [language, count] of [...languageCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
@@ -240,7 +247,7 @@ function bars(rows) {
   const max = Math.max(...rows.map(row => row.value), 1)
   return rows.map(row => {
     const width = row.value === 0 ? 0 : Math.max(2, Math.round(row.value / max * 100))
-    return `<div class="hbar-row"><span>${escapeHtml(row.name)}</span><div class="hbar-track"><div class="hbar-fill" style="width:${width}%"></div></div><span class="hbar-n">${row.value.toLocaleString()}</span></div>`
+    return `<div class="hbar-row"><span${row.english || ''}>${escapeHtml(row.name)}</span><div class="hbar-track"><div class="hbar-fill" style="width:${width}%"></div></div><span class="hbar-n">${row.value.toLocaleString()}</span></div>`
   }).join('')
 }
 
@@ -255,7 +262,7 @@ export function prerenderDashboard(template, registry) {
     author.stars += Number(plugin.stars) || 0
     byAuthor.set(plugin.owner, author)
   }
-  const categoryRows = [...byCategory].map(([key, value]) => ({ name: categoryName(registry.categories, key), value })).sort((a, b) => b.value - a.value)
+  const categoryRows = [...byCategory].map(([key, value]) => ({ name: categoryName(registry.categories, key), english: categoryEnglish(registry.categories, key), value })).sort((a, b) => b.value - a.value)
   const curated = (registry.plugins || []).filter(plugin => plugin.source === 'curated').length
   const top = [...(registry.plugins || [])].sort((a, b) => b.stars - a.stars).slice(0, 10)
   const authors = [...byAuthor.values()].sort((a, b) => b.stars - a.stars).slice(0, 10)
@@ -270,7 +277,7 @@ export function prerenderDashboard(template, registry) {
     { name: '社区目录', value: curated },
     { name: 'GitHub 自动发现', value: summary.count - curated },
   ]))
-  page = replaceContents(page, 'updated', `数据生成于：${new Date(registry.generatedAt).toLocaleString('zh-CN')}`)
+  page = replaceContents(page, 'updated', generatedMarkup(registry.generatedAt))
   page = replaceContents(page, 'top-rows', top.map((plugin, index) => `<tr><td class="r">${index + 1}</td><td class="nm"><a href="${escapeHtml(pluginRoute(plugin))}">${escapeHtml(plugin.id)}</a></td><td class="r">${plugin.stars.toLocaleString()}</td><td class="r">${plugin.forks.toLocaleString()}</td></tr>`).join(''))
   page = replaceContents(page, 'author-rows', authors.map(author => `<tr><td class="nm">@${escapeHtml(author.owner)}</td><td class="r">${author.count}</td><td class="r">${author.stars.toLocaleString()}</td></tr>`).join(''))
   return page

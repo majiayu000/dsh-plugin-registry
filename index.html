@@ -15,14 +15,14 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html">
+    <a class="brand" href="/">
       <img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" />
       <span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span>
     </a>
     <nav class="nav" aria-label="主要导航">
-      <a href="index.html" class="on" aria-current="page">浏览插件</a>
-      <a href="publish.html">发布</a>
-      <a href="dashboard.html">统计</a>
+      <a href="/" class="on" aria-current="page">浏览插件</a>
+      <a href="/publish">发布</a>
+      <a href="/dashboard">统计</a>
     </nav>
     <div class="topbar-r">
       <a class="github-link" href="https://github.com/majiayu000/dsh-plugin-registry" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上查看本项目">
@@ -51,6 +51,7 @@
         <input id="q" type="search" placeholder="描述你想让 Harness 做什么…" autocomplete="off">
         <span class="kbd">⌘K</span>
       </div>
+      <a class="skip-link" href="#list">跳到插件列表</a>
 
       <div class="termline" aria-hidden="true">
         <span class="tl-prompt">$</span>
@@ -59,13 +60,13 @@
       </div>
     </div>
 
-    <div class="intent-row rise rise-4" aria-label="常见需求">
+    <div class="intent-row rise rise-4" role="group" aria-label="常见需求">
       <span>试试</span>
-      <button type="button" data-intent="终端界面">终端界面</button>
-      <button type="button" data-intent="通知">消息通知</button>
-      <button type="button" data-intent="网页搜索">网页搜索</button>
-      <button type="button" data-intent="工作流">工作流</button>
-      <button type="button" data-intent="记忆">记忆</button>
+      <button type="button" data-intent="终端界面" data-intent-en="terminal">终端界面</button>
+      <button type="button" data-intent="通知" data-intent-en="notification">消息通知</button>
+      <button type="button" data-intent="网页搜索" data-intent-en="web search">网页搜索</button>
+      <button type="button" data-intent="工作流" data-intent-en="workflow">工作流</button>
+      <button type="button" data-intent="记忆" data-intent-en="memory">记忆</button>
     </div>
 
     <details class="native-index">
@@ -134,7 +135,7 @@
     <div class="section-label">
       <h2>插件</h2>
     </div>
-    <div class="plist" id="list"></div>
+    <div class="plist" id="list" role="list" aria-label="插件列表" tabindex="-1"></div>
     <div class="load-more-wrap" id="load-more-wrap"><button class="btn" id="load-more">加载更多</button></div>
   </section>
 
@@ -142,9 +143,9 @@
 
 <footer class="footer">
   <div class="wrap footer-in">
-    <a href="publish.html">发布你的插件</a>
-    <a href="policy.html">收录规范</a>
-    <a href="publish.html#troubleshooting">收录与安装常见问题</a>
+    <a href="/publish">发布你的插件</a>
+    <a href="/policy">收录规范</a>
+    <a href="/publish#troubleshooting">收录与安装常见问题</a>
     <a href="data/plugins.json">注册表 JSON</a>
     <a href="data/plugin-index.json">Harness 插件索引</a>
     <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness</a>

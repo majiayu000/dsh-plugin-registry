@@ -13,7 +13,7 @@
   .kpis { grid-template-columns: 1fr 1fr; }
   .kpi:nth-child(2) { border-right: 0; }
   .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--border-soft); }
-  .detail-grid, .pub-grid, .dash-grid, .policy-layout { grid-template-columns: 1fr; }
+  .detail-grid, .pub-grid, .dash-grid, .policy-layout { grid-template-columns: minmax(0, 1fr); }
   .policy-layout { gap: 32px; }
   .policy-aside { position: static; order: -1; display: none; }
   .detail-cta { margin-left: 0; }
@@ -28,6 +28,10 @@
     overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin;
   }
   .nav a { flex: 0 0 auto; }
+}
+@media (max-width: 720px) {
+  .statstrip { flex-wrap: wrap; }
+  .plist { scroll-margin-top: 128px; }
 }
 @media (max-width: 600px) {
   .wrap { padding: 0 16px; }
@@ -52,8 +56,7 @@
   .intent-row { margin-right: -16px; padding-right: 16px; }
   .chips { width: calc(100vw - 32px); }
   .filterbar { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px; padding: 10px 0; }
-  .fb-note { white-space: normal; }
-  .fb-r { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fb-r { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .fb-r .filter-source, .fb-r #sort { grid-column: 1 / -1; }
   .fb-r .sel { width: 100%; min-width: 0; padding-inline: 12px; }
   .fb-clear { grid-column: 1 / -1; justify-self: start; }
@@ -73,7 +76,13 @@
   .cli-tag { display: none; }
   .github-link { width: 30px; min-height: 30px; justify-content: center; padding: 0; }
   .github-link span { display: none; }
-  .prow { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding-left: 0; padding-right: 0; }
+  /* The install button is hidden here, so the whole row opens the plugin through its
+     name link. Anything else that reacts to a tap has to sit above that layer. */
+  .prow { position: relative; grid-template-columns: 36px minmax(0, 1fr) 14px; gap: 10px; padding-left: 0; padding-right: 0; }
+  .prow::after { content: '›'; content: '›' / ''; justify-self: end; color: var(--muted); font: 400 22px/1 var(--font-body); }
+  .prow-pending::after { content: '↗'; content: '↗' / ''; font-size: 15px; }
+  .prow-name > a:first-of-type::after { content: ''; position: absolute; inset: 0; }
+  .prow-main :is(a, button, [tabindex]):not(.prow-name > a:first-of-type) { position: relative; z-index: 1; }
   .prow-act { display: none; }
   .prow-stars { display: none; }
   .prow-topic:nth-of-type(n + 2) { display: none; }
