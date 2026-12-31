@@ -234,13 +234,9 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     var input = document.getElementById('q'); input.value = button.dataset.intent; state.q = button.dataset.intent; state.limit = 60;
     refresh(); input.focus();
   });
-  list.addEventListener('click', async function (event) {
-    var button = event.target.closest('[data-install-plugin]'); if (!button) return;
-    button.disabled = true; var original = button.textContent;
-    button.textContent = window.HRI18N.locale === 'en-US' ? 'Loading…' : '加载中…';
-    try { HR.openInstallDialog(await HR.loadPluginDetail(button.dataset.installPlugin)); button.textContent = original; }
-    catch (error) { button.textContent = window.HRI18N.locale === 'en-US' ? 'Unable to load' : '加载失败'; }
-    finally { button.disabled = false; }
+  list.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-install-plugin]');
+    if (button) HR.openInstallFrom(button, { id: button.dataset.installPlugin });
   });
   document.addEventListener('keydown', function (event) {
     if ((event.metaKey || event.ctrlKey) && event.key === 'k') { event.preventDefault(); document.getElementById('q').focus(); }

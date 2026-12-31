@@ -3,15 +3,10 @@ import { pluginRoute } from '../assets/plugin-route.js'
 import { rankPlugins } from '../assets/registry-ranking.js'
 import { toBrowseDocument } from '../assets/browse-snapshot.js'
 import { partitionListing, totalRepositoryStars } from '../assets/listing-quality.js'
+import { detailFields } from '../assets/detail-view.js'
+import { categoryName, escapeHtml, pluginRowMarkup } from '../assets/plugin-markup.js'
 
-const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'
-const FORK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2c0 3 2 4 6 4s6-1 6-4V7M12 13v4"/></svg>'
-
-export function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, character => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character])
-}
+export { escapeHtml }
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -22,18 +17,6 @@ function replaceContents(page, id, content) {
   const pattern = new RegExp(`(<([a-z][a-z0-9-]*)\\b[^>]*\\bid=["']${escapedId}["'][^>]*>)[\\s\\S]*?(<\\/\\2>)`, 'i')
   // Keep dollar amounts such as $20 literal rather than expanding capture groups.
   return page.replace(pattern, (_match, start, _tag, end) => start + content + end)
-}
-
-function setAttribute(page, id, attribute, value) {
-  const escapedId = escapeRegExp(id)
-  const pattern = new RegExp(`(<[a-z][a-z0-9-]*\\b[^>]*\\bid=["']${escapedId}["'][^>]*)(>)`, 'i')
-  return page.replace(pattern, (match, start, end) => {
-    const attrPattern = new RegExp(`\\s${escapeRegExp(attribute)}=["'][^"']*["']`, 'i')
-    const next = attrPattern.test(start)
-      ? start.replace(attrPattern, ` ${attribute}="${escapeHtml(value)}"`)
-      : `${start} ${attribute}="${escapeHtml(value)}"`
-    return next + end
-  })
 }
 
 function addHtmlAttributes(page, attributes) {
@@ -49,69 +32,10 @@ function addHtmlAttributes(page, attributes) {
   })
 }
 
-function description(plugin) {
-  return plugin.description?.zh || plugin.description?.en || '作者未提供简介；安装前请先查看 GitHub 源码。'
-}
-
-function categoryName(categories, key) {
-  const category = categories?.[key]
-  return category?.zh || category?.en || key || '分类待确认'
-}
-
-function sourceLabel(plugin) {
-  if (plugin.recommendationSource === 'x') return '来源：X 推荐'
-  if (plugin.source === 'curated') return '来源：社区目录'
-  return '来源：GitHub 自动发现'
-}
-
-function fmtNumber(value) {
-  const number = Number(value) || 0
-  if (number >= 1_000_000) return `${(number / 1_000_000).toFixed(1).replace(/\.0$/, '')}m`
-  if (number >= 1_000) return `${(number / 1_000).toFixed(1).replace(/\.0$/, '')}k`
-  return String(number)
-}
-
-function topicSignals(plugin) {
-  return (plugin.topics || [])
-    .filter(topic => !/^(dsh-plugin|deepseek-harness|dsh)$/i.test(topic))
-    .slice(0, 2)
-    .map(topic => `<span class="prow-topic">#${escapeHtml(topic)}</span>`)
-    .join('')
-}
-
-function pluginSignals(plugin) {
-  const signals = []
-  if (plugin.packageName) signals.push(plugin.packageName)
-  if (plugin.profile && plugin.profile !== 'web') signals.push(plugin.profile)
-  if (plugin.license) signals.push(plugin.license)
-  if (plugin.latestRelease?.tag) signals.push(plugin.latestRelease.tag)
-  return signals.map(signal => `<span class="prow-topic">${escapeHtml(signal)}</span>`).join('')
-}
-
-function staticRow(plugin, index, categories) {
-  const manifest = plugin.verification?.manifest === 'shape_validated'
-    ? '<span class="pill pill-manifest">Manifest 格式检查通过</span>'
-    : ''
-  const special = plugin.special ? '<span class="pill pill-special">特别收录</span>' : ''
-  const updated = plugin.pushedAt && !Number.isNaN(Date.parse(plugin.pushedAt))
-    ? `<span class="prow-updated">更新于 ${escapeHtml(plugin.pushedAt.slice(0, 10))}</span>`
-    : ''
-  const avatar = plugin.icon
-    ? `<img src="${escapeHtml(plugin.icon)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-    : ''
-  return `<div class="prow" data-prerendered-row>
-    <span class="prow-idx">${String(index + 1).padStart(3, '0')}</span>
-    <span class="prow-av"><span class="pavatar${plugin.source === 'curated' ? '' : ' alt'}" aria-hidden="true"><span class="pavatar-fallback">${escapeHtml(plugin.name?.charAt(0).toUpperCase())}</span>${avatar}</span></span>
-    <div class="prow-main">
-      <div class="prow-name" data-dyn><a href="${escapeHtml(pluginRoute(plugin))}">${escapeHtml(plugin.name)}</a>${special}<span class="pill pill-source">${escapeHtml(sourceLabel(plugin))}</span>${manifest}</div>
-      <div class="prow-desc" data-dyn>${escapeHtml(description(plugin))}</div>
-      <div class="prow-signals" data-dyn>${topicSignals(plugin)}${pluginSignals(plugin)}${updated}</div>
-    </div>
-    <div class="prow-meta"><b data-dyn>@${escapeHtml(plugin.owner)}</b><br>${escapeHtml(categoryName(categories, plugin.category))}</div>
-    <div class="prow-stars">${STAR}<b>${fmtNumber(plugin.stars)}</b><small>Stars</small></div>
-    <div class="prow-forks">${plugin.forks == null ? '<b>—</b>' : `${FORK}<b>${fmtNumber(plugin.forks)}</b>`}<small>Forks</small></div>
-    <div class="prow-act"><button class="btn btn-sm" type="button" data-install-plugin="${escapeHtml(plugin.id)}">安装步骤</button></div>
-  </div>`
+function staticRow(plugin, index, registry) {
+  return pluginRowMarkup(plugin, index, {
+    categories: registry.categories, harnessVersion: registry.harness?.version, prerendered: true,
+  })
 }
 
 function registrySummary(registry, plugins = registry.plugins || []) {
@@ -137,7 +61,7 @@ export function freshnessLabel(generatedAt, now = Date.now(), english = false) {
   return english ? `Data updated ${Math.floor(hours / 24)}d ago` : `数据更新于 ${Math.floor(hours / 24)} 天前`
 }
 
-function freshnessMarkup(generatedAt) {
+export function freshnessMarkup(generatedAt) {
   if (!generatedAt) return '<span class="freshness" data-freshness hidden></span>'
   const hours = snapshotAgeHours(generatedAt)
   const stale = hours != null && hours >= 24 ? ' stale' : ''
@@ -231,7 +155,7 @@ export function prerenderRegistryHome(template, registry, browseUrl, homepage) {
   page = replaceContents(page, 'chips', chips.join(''))
   page = replaceContents(page, 'language', languages.join(''))
   page = replaceContents(page, 'list-note', `${summary.count.toLocaleString()} 个结果`)
-  page = replaceContents(page, 'list', visible.map((plugin, index) => staticRow(plugin, index, registry.categories)).join(''))
+  page = replaceContents(page, 'list', visible.map((plugin, index) => staticRow(plugin, index, registry)).join(''))
   page = page.replace('</head>', () => `<script type="application/ld+json">${itemList}</script>\n</head>`)
   return page
 }
@@ -276,54 +200,33 @@ export function prerenderDashboard(template, registry) {
   return page
 }
 
-export function prerenderPluginDetail(template, plugin, related, categories) {
-  const pluginDescription = description(plugin)
-  const missing = '未提供'
-  const manifestChecked = plugin.verification?.manifest === 'shape_validated'
-  const patchState = plugin.verification?.patch || 'not_checked'
-  const patchLabel = patchState === 'exists' ? '文件已确认' : patchState === 'missing' ? '未找到文件' : '未检查'
-  let page = addHtmlAttributes(template, { 'data-plugin-prerendered': 'true' })
-  page = replaceContents(page, 'avatar-slot', plugin.icon ? `<span class="pavatar lg" aria-hidden="true"><span class="pavatar-fallback">${escapeHtml(plugin.name.charAt(0).toUpperCase())}</span><img src="${escapeHtml(plugin.icon)}" alt="" decoding="async" referrerpolicy="no-referrer"></span>` : '')
-  page = replaceContents(page, 'plugin-name', escapeHtml(plugin.name))
-  page = replaceContents(page, 'plugin-owner', `@${escapeHtml(plugin.owner)}`)
-  page = replaceContents(page, 'plugin-desc', escapeHtml(pluginDescription))
-  page = replaceContents(page, 'readme-desc', escapeHtml(pluginDescription))
-  page = replaceContents(page, 'install-command', escapeHtml(plugin.install || ''))
-  page = replaceContents(page, 'plugin-stars', Number(plugin.stars || 0).toLocaleString())
-  page = replaceContents(page, 'plugin-forks', plugin.forks == null ? '—' : Number(plugin.forks).toLocaleString())
-  page = replaceContents(page, 'maintainer', `@${escapeHtml(plugin.owner)}`)
-  page = replaceContents(page, 'category', escapeHtml(categoryName(categories, plugin.category)))
-  page = replaceContents(page, 'package-status', escapeHtml(plugin.packageName || missing))
-  page = replaceContents(page, 'profile-status', escapeHtml(plugin.profile || 'web'))
-  page = replaceContents(page, 'language-status', escapeHtml(plugin.language || missing))
-  page = replaceContents(page, 'license-status', escapeHtml(plugin.license || missing))
-  page = replaceContents(page, 'release-status', escapeHtml(plugin.latestRelease?.tag || missing))
-  page = replaceContents(page, 'updated-status', escapeHtml(plugin.pushedAt?.slice(0, 10) || missing))
-  page = replaceContents(page, 'added-status', escapeHtml(plugin.addedAt?.slice(0, 10) || missing))
-  if (plugin.pushedAt) page = setAttribute(page, 'updated-status', 'datetime', plugin.pushedAt)
-  if (plugin.addedAt) page = setAttribute(page, 'added-status', 'datetime', plugin.addedAt)
-  page = replaceContents(page, 'source', escapeHtml(sourceLabel(plugin).replace(/^来源：/, '')))
-  page = replaceContents(page, 'manifest-status', manifestChecked ? '格式检查通过' : '未检查')
-  page = replaceContents(page, 'patch-status', patchLabel)
-  page = replaceContents(page, 'installation-test-status', '未执行')
-  page = replaceContents(page, 'evidence-source', plugin.source === 'curated' ? '社区目录' : 'GitHub 自动发现')
-  page = replaceContents(page, 'evidence-manifest', manifestChecked ? '格式检查通过' : '未检查')
-  page = replaceContents(page, 'evidence-patch', patchLabel)
-  page = replaceContents(page, 'evidence-installation', '未执行')
-  page = replaceContents(page, 'manifest-decision', manifestChecked
-    ? (patchState === 'exists' ? '同步时，Manifest 符合 dsh.bundle 格式，且引用的 Patch 文件真实存在。' : 'Manifest 符合 dsh.bundle 格式，但引用的 Patch 文件尚未确认。')
-    : '本站没有检查这个仓库的 Manifest，请先在仓库中确认安装说明。')
-  page = replaceContents(page, 'evidence-title', manifestChecked ? 'Manifest 格式检查通过' : '来源记录为社区目录')
-  page = replaceContents(page, 'evidence-copy', manifestChecked
-    ? '同步时，插件目录的 package.json 符合 dsh.bundle 格式，Patch 文件检查结果单独展示；本站没有运行插件、测试安装或审计安全性。'
-    : '该条目同步自公开社区目录；本站没有检查 Manifest、运行插件、测试安装或审计安全性。')
-  page = replaceContents(page, 'topic-list', (plugin.topics || []).map(topic => `<span class="topic-chip">${escapeHtml(topic)}</span>`).join('') || '<span class="topic-chip">dsh-plugin</span>')
-  page = setAttribute(page, 'repo-button', 'href', plugin.url)
-  page = setAttribute(page, 'repo-link', 'href', plugin.url)
-  const relatedMarkup = (related || []).map(candidate => `<a class="related-item" href="${escapeHtml(pluginRoute(candidate))}"><span><b>${escapeHtml(candidate.name)}</b><small>@${escapeHtml(candidate.owner)}</small></span><strong>${fmtNumber(candidate.stars)} ★</strong></a>`).join('')
-  if (relatedMarkup) {
-    page = page.replace(/(<section\b[^>]*\bid=["']related-section["'][^>]*)\shidden([^>]*>)/i, '$1$2')
-    page = replaceContents(page, 'related-list', relatedMarkup)
+function openingTag(tag, field) {
+  let result = tag.slice(0, -1)
+  for (const [name, value] of Object.entries(field.attributes || {})) {
+    result = result.replace(new RegExp(`\\s${name}="[^"]*"`), '') + ` ${name}="${escapeHtml(value)}"`
   }
-  return page
+  if (field.hidden !== undefined) result = result.replace(/\shidden(?=\s|$)/, '') + (field.hidden ? ' hidden' : '')
+  return result + '>'
+}
+
+export function prerenderPluginDetail(template, plugin, related, categories, harness = null) {
+  const fields = detailFields({ plugin, related, categories, harness })
+  const page = addHtmlAttributes(template, { 'data-plugin-prerendered': 'true' })
+  // One pass over the page: this runs in a Pages Function with little CPU time.
+  const tags = /<([a-z][a-z0-9-]*)\b[^>]*?\sid="([^"]+)"[^>]*>/gi
+  let output = ''
+  let copied = 0
+  for (let match = tags.exec(page); match; match = tags.exec(page)) {
+    const [tag, name, id] = match
+    if (!Object.hasOwn(fields, id)) continue
+    output += page.slice(copied, match.index) + openingTag(tag, fields[id])
+    copied = tags.lastIndex
+    const content = fields[id].html ?? (fields[id].text === undefined ? undefined : escapeHtml(fields[id].text))
+    if (content === undefined) continue
+    copied = page.indexOf(`</${name}>`, copied)
+    if (copied === -1) throw new Error(`Unclosed element in the detail template: ${id}`)
+    output += content
+    tags.lastIndex = copied
+  }
+  return output + page.slice(copied)
 }

@@ -7,6 +7,9 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+/detail-early.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /data/browse-*.json
   Cache-Control: public, max-age=31536000, immutable
 

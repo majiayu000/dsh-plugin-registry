@@ -56,6 +56,7 @@ function installBrowserGlobals(fetchImpl) {
   globalThis.document = {
     baseURI: 'https://plugin.dshdesk.com/',
     documentElement: { classList: { add() {}, remove() {}, toggle() {} } },
+    addEventListener() {},
     querySelectorAll() { return [] },
     getElementById() { return null },
     body: { appendChild() {} },

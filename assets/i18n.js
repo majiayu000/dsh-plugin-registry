@@ -52,7 +52,7 @@
     '分类分布': 'Category distribution', '插件榜': 'Plugin ranking',
     '作者榜': 'Author ranking',
     '插件数': 'Plugins', '复制安装命令': 'Copy install command', '安装步骤': 'Install steps', '复制命令': 'Copy command', '收藏': 'Favorite',
-    '插件信息': 'Plugin information', '权限': 'Permissions', '依赖': 'Dependencies',
+    '插件信息': 'Plugin information', '适用 DSH': 'Supported DSH', '包名': 'Package', '开发语言': 'Language', '最新版本': 'Latest release', 'Patch 文件': 'Patch file', '权限': 'Permissions', '依赖': 'Dependencies',
     '它能做什么': 'What it does', '维护者': 'Maintainer', '本周': 'This week', '信息': 'Information', '最近更新': 'Last updated', '仓库': 'Repository', '当前': 'Current', '运行时': 'Runtime', '协议': 'Protocol',
     '冲突': 'Conflicts',
     '需确认': 'Confirmation required', '敏感': 'Sensitive',
