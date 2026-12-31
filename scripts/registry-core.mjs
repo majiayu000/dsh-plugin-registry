@@ -34,7 +34,7 @@ const CATEGORY_RULES = [
 // Further into a description the same words usually say where to install the plugin.
 const MARKET_LEAD_LENGTH = 60
 const MARKET_NAME = /(?<![a-z])(?:dsh)?market(?:place)?s?(?![a-z])|(?<![a-z])plugins?[ ._-]?(?:manager|browser|catalog|store|search|registry)s?(?![a-z])|插件(?:市场|市集|商店|商城|管理)/i
-const MARKET_PHRASE = /(?<![a-z])(?:plugins?|extensions?)[ ._-]?(?:market(?:place)?|manager|browser|catalog|store|search|registry)s?(?![a-z])|(?<![a-z])market(?:place)?s? for (?:dsh|deepseek)|插件(?:市场|市集|商店|商城|管理器)/gi
+const MARKET_PHRASE = /(?<![a-z])(?:plugins?|extensions?)[ ._-]?(?:market(?:place)?|manager|browser|catalog|store|search|registry)s?(?![a-z])|(?<![a-z])market(?:place)?s? for (?:dsh|deepseek)|插件(?:市场|市集|商店|商城|管理器)/i
 const FINANCIAL_MARKET = /stock|financ|crypto|trading|polymarket|investment|\ba-share|股票|股市|行情|A ?股|期货|基金|外汇/i
 
 function isPluginMarket(name, description) {
