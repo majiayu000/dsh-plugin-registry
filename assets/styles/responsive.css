@@ -76,7 +76,13 @@
   .cli-tag { display: none; }
   .github-link { width: 30px; min-height: 30px; justify-content: center; padding: 0; }
   .github-link span { display: none; }
-  .prow { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding-left: 0; padding-right: 0; }
+  /* The install button is hidden here, so the whole row opens the plugin through its
+     name link. Anything else that reacts to a tap has to sit above that layer. */
+  .prow { position: relative; grid-template-columns: 36px minmax(0, 1fr) 14px; gap: 10px; padding-left: 0; padding-right: 0; }
+  .prow::after { content: '›'; content: '›' / ''; justify-self: end; color: var(--muted); font: 400 22px/1 var(--font-body); }
+  .prow-pending::after { content: '↗'; content: '↗' / ''; font-size: 15px; }
+  .prow-name > a:first-of-type::after { content: ''; position: absolute; inset: 0; }
+  .prow-main :is(a, button, [tabindex]):not(.prow-name > a:first-of-type) { position: relative; z-index: 1; }
   .prow-act { display: none; }
   .prow-stars { display: none; }
   .prow-topic:nth-of-type(n + 2) { display: none; }
