@@ -104,7 +104,8 @@ test('an empty result offers the way out that actually has results', async ({ pa
   await expect(page.locator('#list .prow-name a')).toHaveText(['dsh-widget'])
   await expect(page).toHaveURL(/\/\?q=widget$/)
   await expect(page.locator('#chips .chip.on')).toHaveAttribute('data-cat', 'all')
-  await expect(page.locator('#q')).toBeFocused()
+  // The button is gone; focus on the search box would open the keyboard on phones.
+  await expect(page.locator('#list')).toBeFocused()
 
   await page.locator('#q').fill('zzzzqq')
   await expect(empty).toContainText('粘贴 GitHub 链接')

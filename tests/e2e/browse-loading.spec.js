@@ -48,8 +48,8 @@ async function openBuiltHomepage(page, { path = '/', locale = 'zh-CN', modules =
     requests.push(name.replace(views.prefix, 'view').replace(snapshot.filename, 'complete'))
     return route.fulfill({ contentType: 'application/json', body: files.get(name) })
   })
-  await page.route(GOOD_ICON, route => route.fulfill({ contentType: 'image/png', body: PIXEL }))
-  await page.route(BROKEN_ICON, route => route.fulfill({ status: 404, body: '' }))
+  await page.route(GOOD_ICON + '&s=120', route => route.fulfill({ contentType: 'image/png', body: PIXEL }))
+  await page.route(BROKEN_ICON + '&s=120', route => route.fulfill({ status: 404, body: '' }))
   await page.goto(path, { waitUntil: 'commit' })
   await page.waitForFunction(() => window.HR_EARLY && document.readyState !== 'loading')
   return requests
