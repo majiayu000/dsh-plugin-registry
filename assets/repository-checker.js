@@ -23,6 +23,12 @@ export function parseGitHubRepository(value) {
   return `${parts[0]}/${parts[1]}`
 }
 
+/** The repository behind a GitHub address that points at a branch or directory inside it. */
+export function parseGitHubTree(value) {
+  const match = /^https:\/\/github\.com\/([^/?#]+\/[^/?#]+)\/(?:tree|blob)\/[^/?#]/i.exec(String(value || '').trim())
+  return match ? parseGitHubRepository(match[1]) : null
+}
+
 function resultSignal(signalType, passed, reason) {
   return {
     signal_type: signalType,
@@ -31,7 +37,7 @@ function resultSignal(signalType, passed, reason) {
   }
 }
 
-export function evaluateRepository({ repository, bundleCheck, patchCheck = null, registryEntry = null }) {
+export function evaluateRepository({ repository, bundleCheck, patchCheck = null, registryEntry = null, listingKnown = true }) {
   const topics = Array.isArray(repository?.topics) ? repository.topics : []
   const patchPassed = patchCheck ? Boolean(patchCheck.valid) : Boolean(bundleCheck?.valid)
   const signals = [
@@ -47,7 +53,7 @@ export function evaluateRepository({ repository, bundleCheck, patchCheck = null,
     auto_discoverable: signals.every(item => item.signal.passed),
     listing: registryEntry
       ? { listed: true, source: registryEntry.source || 'unknown', id: registryEntry.id }
-      : { listed: false, source: null, id: null },
+      : { listed: listingKnown ? false : null, source: null, id: null },
   }
 }
 
@@ -63,7 +69,11 @@ const CHECKER_COPY = {
   'zh-CN': {
     pending: '待检查', passed: '通过', failed: '未通过', checking: '检查中…', checkAgain: '重新检查',
     invalidInput: '请输入 owner/repo 或完整的 GitHub 仓库地址。',
-    ready: '检查通过。这个仓库会在下一轮同步中被自动发现。',
+    treeInput: '这个地址指向仓库里的分支或子目录，网页只检查默认分支的根目录。要检查根目录，请填 {repository}。子目录里的插件请先在本地运行 npm run check:plugin，再用 GitHub 提交并写明目录。',
+    ready: '检查通过，目前还没有收录。符合条件的仓库会自动收录，不需要提交；数据每天同步数次，通常一天内会出现。想让维护者看一眼，也可以填写下面的资料。',
+    readyUnknown: '检查通过。暂时查不到这个仓库是否已经收录，可以先到插件库搜索。符合条件的仓库会自动收录，不需要提交。',
+    listed: '检查通过。这个仓库已经收录，不需要再提交。',
+    listedFailing: '这个仓库已经收录，但现在的代码有检查没通过。请先修好，否则之后的同步可能会把它移出列表。',
     curated: '这个仓库已被社区目录收录，但还不符合自动发现契约；现有收录不会受影响。',
     incomplete: '还有项目未通过。请对照自动发现条件修复后重新检查。',
     manifestPrefix: 'Manifest 未通过：',
@@ -80,14 +90,15 @@ const CHECKER_COPY = {
     repositoryMissing: '找不到这个公开仓库。请检查地址，或确认仓库不是私有仓库。',
     rateLimited: 'GitHub 暂时限制了检查频率，请稍后再试。',
     unavailable: '暂时无法读取 GitHub 仓库，请稍后再试。',
-    submitAfterCheck: '先检查仓库，GitHub 提交会自动带上预检结果。',
-    submitReady: '预检已通过。可以等待自动发现，也可以提交到 GitHub 获得可追踪的确认。',
-    submitWithWarnings: '仍有未通过项目。你可以先修复，或提交到 GitHub 记录问题并获取审核反馈。',
   },
   'en-US': {
     pending: 'Pending', passed: 'Passed', failed: 'Failed', checking: 'Checking…', checkAgain: 'Check again',
     invalidInput: 'Enter owner/repository or a complete GitHub repository URL.',
-    ready: 'Checks passed. This repository will be discovered during the next sync.',
+    treeInput: 'This address points to a branch or directory. This page only checks the root of the default branch. To check the root, enter {repository}. For a plugin in a subdirectory, run npm run check:plugin locally first, then submit on GitHub and name the directory.',
+    ready: 'Checks passed, but this repository is not listed yet. Eligible repositories are listed automatically, with no submission needed. Data syncs several times a day, so it usually appears within a day. You can also fill in the details below to ask a maintainer to look at it.',
+    readyUnknown: 'Checks passed. We could not tell whether this repository is already listed, so try searching the registry first. Eligible repositories are listed automatically, with no submission needed.',
+    listed: 'Checks passed. This repository is already listed, so there is nothing to submit.',
+    listedFailing: 'This repository is already listed, but its current code fails some checks. Fix them first, or a later sync may remove it from the list.',
     curated: 'This repository is already listed in the community catalog, but it does not yet meet the auto-discovery contract. Its current listing is unaffected.',
     incomplete: 'Some checks failed. Fix the auto-discovery requirements and check again.',
     manifestPrefix: 'Manifest failed: ',
@@ -104,14 +115,22 @@ const CHECKER_COPY = {
     repositoryMissing: 'This public repository could not be found. Check the URL or confirm that the repository is not private.',
     rateLimited: 'GitHub has temporarily rate-limited checks. Try again later.',
     unavailable: 'The GitHub repository cannot be read right now. Try again later.',
-    submitAfterCheck: 'Check the repository first. The GitHub submission will include the pre-check results.',
-    submitReady: 'Pre-checks passed. Wait for auto-discovery or submit to GitHub for a trackable confirmation.',
-    submitWithWarnings: 'Some checks failed. Fix them first, or submit to GitHub to record the problem and get review feedback.',
   },
 }
 
 export function repositoryCheckerCopy(locale) {
   return CHECKER_COPY[locale === 'en-US' ? 'en-US' : 'zh-CN']
+}
+
+/** Say what the check means for the author: already listed, on its way, or what to fix. */
+export function checkOutcomeMessage(check, bundleCheck, locale) {
+  const copy = repositoryCheckerCopy(locale)
+  if (check.auto_discoverable) {
+    if (check.listing.listed) return copy.listed
+    return check.listing.listed === null ? copy.readyUnknown : copy.ready
+  }
+  if (check.listing.listed) return check.listing.source === 'curated' ? copy.curated : copy.listedFailing
+  return bundleCheck.valid ? copy.incomplete : manifestFailureMessage(bundleCheck, locale)
 }
 
 export function manifestFailureMessage(bundleCheck, locale) {

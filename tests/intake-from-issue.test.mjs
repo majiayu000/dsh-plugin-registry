@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -179,6 +180,8 @@ test('a passing submission becomes a curated entry, an issue origin and a pull r
   assert.match(body, /Closes #7/)
   assert.match(report, /- \[x\] 根目录 package\.json/)
   assert.match(report, /License: `MIT`/)
+  // The plugin was already listed by automatic discovery: link its page.
+  assert.match(report, /已收录的插件[^\n]*\n- https:\/\/plugin\.dshdesk\.com\/plugins\/Acme\/dsh-demo\/\n/)
 })
 
 test('a subdirectory submission is sent for manual review without listing the website root', async () => {
@@ -208,4 +211,51 @@ test('a failing manifest, an existing entry, a blocked repository or maintainer 
     assert.match(report, text, name)
     assert.equal(await readFile(join(root, 'sources/curated.json'), 'utf8'), before, name)
   }
+})
+
+test('a report links every plugin already listed from the repository, and only those', async () => {
+  const discovered = [
+    { id: 'Acme/dsh-demo#packages/a', url: 'https://github.com/Acme/dsh-demo/tree/main/packages/a', category: 'tools' },
+    { id: 'Acme/other', url: 'https://github.com/Acme/other', category: 'tools' },
+  ]
+  const { code, report } = await check(await fixtureRoot({ discovered }), fakeGitHub({ packageJson: { name: 'dsh-demo' } }))
+  assert.equal(code, 3)
+  assert.match(report, /https:\/\/plugin\.dshdesk\.com\/plugins\/Acme\/dsh-demo\/packages\/a\//)
+  assert.doesNotMatch(report, /Acme\/other/)
+  assert.doesNotMatch((await check(await fixtureRoot(), fakeGitHub())).report, /已收录的插件/)
+})
+
+test('the check report survives a repository that forbids Actions from opening pull requests', { skip: process.platform === 'win32' }, async () => {
+  const workflow = await readFile('.github/workflows/submission-intake.yml', 'utf8')
+  const step = workflow.slice(workflow.indexOf('- name: Open or refresh the draft pull request'), workflow.indexOf('- name: Post the result on the issue'))
+  const script = step.slice(step.indexOf('run: |\n') + 'run: |\n'.length).replace(/^ {10}/gm, '')
+  const stubs = `git() { :; }
+gh() {
+  case "$1 $2" in
+    "pr list") printf '%s' "$EXISTING_PR" ;;
+    "pr edit") : ;;
+    "pr create") [ "$CREATE_STATUS" = 0 ] && echo https://github.com/acme/registry/pull/9; return "$CREATE_STATUS" ;;
+    *) return 97 ;;
+  esac
+}
+`
+  for (const [existing, status, expected] of [
+    ['', 0, /收录 PR \/ Pull request: https:\/\/github\.com\/acme\/registry\/pull\/9\n$/],
+    ['https://github.com/acme/registry/pull/8', 1, /收录 PR \/ Pull request: https:\/\/github\.com\/acme\/registry\/pull\/8\n$/],
+    ['', 1, /由维护者手动创建[^\n]*https:\/\/github\.com\/acme\/registry\/compare\/main\.\.\.intake\/issue-7\?expand=1\n$/],
+  ]) {
+    const temp = await mkdtemp(join(tmpdir(), 'dsh-intake-step-'))
+    await writeFile(join(temp, 'report.md'), 'checked\n')
+    const run = spawnSync('bash', ['-e', '-c', stubs + script], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, RUNNER_TEMP: temp, ISSUE: '7', GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'acme/registry', EXISTING_PR: existing, CREATE_STATUS: String(status) },
+    })
+    assert.equal(run.status, 0, run.stderr)
+    const report = await readFile(join(temp, 'report.md'), 'utf8')
+    assert.match(report, /^checked\n/)
+    assert.match(report, expected)
+  }
+  // Even a failed push must not swallow the report, nor add "did not finish" to a posted one.
+  assert.match(workflow, /id: report\n\s+if: \$\{\{ !cancelled\(\) && \(steps\.check\.outputs\.rc == '0' \|\| steps\.check\.outputs\.rc == '3'\) \}\}/)
+  assert.match(workflow, /if: \$\{\{ failure\(\) && steps\.report\.outcome != 'success' \}\}/)
 })

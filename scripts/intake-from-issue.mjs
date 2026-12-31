@@ -19,11 +19,13 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildInstallCommand } from '../assets/install-command.js'
+import { pluginRoute } from '../assets/plugin-route.js'
 import { checkGitHubPlugin } from './check-repository.mjs'
 import { REGISTRY_CATEGORIES, inferCategory, repositoryKey } from './registry-core.mjs'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const API = process.env.GITHUB_API_URL || 'https://api.github.com'
+const SITE = 'https://plugin.dshdesk.com/'
 export const REPORT_MARKER = '<!-- dsh-intake-report -->'
 const BOT_LOGIN = 'github-actions[bot]'
 const SUMMARY_LIMIT = 300
@@ -143,7 +145,7 @@ function checkLine(passed, zh, en) {
   return `- [${passed ? 'x' : ' '}] ${zh} / ${en}`
 }
 
-export function buildReport({ repository, commit, metadata, check, license, outcome, detail = '' }) {
+export function buildReport({ repository, commit, metadata, check, license, outcome, listed = [] }) {
   const lines = [REPORT_MARKER, `**自动预检 / Automated check:** \`${repository}\`${commit ? ` @ \`${commit.slice(0, 12)}\`` : ''}`, '']
   const subdirectories = check?.manifest?.declaresBundles
   if (metadata) {
@@ -161,7 +163,7 @@ export function buildReport({ repository, commit, metadata, check, license, outc
     lines.push('')
   }
   const outcomes = {
-    pr: '结果：已生成收录 PR，等维护者审核后合并。/ Result: a listing pull request is waiting for maintainer review.',
+    pr: '结果：通过，收录改动已备好，等维护者审核。/ Result: passed. The listing change is ready for maintainer review.',
     failed: '结果：还不能收录。修好后编辑这个 issue 会重新检查。/ Result: not ready to list yet. Edit this issue after fixing it to re-run the check.',
     curated: '结果：这个仓库已经在精选目录里，维护者会人工看是否需要更新。/ Result: this repository is already curated; a maintainer will check whether it needs an update.',
     blocked: '结果：这个仓库在排除列表里，维护者会人工复核。/ Result: this repository is on the exclusion list; a maintainer will review it by hand.',
@@ -170,7 +172,7 @@ export function buildReport({ repository, commit, metadata, check, license, outc
     subdirectory: '请在申请中注明插件目录，供维护者人工核验。/ Please include the plugin directory in the issue for manual review.',
   }
   lines.push(outcomes[outcome] || outcome)
-  if (detail) lines.push('', detail)
+  if (listed.length) lines.push('', '这个仓库里已收录的插件 / Plugins already listed from this repository:', ...listed.map(plugin => `- ${SITE}${pluginRoute(plugin)}`))
   lines.push('', '格式检查不等于安全背书。/ Format checks are not a security review.')
   return `${lines.join('\n')}\n`
 }
@@ -278,7 +280,9 @@ export async function runCheck({ registry, issue, reportOut, bodyOut, root = ROO
   const fullName = metadata.full_name
   const license = metadata.license?.spdx_id && metadata.license.spdx_id !== 'NOASSERTION' ? metadata.license.spdx_id : ''
   const check = await checkGitHubPlugin(fullName, authorizedFetch)
-  const report = outcome => buildReport({ repository: fullName, commit: check.commit, metadata, check, license, outcome })
+  const snapshot = await readJson(resolve(root, 'public/data/plugins.json'))
+  const listed = snapshot.plugins.filter(plugin => repositoryKey(plugin) === fullName.toLowerCase())
+  const report = outcome => buildReport({ repository: fullName, commit: check.commit, metadata, check, license, outcome, listed })
 
   const curatedPath = resolve(root, 'sources/curated.json')
   const overridesPath = resolve(root, 'sources/overrides.json')
@@ -302,8 +306,7 @@ export async function runCheck({ registry, issue, reportOut, bodyOut, root = ROO
     return 3
   }
 
-  const snapshot = await readJson(resolve(root, 'public/data/plugins.json'))
-  const discovered = snapshot.plugins.find(plugin => repositoryKey(plugin) === fullName.toLowerCase() && !String(plugin.id).includes('#'))
+  const discovered = listed.find(plugin => !String(plugin.id).includes('#'))
   const inferredCategory = inferCategory({ id: fullName, name: metadata.name, description: summary || metadata.description || '', topics: metadata.topics || [] })
   const category = Object.hasOwn(REGISTRY_CATEGORIES, discovered?.category) ? discovered.category : inferredCategory
   const entry = buildCuratedEntry({ fullName, summary: summary || clipSummary(metadata.description), category, profile: check.manifest.profile, today })

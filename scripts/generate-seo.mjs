@@ -23,8 +23,8 @@ export const PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024
 // Report it while there is still time to change the format.
 export const PAGES_WARN_FILE_BYTES = Math.floor(PAGES_MAX_FILE_BYTES * 0.85)
 
-// The repository checker reads id/source, and public snapshot consumers rely
-// on every required field in the published schema. Richer browse and detail data ship separately in the content-addressed
+// Public snapshot consumers rely on every required field in the published
+// schema; the repository checker reads the detail shards instead. Richer browse and detail data ship separately in the content-addressed
 // browse snapshot and the 256 detail shards, both derived from the complete
 // canonical registry. Deriving the projection from the schema keeps it from
 // drifting away from the published contract.
@@ -216,6 +216,23 @@ export function createDetailShards(registry) {
   return shards
 }
 
+/**
+ * Subdirectory plugins by repository, in the shard of the repository itself.
+ * The publish page can then tell from one small file whether a repository is listed.
+ */
+export function createRepositoryShards(registry) {
+  const shards = new Map()
+  for (const { id, source } of registry.plugins) {
+    if (!id.includes('#')) continue
+    const repository = id.split('#')[0].toLowerCase()
+    const shardId = pluginShardFilename(repository)
+    if (!shards.has(shardId)) shards.set(shardId, {})
+    const repositories = shards.get(shardId)
+    ;(repositories[repository] ||= []).push({ id, source })
+  }
+  return shards
+}
+
 export async function generateSeoFiles({
   distDir = resolve('dist'),
   registryPath = resolve('public/data/plugins.json'),
@@ -273,10 +290,11 @@ export async function generateSeoFiles({
   }
 
   const shards = createDetailShards(listing)
+  const repositoryShards = createRepositoryShards(registry)
   const shardDir = join(distDir, 'data', 'plugin-shards')
   await mkdir(shardDir, { recursive: true })
   await Promise.all([...shards].map(([id, documents]) =>
-    writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents }))))
+    writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents, repositories: repositoryShards.get(id) }))))
 
   const pluginUrls = registry.plugins
     .map(plugin => ({ id: plugin.id, loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt }))

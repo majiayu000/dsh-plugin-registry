@@ -73,18 +73,25 @@ jobs:
           pr=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url')
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr.md"
-          else
-            pr=$(gh pr create --draft --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md")
+          # Repository settings can forbid Actions from opening pull requests.
+          # The branch is already pushed, so link it for the maintainer instead.
+          elif ! pr=$(gh pr create --draft --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"); then
+            echo "::warning::Could not open the intake pull request; the report links the branch instead."
+            printf '\n收录改动（PR 要由维护者手动创建）/ Listing change (a maintainer opens the pull request): %s\n' \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" >> "$RUNNER_TEMP/report.md"
+            exit 0
           fi
           printf '\n收录 PR / Pull request: %s\n' "$pr" >> "$RUNNER_TEMP/report.md"
 
+      # The author gets the check result even when preparing the pull request failed.
       - name: Post the result on the issue
-        if: steps.check.outputs.rc == '0' || steps.check.outputs.rc == '3'
+        id: report
+        if: ${{ !cancelled() && (steps.check.outputs.rc == '0' || steps.check.outputs.rc == '3') }}
         run: |
           node scripts/intake-from-issue.mjs comment --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" \
             --body-file "$RUNNER_TEMP/report.md"
 
       - name: Report a failed intake run
-        if: failure()
+        if: ${{ failure() && steps.report.outcome != 'success' }}
         run: |
           gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "自动预检没有跑完，维护者会人工审核。/ The automated check did not finish, so a maintainer will review this by hand. Run log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

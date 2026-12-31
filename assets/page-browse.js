@@ -187,6 +187,7 @@ const { partitionListing, totalRepositoryStars } = await import('/assets/listing
     clearBtn.hidden = state.source === 'all' && state.manifest === 'all' && state.language === 'all' && state.listing === 'standard';
     document.getElementById('load-more-wrap').hidden = rows.length <= state.limit;
     syncUrl();
+    HR.trackSearch({ query: state.q, category: state.cat, results: rows.length, narrowed: state.cat !== 'all' || !clearBtn.hidden });
   }
 
   async function refresh() {

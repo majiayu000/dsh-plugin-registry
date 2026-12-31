@@ -317,9 +317,7 @@ async function mockCheckedRepository(page, { packageManifest, patchBody = '', br
 }
 
 async function submitRepositoryCheck(page) {
-  const channelReady = page.waitForResponse(response => response.url().includes('/api/submissions') && response.request().method() === 'GET')
   await page.goto('/publish.html')
-  await channelReady
   await page.locator('#repo-input').fill('acme/dsh-plugin')
   await page.locator('#repo-checker-form').evaluate(form => form.requestSubmit())
 }

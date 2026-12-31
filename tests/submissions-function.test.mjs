@@ -275,3 +275,23 @@ test('duplicate receipt paginates open plugin-submission issues until the reposi
   assert.equal(new URL(issueListCalls[1].url).searchParams.get('page'), '2')
   assert.equal(calls.some(call => call.init.method === 'POST' && call.url.endsWith('/repos/majiayu000/dsh-plugin-registry/issues')), false)
 })
+
+test('the unverified GitHub username notifies nobody', () => {
+  const body = buildIssueBody(validateSubmissionPayload(validPayload).value, {})
+  assert.match(body, /`octocat`/)
+  assert.doesNotMatch(body, /@[A-Za-z0-9]/)
+})
+
+test('a failed issue creation does not blame the repository that was just checked', async () => {
+  for (const [status, expected] of [[404, 502], [410, 502], [422, 502], [403, 503]]) {
+    const fixture = precheckFetcher({ calls: [] })
+    const fetcher = async (url, init = {}) => init.method === 'POST' && String(url).endsWith('/issues')
+      ? new Response('{}', { status })
+      : fixture(url, init)
+    const response = await handleSubmission({ request: submissionRequest(), env: { GITHUB_SUBMISSIONS_TOKEN: 'secret-token', TURNSTILE_SECRET_KEY: 'secret-turnstile-key' } }, fetcher)
+    const result = await response.json()
+    assert.equal(response.status, expected, String(status))
+    assert.match(result.error, expected === 502 ? /审核 Issue 没有创建成功/ : /限制/)
+    assert.match(result.errorEn, expected === 502 ? /review issue could not be created/ : /limiting requests/)
+  }
+})

@@ -27,17 +27,35 @@ export function pluginIdFromPath(pathname) {
   return pluginPathSegmentsFromId(id)?.length === segments.length ? id : null
 }
 
+async function loadShard(key, fetchImpl) {
+  const response = await fetchImpl(`data/plugin-shards/${pluginShardFilename(key)}.json`)
+  if (!response.ok) throw new Error(`Plugin detail HTTP ${response.status}`)
+  const shard = await response.json()
+  if (!shard.documents || typeof shard.documents !== 'object' || Array.isArray(shard.documents)) throw new Error('Invalid plugin detail shard')
+  return shard
+}
+
 /**
  * Load one plugin's detail record from its static shard, or null when the shard
  * does not list it. Static assets keep working when the Functions quota is spent.
  */
 export async function loadPluginDocument(pluginId, fetchImpl = fetch) {
-  const response = await fetchImpl(`data/plugin-shards/${pluginShardFilename(pluginId)}.json`)
-  if (!response.ok) throw new Error(`Plugin detail HTTP ${response.status}`)
-  const { documents } = await response.json()
-  if (!documents || typeof documents !== 'object' || Array.isArray(documents)) throw new Error('Invalid plugin detail shard')
   const key = String(pluginId).trim().toLowerCase()
+  const { documents } = await loadShard(key, fetchImpl)
   if (!Object.hasOwn(documents, key)) return null
   if (!findPluginById([documents[key]?.plugin], key)) throw new Error('Invalid plugin detail record')
   return documents[key]
+}
+
+/**
+ * List every plugin published from one repository: the one in its root, then
+ * those in subdirectories, whose IDs hash to other shards and are therefore
+ * repeated by repository in this one.
+ */
+export async function loadRepositoryListings(repository, fetchImpl = fetch) {
+  const key = String(repository).trim().toLowerCase()
+  const { documents, repositories } = await loadShard(key, fetchImpl)
+  const root = Object.hasOwn(documents, key) ? [documents[key].plugin] : []
+  const packages = repositories && Object.hasOwn(repositories, key) ? repositories[key] : []
+  return root.concat(packages).map(plugin => ({ id: plugin.id, source: plugin.source }))
 }
