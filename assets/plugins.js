@@ -1,6 +1,7 @@
 /* Harness Registry — real registry loader and shared render helpers */
 import { writeClipboardText } from './clipboard.js'
 import { hasDshCandidateContext } from './candidate-relevance.js'
+import { showFreshness } from './freshness.js'
 import { loadPluginDocument } from './plugin-detail.js'
 import { pluginRoute } from './plugin-route.js'
 import { computeRankingScore } from './registry-ranking.js'
@@ -375,22 +376,7 @@ import { githubSpecIsPinned, parseInstallCommand } from './install-command.js'
   }
 
   function updateFreshness(registry) {
-    var nodes = document.querySelectorAll('[data-freshness]');
-    if (!nodes.length || !registry || !registry.generatedAt) return;
-    var generated = Date.parse(registry.generatedAt);
-    if (Number.isNaN(generated)) return;
-    var hours = Math.max(0, (Date.now() - generated) / 36e5);
-    var english = locale() === 'en';
-    var text;
-    if (hours < 1) text = english ? 'Data updated just now' : '数据刚刚更新';
-    else if (hours < 24) text = english ? 'Data updated ' + Math.floor(hours) + 'h ago' : '数据更新于 ' + Math.floor(hours) + ' 小时前';
-    else text = english ? 'Data updated ' + Math.floor(hours / 24) + 'd ago' : '数据更新于 ' + Math.floor(hours / 24) + ' 天前';
-    nodes.forEach(function (el) {
-      el.textContent = text;
-      el.hidden = false;
-      el.classList.toggle('stale', hours >= 24);
-      el.title = (english ? 'Snapshot generated at ' : '快照生成时间：') + registry.generatedAt;
-    });
+    if (registry) showFreshness(registry.generatedAt, locale() === 'en');
   }
 
   var SNAPSHOT_CACHE = 'harness-registry-snapshot-v1';

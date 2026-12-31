@@ -2,10 +2,13 @@ import { createHash } from 'node:crypto'
 import { pluginRoute } from '../assets/plugin-route.js'
 import { rankPlugins } from '../assets/registry-ranking.js'
 import { toBrowseDocument } from '../assets/browse-snapshot.js'
+import { freshnessLabel, isStale, snapshotTime } from '../assets/freshness.js'
 import { partitionListing, totalRepositoryStars } from '../assets/listing-quality.js'
 
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'
 const FORK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2c0 3 2 4 6 4s6-1 6-4V7M12 13v4"/></svg>'
+
+export { freshnessLabel }
 
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -123,25 +126,16 @@ function registrySummary(registry, plugins = registry.plugins || []) {
   }
 }
 
-function snapshotAgeHours(generatedAt, now = Date.now()) {
-  const generated = Date.parse(generatedAt)
-  if (Number.isNaN(generated)) return null
-  return Math.max(0, (now - generated) / 36e5)
-}
-
-export function freshnessLabel(generatedAt, now = Date.now(), english = false) {
-  const hours = snapshotAgeHours(generatedAt, now)
-  if (hours == null) return ''
-  if (hours < 1) return english ? 'Data updated just now' : '数据刚刚更新'
-  if (hours < 24) return english ? `Data updated ${Math.floor(hours)}h ago` : `数据更新于 ${Math.floor(hours)} 小时前`
-  return english ? `Data updated ${Math.floor(hours / 24)}d ago` : `数据更新于 ${Math.floor(hours / 24)} 天前`
-}
-
 function freshnessMarkup(generatedAt) {
   if (!generatedAt) return '<span class="freshness" data-freshness hidden></span>'
-  const hours = snapshotAgeHours(generatedAt)
-  const stale = hours != null && hours >= 24 ? ' stale' : ''
+  const stale = isStale(generatedAt) ? ' stale' : ''
   return `<span class="freshness${stale}" data-freshness title="快照生成时间：${escapeHtml(generatedAt)}">${escapeHtml(freshnessLabel(generatedAt))}</span>`
+}
+
+// The build machine does not know the visitor's time zone; page-dashboard.js rewrites this in it.
+function generatedMarkup(generatedAt) {
+  const [chinese, english] = [false, true].map(english => snapshotTime(generatedAt, { english, timeZone: 'UTC' }))
+  return chinese && `<span data-en="Generated: ${escapeHtml(english)}">数据生成于：${escapeHtml(chinese)}</span>`
 }
 
 export function createBrowseSnapshot(registry, { maxBytes = 25 * 1024 * 1024, partBytes = 12 * 1024 * 1024 } = {}) {
@@ -270,7 +264,7 @@ export function prerenderDashboard(template, registry) {
     { name: '社区目录', value: curated },
     { name: 'GitHub 自动发现', value: summary.count - curated },
   ]))
-  page = replaceContents(page, 'updated', `数据生成于：${new Date(registry.generatedAt).toLocaleString('zh-CN')}`)
+  page = replaceContents(page, 'updated', generatedMarkup(registry.generatedAt))
   page = replaceContents(page, 'top-rows', top.map((plugin, index) => `<tr><td class="r">${index + 1}</td><td class="nm"><a href="${escapeHtml(pluginRoute(plugin))}">${escapeHtml(plugin.id)}</a></td><td class="r">${plugin.stars.toLocaleString()}</td><td class="r">${plugin.forks.toLocaleString()}</td></tr>`).join(''))
   page = replaceContents(page, 'author-rows', authors.map(author => `<tr><td class="nm">@${escapeHtml(author.owner)}</td><td class="r">${author.count}</td><td class="r">${author.stars.toLocaleString()}</td></tr>`).join(''))
   return page
