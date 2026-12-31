@@ -20,9 +20,9 @@ async function loadOverrides() {
 function classify(plugin) {
   return {
     ...plugin,
-    // 与同步管线（normalizeCurated/normalizeDiscovered）一致：已声明的分类作为回退，
-    // 只有命中明确规则时才改判，避免把已声明分类的条目批量重归到 'tools'。
-    category: inferCategory(plugin, plugin.category || 'tools'),
+    // 与同步管线（normalizeCurated/normalizeDiscovered）一致：收录条目以已声明的分类为回退；
+    // 自动发现条目的旧分类只是上一版规则的结果，不能当作声明。
+    category: inferCategory(plugin, plugin.source === 'discovered' ? 'tools' : plugin.category || 'tools'),
   }
 }
 

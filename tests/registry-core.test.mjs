@@ -231,6 +231,31 @@ test('verified commit pins record the checked HEAD and rewrite the github instal
   assert.equal(unpinned.install, 'dsh plugin --profile web add github:acme/plugin')
 })
 
+test('only a name or the start of a description marks a plugin market', () => {
+  const category = (name, description = '', topics = []) => inferCategory({ name, description, topics })
+  assert.equal(category('dshmarket', 'Browse community plugins'), 'market')
+  assert.equal(category('dsh-m', 'DSH 插件市场：浏览并安装社区插件'), 'market')
+  assert.equal(category('dsh-crate', 'Visual plugin marketplace for DeepSeek Harness'), 'market')
+  // Topics and install hints name the market a plugin is listed in.
+  assert.equal(category('dsh-quote', 'Quote a message', ['dsh-plugin-market', 'plugin-manager']), 'tools')
+  assert.equal(category('dsh-whale', 'An animated companion that lives above the composer and reacts to every reply. Install it from the plugin market.'), 'tools')
+  assert.equal(category('dsh-supermarketing', 'Write campaign copy'), 'tools')
+  assert.equal(category('dsh-crosstalk', 'Messages between sessions through a local registry'), 'tools')
+  assert.equal(category('dsh-stock-market', '股票行情助手'), 'tools')
+})
+
+test('category keywords match whole words and ignore statements that no model is used', () => {
+  const category = (name, description = '', topics = []) => inferCategory({ name, description, topics })
+  assert.equal(category('dsh-news', 'The latest AI news'), 'tools')
+  assert.equal(category('dsh-check', 'Runs your tests'), 'dev')
+  assert.equal(category('dsh-csv-shield', 'Zero-token spreadsheet formula auditor'), 'tools')
+  assert.equal(category('dsh-remote', 'Opens the page with its launch token'), 'tools')
+  assert.equal(category('dsh-meter', 'Shows token usage for every reply'), 'model')
+  assert.equal(category('dsh-meter', '显示每轮 token 用量'), 'model')
+  assert.equal(category('dsh-side', 'Asks through a side channel'), 'tools')
+  assert.equal(category('dsh-channel-wechat', 'Talk to the agent from a phone'), 'notify')
+})
+
 test('an invalid patch is not installable', () => {
   const plugin = normalizeDiscovered({
     full_name: 'acme/empty-patch',

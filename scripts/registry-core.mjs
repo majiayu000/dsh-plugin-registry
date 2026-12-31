@@ -20,14 +20,31 @@ export const REGISTRY_CATEGORIES = {
 
 const CATEGORY_RULES = [
   ['memory', /memory|recall|knowledge[ ._-]?graph|context[ ._-]?(?:store|manager)|记忆|知识图谱|上下文存储/i],
-  ['notify', /notif|webhook|\bchannel\b|slack|discord|telegram|feishu|lark|dingtalk|email|ntfy|push[ ._-]?(?:message|service)|通知|推送|飞书|钉钉/i],
+  ['notify', /notif|webhook|slack|discord|telegram|feishu|lark|dingtalk|email|ntfy|push[ ._-]?(?:message|service)|通知|推送|飞书|钉钉/i],
   ['session', /session[ ._-]?(?:manager|management|history|browser|search|export|backup|delete|cleanup|analytics|share|sync|archive|tool)|conversation[ ._-]?(?:history|manager|search|export)|chat[ ._-]?history|message[ ._-]?history|transcript|会话(?:管理|历史|搜索|导出|删除|清理|分析|分享|同步|归档)|对话历史|聊天记录|消息历史/i],
-  ['model', /model|provider|router|gateway|token|quota|pricing|billing|模型|供应商|路由|令牌|额度|计费/i],
+  ['model', /model|provider|router|gateway|quota|pricing|billing|token[ ._-]?(?:usage|cost|count|meter|monitor|stat|spend|budget|price|plan)|(?:usage|cost|spend)[^.。]{0,24}\btokens?\b|token ?(?:用量|费用|消耗|统计|花费|成本|明细|余额)|模型|供应商|路由|令牌|额度|计费/i],
   ['workflow', /workflow|automat|schedule|orchestrat|agent[ ._-]?team|pipeline|工作流|自动化|编排|定时任务/i],
   ['skill', /\bskill|技能/i],
-  ['dev', /runtime|debug|develop|sandbox|test|profile|benchmark|observab|开发|调试|沙箱|测试/i],
+  ['dev', /runtime|debug|develop|sandbox|(?<![a-z])test(?:s|ing|er)?(?![a-z])|profile|benchmark|observab|开发|调试|沙箱|测试/i],
   ['ui', /\bui\b|sidebar|panel|dashboard|webview|frontend|界面|侧边栏|面板/i],
 ]
+
+// Topics say where an author wants to be listed ("dsh-plugin-market"), not what the
+// plugin does, so only the name and the start of the description can mark a market.
+// Further into a description the same words usually say where to install the plugin.
+const MARKET_LEAD_LENGTH = 60
+const MARKET_NAME = /(?<![a-z])(?:dsh)?market(?:place)?s?(?![a-z])|(?<![a-z])plugins?[ ._-]?(?:manager|browser|catalog|store|search|registry)s?(?![a-z])|插件(?:市场|市集|商店|商城|管理)/i
+const MARKET_PHRASE = /(?<![a-z])(?:plugins?|extensions?)[ ._-]?(?:market(?:place)?|manager|browser|catalog|store|search|registry)s?(?![a-z])|(?<![a-z])market(?:place)?s? for (?:dsh|deepseek)|插件(?:市场|市集|商店|商城|管理器)/gi
+const FINANCIAL_MARKET = /stock|financ|crypto|trading|polymarket|investment|\ba-share|股票|股市|行情|A ?股|期货|基金|外汇/i
+
+function isPluginMarket(name, description) {
+  const phraseStart = description.search(MARKET_PHRASE)
+  if (phraseStart >= 0 && phraseStart < MARKET_LEAD_LENGTH) return true
+  return MARKET_NAME.test(name) && (phraseStart >= 0 || !FINANCIAL_MARKET.test(`${name} ${description}`))
+}
+
+// Saying that a plugin needs no model or tokens is the opposite of a model plugin.
+const WITHOUT_MODEL = /(?:zero|no|without|0)[ -](?:any |extra |llm |model |api )*(?:tokens?|model calls?|llm calls?|models?)(?: (?:usage|cost|use))?|(?:零|不(?:消耗|花|占用?|用|耗费)) ?tokens?|不调用?(?:任何)?(?:大)?模型/gi
 
 function descriptionText(description) {
   if (!description || typeof description === 'string') return description || ''
@@ -53,7 +70,7 @@ export function inferCategory(repository, fallback = 'tools') {
   const resourceDescription = /curated (?:list|directory)|awesome list|plugin (?:directory|catalog)|development guide|beginner(?:'s)? guide|getting started guide|学习资料|入门教程|开发教程|插件(?:目录|指南)|精选.{0,6}(?:列表|目录)|资源(?:导航|推荐|合集)/i.test(description)
   if (!isQualifiedEntry && resourceName) return 'resource'
 
-  if (/market(?:place)?|plugin[ ._-]?(?:manager|browser|catalog|store|search)|registry|插件(?:市场|商店|管理器)/i.test(haystack)) return 'market'
+  if (isPluginMarket(name, description)) return 'market'
   if (!isQualifiedEntry && resourceDescription) return 'resource'
   if (/theme|skin|appearance|customi[sz](?:ation|er)|主题|皮肤|外观/i.test(haystack)) return 'theme'
   if (/desktop[ ._-]?pet|(?:^|[ ._-])pet(?:$|[ ._-])|wallpaper|music|game|emoji|桌宠|壁纸|音乐|娱乐/i.test(haystack)) return 'fun'
@@ -67,7 +84,10 @@ export function inferCategory(repository, fallback = 'tools') {
 
   const fallbackAliases = { skin: 'theme', channel: 'notify' }
   const canonicalFallback = fallbackAliases[fallback] || fallback
-  return CATEGORY_RULES.find(([, pattern]) => pattern.test(haystack))?.[0]
+  // "channel" is a chat connector in a name or topic, and almost anything in prose.
+  if ([name, ...topics].some(value => /(?:^|[-_.])channels?(?:$|[-_.])/.test(value))) return 'notify'
+  const subject = haystack.replace(WITHOUT_MODEL, ' ')
+  return CATEGORY_RULES.find(([, pattern]) => pattern.test(subject))?.[0]
     || (Object.hasOwn(REGISTRY_CATEGORIES, canonicalFallback) ? canonicalFallback : 'tools')
 }
 
