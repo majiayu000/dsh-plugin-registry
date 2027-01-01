@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "plugins": {
+    "beacon-ai-labs/dsh-explore": {
+      "entryOnly": true,
+      "name": "dsh-explore (Beacon AI Labs)"
+    },
     "boxeryao/dsh-mini-tui": {
       "description": {
         "zh": "直接连接 DSH 运行时的轻量快速终端界面插件。",
