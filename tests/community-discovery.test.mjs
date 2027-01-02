@@ -60,6 +60,7 @@ async function fixture(t, { mode = 'normal', authenticated = true, previous, pre
     delete repositories.find(repo => repo.nameWithOwner.endsWith('unknown')).isPrivate
     function log(value) { appendFileSync('requests.jsonl', JSON.stringify(value) + '\n') }
     globalThis.fetch = async (url, options) => {
+      if (url.startsWith('https://registry.npmjs.org/')) return { ok: true, status: 200, json: async () => ({ latest: '0.4.0' }) }
       if (url === 'https://awesome-dsh-plugin.com/plugins.json') {
         log({ kind: 'community', authorization: Boolean(options.headers.authorization) })
         if (mode === 'network') throw new Error('community upstream unavailable')

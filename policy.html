@@ -13,8 +13,8 @@
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html"><img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" /><span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span></a>
-    <nav class="nav" aria-label="主要导航"><a href="index.html">浏览插件</a><a href="publish.html">发布</a><a href="policy.html" class="on" aria-current="page">规范</a><a href="dashboard.html">统计</a></nav>
+    <a class="brand" href="/"><img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" /><span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span></a>
+    <nav class="nav" aria-label="主要导航"><a href="/">浏览插件</a><a href="/publish">发布</a><a href="/policy" class="on" aria-current="page">规范</a><a href="/dashboard">统计</a></nav>
     <div class="topbar-r"><span class="cli-tag">REGISTRY POLICY</span></div>
   </div>
 </header>
@@ -65,7 +65,7 @@
           <p class="policy-lead">状态说明的是本站验证到了什么，不代表对插件代码作出安全背书。</p>
           <dl class="policy-statuses">
             <div><dt><span class="pill pill-manifest">Manifest 与 Patch 已确认</span></dt><dd>自动发现，根目录 bundle 格式有效，且引用的 Patch 文件存在；可进入可安装列表。</dd></div>
-            <div><dt><span class="pill pill-source">来源：社区目录</span></dt><dd>从社区维护的公开目录同步；本站没有检查其 Manifest、功能质量或安全性。</dd></div>
+            <div><dt><span class="pill pill-source">来源：社区目录</span></dt><dd>从社区维护的公开目录同步。能读到仓库文件时，本站按同一套规则检查 Manifest 和 Patch；不检查功能质量或安全性。</dd></div>
             <div><dt><span class="pill pill-pending">缺少有效 dsh.bundle</span></dt><dd>仓库已被发现，但不出现在默认插件列表中，也不提供安装命令；补充有效声明后会自动转为可安装状态。</dd></div>
             <div><dt><span class="pill pill-source">低信号条目</span></dt><dd>可安装，但来自批量发布且自身没有 Star、Fork 或 Release，或与另一条目是同一提交 / 同名同简介的副本。默认列表隐藏，选择「全部条目」即可浏览，详情页与安装命令不变；获得 Star、Fork 或 Release 后自动回到默认列表。</dd></div>
             <div><dt><span class="pill pill-danger">已隔离</span></dt><dd>因误收录、重复、风险或治理决定被排除，不出现在公开列表。</dd></div>
@@ -86,7 +86,7 @@
         <span class="policy-index" aria-hidden="true">05</span>
         <div>
           <h2>同步与移除</h2>
-          <p>公开数据按计划定时刷新。新仓库不会立即出现，元数据也可能在下一轮同步前保持旧值。</p>
+          <p>公开数据每天自动同步数次，两次之间通常隔几个小时，偶尔更久。新仓库不会立即出现，元数据也可能在下一轮同步前保持旧值。</p>
           <p>不再满足条件、已归档或被隔离的插件会从公开列表移除。为避免异常同步覆盖健康数据，数量大幅下降或发现不完整时会停止发布新快照。</p>
         </div>
       </section>
@@ -94,7 +94,10 @@
         <span class="policy-index" aria-hidden="true">06</span>
         <div>
           <h2>匿名使用统计</h2>
-          <p>本站在你查看插件详情、复制安装命令或跳转 GitHub 仓库时，记录一条匿名事件（插件 ID + 事件类型），用于改进推荐排序。不使用 Cookie，不存储 IP 明文，只保存加盐哈希后的访问者摘要用于去重计数。</p>
+          <p>你查看插件详情、复制安装命令或来源、跳转 GitHub，或在首页搜索、切换分类时，本站会记录匿名事件，用来判断搜索好不好用、哪些插件有人看和复制。目前插件排序不使用这些数据。</p>
+          <p>搜索和切换分类时，记录当时的分类、结果数量，以及有没有开筛选。搜索还会记录关键词的长度和文字类型（中文、英文、混合或其他），不记录你输入的内容。只有关键词正好是首页「试试」里的推荐词时，才会记下是哪一个。</p>
+          <p>插件事件会记录插件 ID、发生在首页还是详情页，以及你是从搜索、分类、列表、本站其他页面，还是站外（包括直接打开）来到这里，不记录具体的来源网址。</p>
+          <p>本站不使用 Cookie，不保存 IP。每条事件带有发送时间，以及用来去重的访问者摘要：由 IP 加盐哈希得到，每天更换，不会把你不同日期的访问连在一起。数据保留三个月。</p>
           <p>统计只反映站内行为：插件实际安装发生在你的终端，本站无法感知，也不会声称任何"下载量"。</p>
         </div>
       </section>
@@ -108,12 +111,12 @@
       <a href="#boundary">04 验证边界</a>
       <a href="#sync">05 同步与移除</a>
       <a href="#analytics">06 匿名使用统计</a>
-      <a class="btn btn-primary" href="publish.html">检查我的仓库</a>
+      <a class="btn btn-primary" href="/publish">检查我的仓库</a>
     </aside>
   </div>
 </main>
 
-<footer class="footer"><div class="wrap footer-in"><a href="index.html">返回插件列表</a><a href="publish.html">发布你的插件</a><span class="fr">本站收录规则</span></div></footer>
+<footer class="footer"><div class="wrap footer-in"><a href="/">返回插件列表</a><a href="/publish">发布你的插件</a><span class="fr">本站收录规则</span></div></footer>
 
 <script type="module" src="assets/i18n.js"></script>
 </body>

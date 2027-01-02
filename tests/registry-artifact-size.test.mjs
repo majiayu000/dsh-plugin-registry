@@ -7,6 +7,7 @@ import { parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index'
 import { onRequest as serveSnapshot } from '../functions/data/plugins.json.js'
 import { onRequest as servePluginIndex } from '../functions/data/plugin-index.json.js'
 import { handleLegacyPluginDetail } from '../functions/lib/legacy-plugin-detail.js'
+import { fromBrowseDocument } from '../assets/browse-snapshot.js'
 import { findRegistryEntry } from '../assets/repository-checker.js'
 import { pluginShardFilename } from '../assets/plugin-route.js'
 import { compactPluginIndex, createDeploymentRegistry, generateSeoFiles, PAGES_MAX_FILE_BYTES, PAGES_WARN_FILE_BYTES } from '../scripts/generate-seo.mjs'
@@ -210,11 +211,11 @@ test('postbuild projects an oversized registry to the schema contract instead of
   assert.deepEqual(shard.documents[first.id].plugin, first)
 
   // No regression: the browse snapshot still carries the complete browse fields.
-  const browseFilename = (await readdir(join(options.distDir, 'data'))).find(name => name.startsWith('browse-'))
+  const browseFilename = (await readdir(join(options.distDir, 'data'))).find(name => /^browse-[0-9a-f]{12}\.json$/.test(name))
   assert.ok(browseFilename)
-  const browse = JSON.parse(await readFile(join(options.distDir, 'data', browseFilename), 'utf8'))
+  const browse = fromBrowseDocument(JSON.parse(await readFile(join(options.distDir, 'data', browseFilename), 'utf8')))
   assert.equal(browse.plugins.length, count)
-  assert.deepEqual(browse.plugins[0][browse.fields.indexOf('topics')], topics)
+  assert.deepEqual(browse.plugins[0].topics, topics)
 
   // Pages uploads every generated asset, not just data/plugins.json.
   async function assertUploadSizes(directory) {

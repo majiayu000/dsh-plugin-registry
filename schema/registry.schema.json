@@ -7,6 +7,16 @@
   "properties": {
     "schemaVersion": { "const": 2 },
     "generatedAt": { "type": "string", "format": "date-time" },
+    "harness": {
+      "description": "Latest published DeepSeek Harness release when the snapshot was written.",
+      "type": "object",
+      "required": ["version", "checkedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.+-]+)?$" },
+        "checkedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "categories": {
       "type": "object",
       "additionalProperties": {
@@ -74,6 +84,11 @@
               { "type": "null" }
             ]
           },
+          "firstSeenAt": {
+            "description": "When automatic syncs first listed the plugin. Absent for entries that were already listed when tracking began.",
+            "type": "string",
+            "format": "date-time"
+          },
           "verifiedCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
           "source": { "enum": ["curated", "discovered"] },
           "trustLevel": { "enum": ["curated", "manifest_verified"] },
@@ -91,6 +106,29 @@
             }
           },
           "install": { "type": "string", "pattern": "^dsh plugin --profile (web|tui|headless|desktop) add [^\\s]+$" },
+          "npm": {
+            "description": "State of the npm package named by the install command. Absent for other install sources and until npm has answered once.",
+            "type": "object",
+            "required": ["status"],
+            "additionalProperties": false,
+            "properties": {
+              "status": { "enum": ["published", "missing", "deprecated"] },
+              "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.+-]+)?$" },
+              "dshRange": {
+                "description": "SemVer range of DeepSeek Harness versions that this npm version declares: its engines.dsh, or its peer dependencies on DSH packages. Absent when it declares none.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "missing": {
+                "description": "What npm does not have: the whole package, or only the version that the command installs. Absent in snapshots from before the two were told apart.",
+                "enum": ["package", "version"]
+              }
+            },
+            "if": { "properties": { "status": { "const": "missing" } } },
+            "then": { "properties": { "version": false, "dshRange": false } },
+            "else": { "required": ["version"], "properties": { "missing": false } }
+          },
           "profile": { "enum": ["web", "tui", "headless", "desktop"] },
           "packageName": { "type": "string", "minLength": 1 },
           "icon": { "type": "string", "pattern": "^https://(?:github\\.com|avatars\\.githubusercontent\\.com)/" }

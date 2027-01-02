@@ -37,7 +37,44 @@ GitHub 确认改名后的仓库为同一公开仓库，且精选与自动发现�
 
 - 在 `sources/blocklist.json` 中按 `owner/repo` 排除恶意仓库、误收录、教程或重复项目，并记录原因。
 - 在 `sources/overrides.json` 中按小写 `owner/repo` 修正 `name`、`description`、`category`、`icon`、`install`、`special` 或展示用的 `recommendationSource` 标记。底层来源、可信等级和仓库身份不能被覆盖。
-- `npm run backfill:categories` 仅回填分类。已发布条目优先使用小写完整 ID 对应的修正记录；若没有该记录，再查仓库级记录。选中的记录未指定分类时仍按规则推断。待审核条目不应用人工分类修正。
+- `npm run backfill:categories` 仅回填分类。已发布条目优先使用小写完整 ID 对应的修正记录；若没有该记录，再查仓库级记录。选中的记录未指定分类时仍按规则推断。待审核条目不应用人工分类修正。自动发现条目的旧分类不算声明，没有命中规则时归入 `tools`。
+- 作者明确要求停用的插件写入 `sources/blocklist.json`，精选源中的记录保留。只删除精选记录没有用，自动发现会再次收录它。
+
+## 分类规则
+
+自动发现的条目没有声明分类，由 `scripts/registry-core.mjs` 的 `inferCategory` 按关键词推断。「插件市场」只看仓库名和简介的前 60 个字符，并按整词匹配。`dsh-plugin-market` 这类 Topic 表示作者想在哪里上架，不说明插件的用途。简介靠后的位置提到市场，多半是在讲去哪里安装。
+
+规则改动会在下一次同步时重新计算全部自动发现条目，精选条目已声明的分类不变。2026-12-31 的快照有 37,134 个自动发现条目，新规则改变其中 2,252 个的分类，「插件市场」从 1,747 个降到 255 个。
+
+## 简介乱码
+
+有些仓库的简介保存时，中文全部变成了问号。连续出现三个以上问号，并且问号不少于剩余的可读文字（不计 DSH、plugin 这类产品词）时，按没有简介处理。其他带问号的简介原样保留。
+
+## npm 安装命令
+
+同步会查询 npm 安装命令指向的包，结果写入 `plugin.npm`：
+
+- `published`：命令会装到的版本存在，`version` 是该版本。
+- `deprecated`：作者弃用了命令会装到的版本。
+- `missing`：装不到。`missing` 字段说明原因：`package` 是包不存在，或全部版本已撤回；`version` 是包还在，但没有命令要装的版本。旧快照没有这个字段。
+
+`dshRange` 是该版本声明支持的 DSH 版本：先看 `engines.dsh`，没有时看对 DSH 包的 `peerDependencies`，与 GitHub 插件规则相同。没有声明、不是有效的 SemVer 范围或超过 1000 个字符时不写。网页用它判断 npm 命令装到的版本是否支持当前 DSH；GitHub 命令仍按锁定提交里的 `package.json` 判断。
+
+查询最多 8 个并发，总时长不超过 3 分钟。没有得到结果的包沿用上一次的记录。一次新增的 `missing` 超过 5 个且超过一成时，视为 npm 故障，也沿用上一次的状态。这项检查不会中止同步。Actions 日志会用告警列出 `missing` 和 `deprecated` 的条目，由维护者在 `sources/` 中改正命令。
+
+快照顶层的 `harness` 记录 npm 上 `@deepseek-ai/dsh` 的 `latest` 版本和查询时间。查询失败时保留上一次的记录。
+
+## 首次收录时间
+
+`firstSeenAt` 是插件第一次出现在完整快照中的时间，只在前后两份快照都是完整发现时写入。开始记录之前已经收录的条目没有这个字段，也不补日期。
+
+以下情况不算新插件，沿用原来的日期；原来没有日期的继续为空：
+
+- 仓库改名、转移，或复制后没有新提交：提交和 bundle 目录相同。
+- 改名后又有新提交：owner、包名和 bundle 目录相同，并且旧条目已经消失。
+- 消失后 30 天内恢复。
+
+`registry-audit.json` 的 `recentlyRemoved` 保存最近 30 天消失的条目，供下一次同步比对。其中一些仓库已经转为私有，所以只保存 ID、提交和包名的摘要。
 
 ### 2026-12-26 · [FinShield 智安盾 #202](https://github.com/majiayu000/dsh-plugin-registry/issues/202)
 
@@ -52,6 +89,12 @@ GitHub 确认改名后的仓库为同一公开仓库，且精选与自动发现�
 同步在写文件之前先执行注册表契约校验。若上一份快照是完整发现，未认证的局部发现不能覆盖它；完整同步的插件总数下降超过 20%，或精选源（`curatedSource`，含因契约失败降级的条目）下降超过 15%，也会停止写入。GitHub GraphQL 批量校验返回部分数据的比例超过 5% 时同样中止（可用 `DSH_MAX_PARTIAL_RATIO` 调整），避免静默发布不完整的验证结果。
 
 只有确认需要重建基线时，才可临时设置 `DSH_SYNC_ALLOW_UNSAFE=1`；此时快照 `stats` 会记录 `healthGateOverridden: true` 留痕。阈值可用 `DSH_MIN_PUBLISHED_RATIO` 与 `DSH_MIN_CURATED_RATIO` 调整。
+
+GitHub 的每小时额度用完时，同步等到额度重置再继续。一次同步用于这类等待的时间合计不超过 30 分钟，因为正常同步约需 70 分钟，作业上限是 110 分钟。重置时间更晚时立即停止，由下一次定时运行接着做，错误信息会写明重置时间。
+
+快照文件每行一个插件，方便在 git diff 中看出变化。`plugins.json` 接近 GitHub 单文件 100 MiB 的上限时（达到八成），日志会告警。
+
+每次部署后运行 `npm run check:deployment`。它先等线上换成刚部署的版本，最多两分钟，再读取首页及其脚本、一个静态插件页、一个由 Function 返回的插件页和 `plugin-index.json`。没有通过的项目最多再试两轮。检查失败会让作业失败，但不会重新部署；定时同步还会写入告警 Issue。线上仍是旧版本、Functions 没有运行（多半是额度用完）、或 Cloudflare 要求浏览器验证时，只告警。
 
 定时同步失败时，工作流会自动开启（或追加评论到）标题为 `[registry-sync] Scheduled sync failed` 的 GitHub Issue，恢复成功后自动关闭；站点顶栏也会展示"数据更新于 X 小时前"，超过 24 小时转为警示色。作业结论为 `cancelled` 时同样告警：超过 `timeout-minutes` 的作业以 `cancelled` 而不是 `failure` 结束，此前这类运行不会开 Issue。
 

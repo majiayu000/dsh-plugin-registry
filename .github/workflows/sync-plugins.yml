@@ -19,13 +19,14 @@ jobs:
       issues: write
     outputs:
       registry_changed: ${{ steps.registry_changes.outputs.changed }}
+      live_check: ${{ steps.live_check.outcome }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           # rebase 推送需要完整历史（仓库经 delta 压缩后很小）
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -84,6 +85,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # 只读检查线上页面；失败只报告，不会重新部署
+      - name: Check the live site
+        id: live_check
+        if: steps.deploy.outcome == 'success'
+        run: npm run check:deployment
       - name: Close the sync alert issue after a healthy run
         if: success() && steps.deploy.outcome == 'success'
         env:
@@ -107,10 +113,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LIVE_CHECK: ${{ needs.sync.outputs.live_check }}
         run: |
+          if [ "$LIVE_CHECK" = "failure" ]; then
+            problem="The registry was synced and deployed, but the live site check failed"
+          else
+            problem="The scheduled registry sync failed and the public snapshot may be stale"
+          fi
           number=$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "[registry-sync] Scheduled sync failed") | .number' | head -n 1)
           if [ -n "$number" ]; then
-            gh issue comment "$number" --body "The scheduled registry sync failed again: ${RUN_URL}"
+            gh issue comment "$number" --body "${problem}: ${RUN_URL}"
           else
-            gh issue create --title "[registry-sync] Scheduled sync failed" --body "The scheduled registry sync failed and the public snapshot may be stale. Investigate: ${RUN_URL}"
+            gh issue create --title "[registry-sync] Scheduled sync failed" --body "${problem}. Investigate: ${RUN_URL}"
           fi

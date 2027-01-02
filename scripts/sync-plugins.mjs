@@ -22,132 +22,31 @@ import {
   normalizeCurated,
   normalizeDiscovered,
   parseGithubRepositoryUrl,
+  publicDescription,
   repoKey,
   repositoryKey,
   toPublicPlugin,
   validateHealth,
   verificationCacheKey,
 } from './registry-core.mjs'
-import { normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
+import { checkableChildDirectories, normalizeDiscoveredChild, recoverDiscoveredChildren } from './discovered-child.mjs'
+import { trackFirstSeen } from './first-seen.mjs'
+import { fetchJson, GITHUB_API, GITHUB_GRAPHQL, sleep, TOKEN } from './github-fetch.mjs'
+import { checkNpm } from './npm-registry.mjs'
+import { formatSnapshot, warnBeforeGitFileLimit } from './snapshot-format.mjs'
 import { validateRegistry } from './validate-registry.mjs'
 
 const CURATED_SOURCE = resolve('sources/curated.json')
 const COMMUNITY_SOURCE = 'https://awesome-dsh-plugin.com/plugins.json'
-const GITHUB_API = 'https://api.github.com'
 const OUTPUT = resolve(process.env.DSH_REGISTRY_OUTPUT || 'public/data/plugins.json')
 const AUDIT_OUTPUT = resolve(process.env.DSH_REGISTRY_AUDIT_OUTPUT || 'public/data/registry-audit.json')
 const VERSION_OUTPUT = resolve(process.env.DSH_REGISTRY_VERSION_OUTPUT || 'public/data/version.json')
 const BLOCKLIST = resolve('sources/blocklist.json')
 const OVERRIDES = resolve('sources/overrides.json')
-const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
-const USER_AGENT = 'harness-registry-sync'
 const MAX_UNAUTHENTICATED_CANDIDATES = 100
 // v2 snapshots may already contain root evidence under a moved child URL.
 // Revalidate those snapshots even when there has not been another repository push.
 const MANIFEST_VALIDATION_VERSION = 3
-
-const headers = {
-  accept: 'application/vnd.github+json',
-  'user-agent': USER_AGENT,
-  'x-github-api-version': '2022-11-28',
-  ...(TOKEN ? { authorization: `Bearer ${TOKEN}` } : {}),
-}
-
-function sleep(ms) {
-  return new Promise(resolvePromise => setTimeout(resolvePromise, ms))
-}
-
-const TRANSIENT_ATTEMPTS = 3
-const RATE_LIMIT_RETRIES = 5
-const RATE_LIMIT_BASE_WAIT_MS = 5_000
-const RATE_LIMIT_MIN_WAIT_MS = 1_000
-const RATE_LIMIT_MAX_WAIT_MS = 120_000
-
-function invalidJsonResponseError(url, cause) {
-  // Gateway hiccups often return HTTP 200 with an empty/truncated body. response.json()
-  // then throws SyntaxError without a 502/503/504 code, which blocks discovery window splits.
-  const error = new Error(`502 Bad Gateway: empty or invalid JSON response from ${url}`)
-  error.cause = cause
-  return error
-}
-
-function exhaustedRateLimitError(status, statusText, url) {
-  // The rate-limit budget is already spent, so the transient retry path must not spend
-  // further requests on this error.
-  const error = new Error(`${status} ${statusText}: ${url}`)
-  error.retryable = false
-  return error
-}
-
-export function rateLimitWaitMs(response, retry) {
-  const clamp = ms => Math.min(Math.max(ms, RATE_LIMIT_MIN_WAIT_MS), RATE_LIMIT_MAX_WAIT_MS)
-  // Secondary rate limits answer with retry-after and leave x-ratelimit-reset pointing at
-  // the primary window, so retry-after has to win whenever GitHub sends it.
-  const retryAfter = response.headers?.get('retry-after')
-  if (retryAfter) {
-    const seconds = Number(retryAfter)
-    if (Number.isFinite(seconds) && seconds > 0) return clamp(seconds * 1_000)
-    const until = Date.parse(retryAfter)
-    if (Number.isFinite(until)) return clamp(until - Date.now() + 1_000)
-  }
-  // Compare the raw header against '0': Number(null) is 0, so a missing budget header would
-  // otherwise read as an exhausted budget and wait on a reset timestamp that does not exist.
-  const remaining = response.headers?.get('x-ratelimit-remaining')
-  const reset = Number(response.headers?.get('x-ratelimit-reset'))
-  if (remaining === '0' && Number.isFinite(reset) && reset > 0) {
-    return clamp(reset * 1_000 - Date.now() + 1_000)
-  }
-  return clamp(RATE_LIMIT_BASE_WAIT_MS * 2 ** retry)
-}
-
-export async function fetchJson(url, options = {}) {
-  let transientAttempt = 0
-  let rateLimitRetry = 0
-  for (;;) {
-    try {
-      const response = await fetch(url, {
-        ...options,
-        // Community discovery uses the same retry policy, never GitHub credentials.
-        headers: {
-          ...(new URL(url).origin === GITHUB_API ? headers : { accept: 'application/json', 'user-agent': USER_AGENT }),
-          ...options.headers,
-        },
-        signal: options.signal || AbortSignal.timeout(30_000),
-      })
-      if (response.ok) {
-        try {
-          return await response.json()
-        } catch (error) {
-          // Empty/truncated bodies parse as SyntaxError without a gateway status code.
-          // Preserve other body-read failures (e.g. TypeError 'terminated') for existing retry behavior.
-          if (error instanceof SyntaxError || /Unexpected end of JSON input/i.test(String(error?.message || ''))) {
-            throw invalidJsonResponseError(url, error)
-          }
-          throw error
-        }
-      }
-      if (response.status === 403 || response.status === 429) {
-        if (rateLimitRetry >= RATE_LIMIT_RETRIES) {
-          throw exhaustedRateLimitError(response.status, response.statusText, url)
-        }
-        const wait = rateLimitWaitMs(response, rateLimitRetry)
-        rateLimitRetry += 1
-        console.warn(
-          `GitHub rate limit (${response.status}); waiting ${Math.round(wait / 1_000)}s before retry ${rateLimitRetry}/${RATE_LIMIT_RETRIES}: ${url}`,
-        )
-        await sleep(wait)
-        continue
-      }
-      throw new Error(`${response.status} ${response.statusText}: ${url}`)
-    } catch (error) {
-      if (error?.retryable === false) throw error
-      transientAttempt += 1
-      if (transientAttempt >= TRANSIENT_ATTEMPTS) throw error
-      console.warn(`GitHub request failed; retrying (${transientAttempt}/${TRANSIENT_ATTEMPTS}): ${error.message}`)
-      await sleep(2_000 * transientAttempt)
-    }
-  }
-}
 
 export async function loadPrevious() {
   try {
@@ -216,7 +115,7 @@ function isMissingRepositoryError(error, data) {
 
 async function githubGraphql(query, variables, options = {}) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const response = await fetchJson(`${GITHUB_API}/graphql`, {
+    const response = await fetchJson(GITHUB_GRAPHQL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ query, variables }),
@@ -319,6 +218,15 @@ function githubFullName(plugin) {
 
 function targetKey(fullName, directory = '') {
   return verificationCacheKey(fullName, directory)
+}
+
+const MAX_PATCH_FILES = 100
+const MAX_PATCH_PATH_LENGTH = 1_000
+
+// Patch paths are free text from a stranger's package.json. GitHub refuses a whole
+// request over one unpaired surrogate in it, and that would stop every sync.
+export function checkablePatches(paths) {
+  return paths.length <= MAX_PATCH_FILES && paths.every(path => path.length <= MAX_PATCH_PATH_LENGTH && path.isWellFormed())
 }
 
 function packageExpression(directory = '') {
@@ -542,16 +450,16 @@ async function main() {
   console.log(`Manifest cache: ${initialTargets.length - targetsToValidate.length} unchanged, ${targetsToValidate.length} to validate.`)
   const { manifests, headCommits } = await loadPackageManifests(targetsToValidate)
 
-  const extraTargets = []
+  const extraTargetMap = new Map()
   for (const repo of uniqueRepositories) {
     const rootText = manifests.get(targetKey(repo.full_name, ''))
     if (!rootText) continue
-    for (const directory of listBundleDirectories(rootText)) {
+    for (const directory of checkableChildDirectories(listBundleDirectories(rootText))) {
       const key = targetKey(repo.full_name, directory)
-      if (initialTargetMap.has(key) || extraTargets.some(target => targetKey(target.full_name, target.directory) === key)) continue
-      extraTargets.push({ full_name: repo.full_name, directory })
+      if (!initialTargetMap.has(key) && !extraTargetMap.has(key)) extraTargetMap.set(key, { full_name: repo.full_name, directory })
     }
   }
+  const extraTargets = [...extraTargetMap.values()]
   if (extraTargets.length) {
     const extra = await loadPackageManifests(extraTargets)
     for (const [key, value] of extra.manifests) manifests.set(key, value)
@@ -564,7 +472,7 @@ async function main() {
     const key = targetKey(target.full_name, target.directory)
     if (!fetchedKeys.has(key)) return []
     const check = validateBundleManifest(manifests.get(key))
-    return check.valid ? [{ ...target, key, patch: check.patch, packageName: check.packageName, profile: check.profile }] : []
+    return check.valid && checkablePatches(check.patch) ? [{ ...target, key, patch: check.patch, packageName: check.packageName, profile: check.profile }] : []
   })
   const bundlePatches = await loadBundlePatches(bundleCandidates)
   const bundleMeta = new Map(bundleCandidates.map(candidate => [candidate.key, candidate]))
@@ -703,7 +611,7 @@ async function main() {
     name: plugin.name,
     owner: plugin.owner,
     url: plugin.url,
-    description: plugin.description,
+    description: publicDescription(plugin.description),
     category: plugin.category,
     trustLevel: 'pending_review',
     reason: pendingReason(plugin),
@@ -721,7 +629,11 @@ async function main() {
     console.warn(`Skipping ${unpublishable.length} installable plugins with an unpublishable GitHub identity: ${unpublishable.map(plugin => plugin.id || plugin.url || '(missing)').join(', ')}`)
   }
   const governed = applyGovernance(mergePlugins(curated, discovered), blocklist, overrides)
-  const plugins = governed.plugins.map(toPublicPlugin)
+  const generatedAt = new Date().toISOString()
+  const { plugins: checkedPlugins, harness } = await checkNpm(governed.plugins.map(toPublicPlugin), { previous, checkedAt: generatedAt })
+  const { plugins, removed } = trackFirstSeen(checkedPlugins, {
+    previous, previousRemoved: previousAudit?.recentlyRemoved, complete: Boolean(TOKEN), seenAt: generatedAt,
+  })
   const quarantined = [...new Map([...candidateQuarantined, ...governed.quarantined].map(plugin => [plugin.id.toLowerCase(), plugin])).values()]
   const publishedCurated = plugins.filter(plugin => plugin.source === 'curated').length
   const publishedDiscovered = plugins.filter(plugin => plugin.source === 'discovered').length
@@ -730,7 +642,8 @@ async function main() {
 
   const document = {
     schemaVersion: 2,
-    generatedAt: new Date().toISOString(),
+    generatedAt,
+    ...(harness ? { harness } : {}),
     categories: mergeRegistryCategories(curatedRegistry.categories),
     stats: {
       topicCandidates: uniqueRepositories.filter(repo => topicKeys.has(repo.full_name.toLowerCase())).length,
@@ -763,21 +676,24 @@ async function main() {
 
   const audit = {
     schemaVersion: 1,
-    generatedAt: document.generatedAt,
+    generatedAt,
     stats: {
       pendingReview: pendingReview.length,
       quarantined: quarantined.length,
     },
     pendingReview,
     quarantined,
+    recentlyRemoved: removed,
   }
 
+  const snapshot = formatSnapshot(document)
+  warnBeforeGitFileLimit('public/data/plugins.json', snapshot)
   await mkdir(dirname(OUTPUT), { recursive: true })
   await mkdir(dirname(AUDIT_OUTPUT), { recursive: true })
-  await writeFile(OUTPUT, `${JSON.stringify(document, null, 2)}\n`)
-  await writeFile(AUDIT_OUTPUT, `${JSON.stringify(audit, null, 2)}\n`)
+  await writeFile(OUTPUT, snapshot)
+  await writeFile(AUDIT_OUTPUT, formatSnapshot(audit))
   // 极小的版本戳：浏览器用它做新鲜度门控，避免每次导航都重新拉取并解析整份快照。
-  await writeFile(VERSION_OUTPUT, `${JSON.stringify({ schemaVersion: 1, generatedAt: document.generatedAt })}\n`)
+  await writeFile(VERSION_OUTPUT, `${JSON.stringify({ schemaVersion: 1, generatedAt })}\n`)
   console.log(`Registry synced: ${plugins.length} published (${publishedCurated} curated + ${publishedDiscovered} manifest verified), ${pendingReview.length} pending review, ${quarantined.length} quarantined, ${contract.warnings.length} description warnings.`)
 }
 

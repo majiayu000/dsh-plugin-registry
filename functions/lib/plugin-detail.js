@@ -1,6 +1,8 @@
 import { pluginPathSegmentsFromId, pluginRoute, pluginShardFilename } from '../../assets/plugin-route.js'
 import { renderPluginPage } from '../../scripts/render-plugin-page.mjs'
 
+const OWNER_PATTERN = /^[A-Za-z0-9._-]+$/
+
 const headers = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
@@ -30,6 +32,10 @@ export async function handlePluginDetail(context, format, cache = caches.default
     return respond('Malformed plugin path', 400)
   }
   const [owner, repo, ...qualifier] = parts
+  // Only plugins have pages: answer shortened addresses as public/_redirects does.
+  if (format === 'html' && parts.length === 1 && (!owner || OWNER_PATTERN.test(owner))) {
+    return respond(null, 302, { location: new URL(owner ? `/?q=${owner}` : '/', url).href })
+  }
   const id = `${owner}/${repo}${qualifier.length ? '#' + qualifier.join('/') : ''}`
   const valid = pluginPathSegmentsFromId(id)
   if (!url.pathname.startsWith(prefix) || !valid || valid.length !== parts.length || valid.some((part, i) => part !== parts[i])) {
@@ -65,7 +71,8 @@ export async function handlePluginDetail(context, format, cache = caches.default
     headers: {
       ...headers,
       'content-type': format === 'json' ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=300',
+      // A repeat view within this time costs no Functions invocation.
+      'cache-control': 'public, max-age=300',
     },
   })
   context.waitUntil(cache.put(key, response.clone()).catch(error => console.error('Plugin detail cache write failed', error)))

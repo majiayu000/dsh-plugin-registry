@@ -39,7 +39,7 @@ test('dynamic HTML reads build metadata and skips shard and template reads on ca
   assert.match(html, /rel="canonical"/)
   assert.match(html, /application\/ld\+json/)
   assert.match(html, /\\u003c\/script>/)
-  assert.match(response.headers.get('cache-control'), /s-maxage=300/)
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=300')
   assert.equal(f.fetched.length, 3)
   assert.ok(f.fetched.some(path => /^\/data\/plugin-shards\/[a-f0-9]{2}\.json$/.test(path)))
   const warm = await handlePluginDetail(f.context, 'html', f.cache)
@@ -113,6 +113,20 @@ test('canonical casing and trailing slash redirect; malformed paths never load a
   assert.equal(post.fetched.length, 0)
 })
 
+test('addresses above a plugin lead to the directory instead of an error page', async () => {
+  for (const [path, location] of [['/plugins', '/'], ['/plugins/', '/'], ['/plugins/Acme', '/?q=Acme'], ['/plugins/Acme/', '/?q=Acme']]) {
+    const f = fixture(path)
+    const response = await handlePluginDetail(f.context, 'html', f.cache)
+    assert.equal(response.status, 302, path)
+    assert.equal(response.headers.get('location'), 'https://example.com' + location)
+    assert.equal(f.fetched.length, 0)
+  }
+  // The JSON endpoint has nothing to redirect to.
+  for (const [path, format] of [['/api/plugins/Acme/', 'json'], ['/plugins/%3Cb%3E/', 'html']]) {
+    const f = fixture(path)
+    assert.equal((await handlePluginDetail(f.context, format, f.cache)).status, 400, path)
+  }
+})
 
 test('a new deployment cannot reuse old cached HTML or data', async () => {
   const f = fixture()

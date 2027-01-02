@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 test('registry sync runs every two hours', async () => {
@@ -24,7 +24,10 @@ test('pushes to main deploy straight to Cloudflare Pages', async () => {
   const workflow = await readFile('.github/workflows/deploy-pages.yml', 'utf8')
   assert.doesNotMatch(workflow, /run: npm run export:plugin-index/)
   assert.ok(workflow.indexOf('npm run validate:registry') < workflow.indexOf('npm run build'))
-  assert.match(workflow, /npx wrangler pages deploy dist --project-name dsh-plugin-registry --branch main/)
+  assert.match(workflow, /push:\n    branches:\n      - main\n/)
+  // Any other name than main is a preview, so a manual run on a branch cannot replace the live site.
+  assert.match(workflow, /npx wrangler pages deploy dist --project-name dsh-plugin-registry --branch "\$GITHUB_REF_NAME"\n/)
+  assert.match(workflow, /group: cloudflare-pages-\$\{\{ github\.ref \}\}/)
   assert.match(workflow, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/)
   assert.match(workflow, /CLOUDFLARE_ACCOUNT_ID: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/)
   assert.doesNotMatch(workflow, /deploy-pages@v4|upload-pages-artifact|configure-pages|pages: write/)
@@ -56,6 +59,43 @@ test('a failed sync opens a tracking issue and a healthy run closes it', async (
   assert.match(workflow, /gh issue close "\$number"/)
   assert.match(workflow, /GH_REPO: \$\{\{ github\.repository \}\}/)
   assert.match(workflow, /issues: write/)
+})
+
+test('both deployment paths check the live site afterwards', async () => {
+  for (const file of ['sync-plugins.yml', 'deploy-pages.yml']) {
+    const workflow = await readFile(`.github/workflows/${file}`, 'utf8')
+    const check = workflow.indexOf('npm run check:deployment')
+    assert.ok(check > workflow.indexOf('wrangler pages deploy dist'), file)
+    // A failed check reports the problem and must not lead to another deployment.
+    assert.equal(workflow.split('wrangler pages deploy').length, 2, file)
+    assert.equal(workflow.indexOf('wrangler', check), -1, file)
+  }
+  const sync = await readFile('.github/workflows/sync-plugins.yml', 'utf8')
+  assert.ok(sync.indexOf('npm run check:deployment') < sync.indexOf('Close the sync alert issue'))
+  assert.match(sync, /live_check: \$\{\{ steps\.live_check\.outcome \}\}/)
+})
+
+test('the alert says whether the sync or the live site check failed', { skip: process.platform === 'win32' }, async () => {
+  const workflow = await readFile('.github/workflows/sync-plugins.yml', 'utf8')
+  const start = workflow.indexOf('          if [ "$LIVE_CHECK" = "failure" ]')
+  assert.ok(start > 0)
+  const block = workflow.slice(start).replace(/^ {10}/gm, '')
+  const stub = 'gh() { if [ "$2" = "list" ]; then printf "%s" "$OPEN_ISSUE"; else printf "%s\\n" "$*"; fi; }'
+  const alert = (LIVE_CHECK, OPEN_ISSUE = '') => spawnSync('bash', ['-e', '-c', stub + '\n' + block], {
+    encoding: 'utf8', env: { PATH: process.env.PATH, LIVE_CHECK, OPEN_ISSUE, RUN_URL: 'https://run.test/1' },
+  }).stdout
+  assert.match(alert(''), /^issue create .*sync failed and the public snapshot may be stale\. Investigate: https:\/\/run\.test\/1/)
+  assert.match(alert('failure'), /^issue create .*synced and deployed, but the live site check failed\. Investigate/)
+  assert.match(alert('failure', '7'), /^issue comment 7 --body The registry was synced and deployed, but the live site check failed: https/)
+})
+
+test('workflows use action versions that run on a supported Node release', async () => {
+  for (const file of await readdir('.github/workflows')) {
+    const workflow = await readFile(`.github/workflows/${file}`, 'utf8')
+    for (const [, action, version] of workflow.matchAll(/uses: actions\/(checkout|setup-node)@v(\d+)/g)) {
+      assert.ok(Number(version) >= 7, `${file}: ${action}@v${version}`)
+    }
+  }
 })
 
 test('sync aborts instead of silently accepting partial GraphQL results', async () => {

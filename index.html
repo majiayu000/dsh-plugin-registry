@@ -15,14 +15,14 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html">
+    <a class="brand" href="/">
       <img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" />
       <span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span>
     </a>
     <nav class="nav" aria-label="主要导航">
-      <a href="index.html" class="on" aria-current="page">浏览插件</a>
-      <a href="publish.html">发布</a>
-      <a href="dashboard.html">统计</a>
+      <a href="/" class="on" aria-current="page">浏览插件</a>
+      <a href="/publish">发布</a>
+      <a href="/dashboard">统计</a>
     </nav>
     <div class="topbar-r">
       <a class="github-link" href="https://github.com/majiayu000/dsh-plugin-registry" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上查看本项目">
@@ -48,9 +48,10 @@
       <div class="searchbar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <label class="sr-only" for="q">搜索插件</label>
-        <input id="q" type="search" placeholder="描述你想让 Harness 做什么…" autocomplete="off">
+        <input id="q" type="search" placeholder="插件名、功能或 GitHub 链接" autocomplete="off">
         <span class="kbd">⌘K</span>
       </div>
+      <a class="skip-link" href="#list">跳到插件列表</a>
 
       <div class="termline" aria-hidden="true">
         <span class="tl-prompt">$</span>
@@ -59,13 +60,13 @@
       </div>
     </div>
 
-    <div class="intent-row rise rise-4" aria-label="常见需求">
+    <div class="intent-row rise rise-4" role="group" aria-label="常见需求">
       <span>试试</span>
-      <button type="button" data-intent="终端界面">终端界面</button>
-      <button type="button" data-intent="通知">消息通知</button>
-      <button type="button" data-intent="网页搜索">网页搜索</button>
-      <button type="button" data-intent="工作流">工作流</button>
-      <button type="button" data-intent="记忆">记忆</button>
+      <button type="button" data-intent="终端界面" data-intent-en="terminal">终端界面</button>
+      <button type="button" data-intent="通知" data-intent-en="notification">消息通知</button>
+      <button type="button" data-intent="网页搜索" data-intent-en="web search">网页搜索</button>
+      <button type="button" data-intent="工作流" data-intent-en="workflow">工作流</button>
+      <button type="button" data-intent="记忆" data-intent-en="memory">记忆</button>
     </div>
 
     <details class="native-index">
@@ -79,7 +80,6 @@
       <div class="ss"><b class="num" id="st-count">—</b><span>默认列表插件</span></div>
       <div class="ss"><b class="num" id="st-stars">—</b><span>GitHub Stars</span></div>
       <div class="ss"><b class="num" id="st-author">—</b><span>插件作者</span></div>
-      <div class="ss"><b class="num" id="st-auto">—</b><span>Manifest 检查通过</span></div>
     </div>
     <p class="st-scope" id="st-scope">默认列表隐藏低信号条目，统计只计默认列表。</p>
   </section>
@@ -91,64 +91,63 @@
       </div>
     </div>
     <div class="filterbar">
-      <span class="fb-note" id="list-note" aria-live="polite"></span>
-      <div class="fb-r">
-        <button class="fb-clear" id="clear-filters" type="button" hidden>清除筛选</button>
-        <label class="sr-only" for="source">插件来源</label>
-        <select class="sel filter-source" id="source" aria-label="插件来源">
-          <option value="all">全部来源</option>
-          <option value="curated">社区目录</option>
-          <option value="discovered">GitHub 自动发现</option>
-        </select>
-        <label class="sr-only" for="manifest">Manifest 状态</label>
-        <select class="sel" id="manifest" aria-label="Manifest 状态">
-          <option value="all">全部 Manifest 状态</option>
-          <option value="shape_validated">格式检查通过</option>
-          <option value="not_checked">未检查</option>
-          <option value="not_validated">缺少有效 dsh.bundle</option>
-        </select>
-        <label class="sr-only" for="listing">列表范围</label>
-        <select class="sel" id="listing" aria-label="列表范围">
-          <option value="standard">默认列表（隐藏低信号）</option>
-          <option value="all">全部条目（含低信号）</option>
-          <option value="low_signal">仅低信号条目</option>
-        </select>
-        <label class="sr-only" for="language">编程语言</label>
-        <select class="sel" id="language" aria-label="编程语言">
-          <option value="all">全部语言</option>
-        </select>
-        <label class="sr-only" for="sort">排序方式</label>
-        <select class="sel" id="sort" aria-label="排序方式">
-          <option value="relevance">智能推荐（质量 + 维护 + 信任）</option>
-          <option value="stars">按 Stars</option>
-          <option value="manifest">Manifest 检查通过优先</option>
-          <option value="forks">按 Forks</option>
-          <option value="new">按最近更新</option>
-          <option value="added">按最近收录</option>
-        </select>
-      </div>
+      <label class="sr-only" for="source">插件来源</label>
+      <select class="sel filter-source" id="source" aria-label="插件来源">
+        <option value="all">全部来源</option>
+        <option value="curated">社区目录</option>
+        <option value="discovered">GitHub 自动发现</option>
+      </select>
+      <label class="sr-only" for="manifest">Manifest 状态</label>
+      <select class="sel" id="manifest" aria-label="Manifest 状态">
+        <option value="all">全部 Manifest 状态</option>
+        <option value="shape_validated">格式检查通过</option>
+        <option value="not_validated">缺少有效 dsh.bundle</option>
+      </select>
+      <label class="sr-only" for="listing">列表范围</label>
+      <select class="sel" id="listing" aria-label="列表范围">
+        <option value="standard">默认列表（隐藏低信号）</option>
+        <option value="all">全部条目（含低信号）</option>
+        <option value="low_signal">仅低信号条目</option>
+      </select>
+      <label class="sr-only" for="language">编程语言</label>
+      <select class="sel" id="language" aria-label="编程语言">
+        <option value="all">全部语言</option>
+      </select>
+      <button class="fb-clear" id="clear-filters" type="button" hidden>清除筛选</button>
+      <label class="sr-only" for="sort">排序方式</label>
+      <select class="sel" id="sort" aria-label="排序方式">
+        <option value="relevance">智能推荐（质量 + 维护 + 信任）</option>
+        <option value="stars">按 Stars</option>
+        <option value="forks">按 Forks</option>
+        <option value="new">按最近更新</option>
+        <option value="added">按最近收录</option>
+      </select>
     </div>
   </section>
 
   <section>
     <div class="section-label">
       <h2>插件</h2>
+      <span class="fb-note" id="list-note" aria-live="polite"></span>
     </div>
-    <div class="plist" id="list"></div>
-    <div class="load-more-wrap" id="load-more-wrap"><button class="btn" id="load-more">加载更多</button></div>
+    <div class="plist" id="list" role="list" aria-label="插件列表" tabindex="-1"></div>
+    <div class="load-more-wrap" id="load-more-wrap">
+      <p class="fb-note" id="load-more-note" aria-live="polite"></p>
+      <button class="btn" id="load-more" type="button">加载更多</button>
+    </div>
   </section>
 
 </main>
 
 <footer class="footer">
   <div class="wrap footer-in">
-    <a href="publish.html">发布你的插件</a>
-    <a href="policy.html">收录规范</a>
-    <a href="publish.html#troubleshooting">收录与安装常见问题</a>
+    <a href="/publish">发布你的插件</a>
+    <a href="/policy">收录规范</a>
+    <a href="/publish#troubleshooting">收录与安装常见问题</a>
     <a href="data/plugins.json">注册表 JSON</a>
     <a href="data/plugin-index.json">Harness 插件索引</a>
     <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness</a>
-    <span class="fr">预发布版本 · 数据每 2 小时自动发现</span>
+    <span class="fr">预发布版本 · 数据每天自动同步数次</span>
   </div>
 </footer>
 

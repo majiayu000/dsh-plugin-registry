@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import test from 'node:test'
-import { INSTALL_PATTERN, validateRegistry } from '../scripts/validate-registry.mjs'
+import { INSTALL_PATTERN, validateBlocklist, validateRegistry } from '../scripts/validate-registry.mjs'
 
 const run = promisify(execFile)
 
@@ -187,6 +187,18 @@ test('tui and headless profiles are valid install targets', () => {
   })).errors, [])
 })
 
+test('the schema, the validator, and the sync agree on the longest DSH range of an npm package', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { DSH_RANGE_MAX_LENGTH } = await import('../scripts/npm-registry.mjs')
+  const schema = JSON.parse(await readFile('schema/registry.schema.json', 'utf8'))
+  assert.equal(schema.properties.plugins.items.properties.npm.properties.dshRange.maxLength, DSH_RANGE_MAX_LENGTH)
+  const errors = length => validateRegistry(registry({
+    install: 'dsh plugin --profile web add @acme/plugin', npm: { status: 'published', version: '1.2.3', dshRange: '^0.4.0'.padStart(length) },
+  })).errors
+  assert.deepEqual(errors(DSH_RANGE_MAX_LENGTH), [])
+  assert.match(errors(DSH_RANGE_MAX_LENGTH + 1).join(' '), /dshRange must be a SemVer range/)
+})
+
 test('invalid verification.patch values are rejected', () => {
   const result = validateRegistry(registry({
     verification: { manifest: 'shape_validated', patch: 'invalid', installation: 'not_tested' },
@@ -250,4 +262,40 @@ test('public validator rejects missing or empty bilingual category labels', asyn
   await writeFile(input, JSON.stringify(document))
   const valid = await validate()
   assert.match(valid.stdout, /Registry contract valid: 1 plugins, 0 warnings/)
+})
+
+test('npm status, first-seen date, and DSH release are optional but checked when present', () => {
+  const npmInstall = 'dsh plugin --profile web add @acme/plugin@1.2.3'
+  const errors = (plugin, top = {}) => validateRegistry({ ...registry(plugin), ...top }).errors
+  assert.deepEqual(errors({ install: npmInstall, npm: { status: 'published', version: '1.2.3-rc.1' }, firstSeenAt: '2026-12-31T10:32:25.000Z' },
+    { harness: { version: '0.4.0-rc.2', checkedAt: '2026-12-31T10:32:25.000Z' } }), [])
+  assert.deepEqual(errors({ install: npmInstall, npm: { status: 'missing' } }), [])
+  for (const missing of ['package', 'version']) assert.deepEqual(errors({ install: npmInstall, npm: { status: 'missing', missing } }), [])
+  assert.deepEqual(errors({ install: npmInstall, npm: { status: 'deprecated', version: '1.2.3', dshRange: '>=0.3.0 <0.4.0-0 || 0.4.0-rc.2' } }), [])
+  for (const npm of [null, 'published', { status: 'unknown' }, { status: 'published' }, { status: 'deprecated', version: '' }, { status: 'missing', version: '1.0.0' },
+    { status: 'missing', missing: 'everything' }, { status: 'published', version: '1.0.0', missing: 'version' }, { status: 'missing', dshRange: '^0.4.0' },
+    ...['', ' ', 'latest', 4, '1.0.0 || '.repeat(200) + '1.0.0'].map(dshRange => ({ status: 'published', version: '1.0.0', dshRange }))]) {
+    assert.match(errors({ install: npmInstall, npm }).join(' '), /plugins\[0\]\.npm /, JSON.stringify(npm))
+  }
+  assert.match(errors({ npm: { status: 'missing' } }).join(' '), /npm applies only to npm install commands/)
+  for (const firstSeenAt of [null, '2026-12-31', 'yesterday', 0]) assert.match(errors({ firstSeenAt }).join(' '), /firstSeenAt must be an ISO date-time/)
+  for (const harness of [null, {}, { version: 'latest', checkedAt: '2026-12-31T10:32:25Z' }, { version: '0.4.0' }]) {
+    assert.match(errors({}, { harness }).join(' '), /harness must provide/)
+  }
+})
+
+test('contract rejects IDs whose page could not be deployed', () => {
+  const id = suffix => validateRegistry(registry({ id: `acme/plugin${suffix}` })).errors.join(' ')
+  for (const name of ['index.html', 'Index.HTML', 'node_modules', '.git', '.DS_Store', 'x'.repeat(101), Array(150).fill('abc').join('/')]) {
+    assert.match(id(`#packages/${name}`), /cannot be used as a page address/, name.slice(0, 20))
+  }
+  for (const name of ['index', 'main.html', 'functions', '_worker.js', '.github', 'x'.repeat(100)]) assert.equal(id(`#packages/${name}`), '', name)
+})
+
+test('a blocklist entry in another form is reported, because it would block nothing', () => {
+  assert.deepEqual(validateBlocklist({ repositories: [{ repo: 'Acme/tool', reason: 'Copy' }] }), [])
+  for (const repo of ['https://github.com/acme/tool', 'acme', 'acme/tool#child', 'acme/tool/', ' acme/tool', undefined]) {
+    assert.equal(validateBlocklist({ repositories: [{ repo }] }).length, 1, String(repo))
+  }
+  assert.equal(validateBlocklist({}).length, 1)
 })

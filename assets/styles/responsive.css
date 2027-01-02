@@ -1,0 +1,130 @@
+/* ---------- 首屏内容立即可见；仅保留交互反馈动效 ---------- */
+.rise { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .page-title .caret, .termline .caret { animation: none !important; }
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 960px) {
+  .discovery-row { grid-template-columns: 1fr; }
+  .prow { grid-template-columns: 40px minmax(0,1fr) 92px 108px; }
+  .prow-idx, .prow-meta, .prow-forks { display: none; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi:nth-child(2) { border-right: 0; }
+  .kpi:last-child { grid-column: 1 / -1; }
+  .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--border-soft); }
+  .detail-grid, .pub-grid, .dash-grid, .policy-layout { grid-template-columns: minmax(0, 1fr); }
+  .policy-layout { gap: 32px; }
+  .policy-aside { position: static; order: -1; display: none; }
+  .detail-cta { margin-left: 0; }
+  .detail-head { flex-direction: column; align-items: stretch; }
+  .detail-head #avatar-slot { align-self: flex-start; }
+  .stepper { flex-direction: column; }
+  .step { border-right: 0; border-bottom: 1px solid var(--border-soft); }
+  .step:last-child { border-bottom: 0; }
+  .topbar-in { height: auto; min-height: 60px; flex-wrap: wrap; gap: 8px 18px; padding-top: 10px; padding-bottom: 8px; }
+  .nav {
+    display: flex; order: 3; width: 100%; margin-left: 0;
+    overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin;
+  }
+  .nav a { flex: 0 0 auto; }
+}
+@media (max-width: 720px) {
+  .statstrip { flex-wrap: wrap; }
+  .plist { scroll-margin-top: 128px; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  .page-head { padding-top: 34px; }
+  .page-title { max-width: 100%; font-size: clamp(30px, 9vw, 36px); overflow-wrap: anywhere; text-wrap: wrap; }
+  .page-title .caret { display: none; }
+  .eyebrow { margin-bottom: 12px; }
+  .page-sub { max-width: 100%; margin-top: 12px; font-size: 15px; overflow-wrap: anywhere; }
+  .discovery-row { margin-top: 20px; gap: 10px; }
+  .searchbar { min-height: 50px; padding: 0 16px; }
+  .termline { padding: 11px 16px; border-radius: 15px; }
+  .statstrip { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; }
+  .statstrip .ss { min-width: 0; margin: 0; padding: 13px 8px 13px 0; border-right: 0; border-bottom: 1px solid var(--border-soft); }
+  .statstrip .ss:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--border-soft); }
+  .statstrip .ss:last-child { border-bottom: 0; }
+  .ss b { font-size: 27px; }
+  .ss span { letter-spacing: .02em; }
+  .toolbar { margin-top: 22px; }
+  .kpis { grid-template-columns: 1fr; }
+  .kpi { border-right: 0 !important; border-bottom: 1px solid var(--border-soft); }
+  .kpi:last-child { border-bottom: 0; }
+  .intent-row { margin-right: -16px; padding-right: 16px; }
+  .chips { width: calc(100vw - 32px); }
+  .filterbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; padding: 10px 0; }
+  .filterbar .filter-source, .filterbar #sort { grid-column: 1 / -1; }
+  .filterbar .sel { width: 100%; min-width: 0; padding-inline: 12px; }
+  .fb-clear { justify-self: start; }
+  #list-note { flex-basis: 100%; min-height: 36px; }
+  .perm-pick { grid-template-columns: 1fr; }
+  .panel { padding: 20px 16px; }
+  .github-route { grid-template-columns: 36px minmax(0, 1fr); margin: -4px 0 24px; }
+  .github-route a { grid-column: 2; white-space: normal; }
+  .review-fields-grid { grid-template-columns: 1fr; }
+  .review-summary, .review-notes { grid-column: 1; grid-row: auto; }
+  .turnstile-shell { align-items: flex-start; flex-direction: column; }
+  .turnstile-shell p { max-width: none; text-align: left; }
+  .policy-layout { margin-top: 40px; }
+  .policy-section { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 30px 0; }
+  .policy-section h2 { font-size: 24px; }
+  .policy-requirements { grid-template-columns: 1fr; }
+  .policy-statuses > div { grid-template-columns: 1fr; gap: 8px; }
+  .cli-tag { display: none; }
+  .github-link { width: 30px; min-height: 30px; justify-content: center; padding: 0; }
+  .github-link span { display: none; }
+  /* The install button is hidden here, so the whole row opens the plugin through its
+     name link. Anything else that reacts to a tap has to sit above that layer. */
+  .prow { position: relative; grid-template-columns: 36px minmax(0, 1fr) 14px; gap: 10px; padding-left: 0; padding-right: 0; }
+  .prow::after { content: '›'; content: '›' / ''; justify-self: end; color: var(--muted); font: 400 22px/1 var(--font-body); }
+  .prow-pending::after { content: '↗'; content: '↗' / ''; font-size: 15px; }
+  .prow-name > a:first-of-type::after { content: ''; position: absolute; inset: 0; }
+  .prow-main :is(a, button, [tabindex]):not(.prow-name > a:first-of-type) { position: relative; z-index: 1; }
+  .prow-act { display: none; }
+  .prow-stars { display: none; }
+  .prow-topic:nth-of-type(n + 2) { display: none; }
+  .prow-updated { margin-left: 0; }
+  .prow-name .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow-desc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .prow-act .btn { max-width: 92px; white-space: normal; text-align: center; justify-content: center; line-height: 1.2; }
+  .detail-title h1 { max-width: 100%; font-size: 34px; overflow-wrap: anywhere; }
+  .detail-desc { max-width: 100%; overflow-wrap: anywhere; }
+  .detail-cta { width: 100%; }
+  .detail-cta .btn { flex: 1; min-width: 0; padding-inline: 12px; justify-content: center; white-space: normal; text-align: center; }
+  .detail-title #source-pill { flex-basis: 100%; }
+  .detail-evidence-summary > div { padding: 12px 14px; }
+  .installbox { flex-wrap: wrap; padding: 15px 16px; }
+  .installbox code { flex: 1 1 calc(100% - 28px); }
+  .installbox .copy { width: 100%; min-height: 40px; justify-content: center; }
+  .detail-grid { gap: 24px; margin-top: 30px; }
+  .related-item { align-items: flex-start; }
+  .footer-in { flex-wrap: wrap; }
+  .footer-in .fr { margin-left: 0; width: 100%; overflow-wrap: anywhere; }
+}
+
+/* ---------- 智能推荐徽标 ---------- */
+.pill-rank { color: var(--success); background: rgba(22, 163, 74, 0.08); box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.2); }
+.pill-new { color: #6d28d9; background: rgba(124, 58, 237, 0.08); box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.2); }
+.pill-incompatible { color: #9a3412; background: rgba(234, 88, 12, 0.1); box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.28); }
+.pill-version { background: var(--blue-soft); color: var(--blue); box-shadow: 0 0 0 1px var(--blue-ring); }
+.pill-term { max-width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.pill-term:focus-visible .pill { box-shadow: var(--focus-ring); }
+/* Not rendered while closed, so it cannot widen a phone page; assets/plugins.js moves an open one back on screen. */
+.pill-term .term-tip { display: none; left: 0; transform: none; }
+.pill-term:hover .term-tip, .pill-term:focus .term-tip { display: block; transform: none; }
+.pill-term .term-tip::after { content: none; }
+/* An open explanation covers the pills of the rows after it. */
+.prow .prow-name .term.pill-term:is(:hover, :focus) { z-index: 3; }
+.term.dismissed .term-tip { display: none; }
+.term-tip.below { top: calc(100% + 10px); bottom: auto; }
+/* content-visibility clips whatever leaves the row; lift it while an explanation can be open. */
+.prow:nth-child(n + 9):hover, .prow:nth-child(n + 9):focus-within { content-visibility: visible; }
+
+.native-index { margin-top: 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.native-index summary { cursor: pointer; }
+.native-index p { margin: 8px 0; }
+.native-index a { overflow-wrap: anywhere; }

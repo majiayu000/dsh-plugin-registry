@@ -8,14 +8,15 @@
 <title>插件详情 — DeepSeek Harness Plugin Registry</title>
 <meta name="description" content="查看 DeepSeek Harness 插件的功能简介、数据来源、Manifest 格式状态、GitHub 指标和安装方式。" />
 <link rel="icon" href="assets/dsh-desk-logo.png" type="image/png" />
+<script src="/detail-early.js"></script>
 <link rel="stylesheet" href="assets/registry.css">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html"><img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" /><span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span></a>
-    <nav class="nav" aria-label="主要导航"><a href="index.html" class="on" aria-current="page">浏览插件</a><a href="publish.html">发布</a><a href="dashboard.html">统计</a></nav>
+    <a class="brand" href="/"><img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" /><span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span></a>
+    <nav class="nav" aria-label="主要导航"><a href="/" class="on" aria-current="page">浏览插件</a><a href="/publish">发布</a><a href="/dashboard">统计</a></nav>
     <div class="topbar-r"><span class="freshness" data-freshness hidden></span><span class="cli-tag">COMMUNITY PREVIEW</span></div>
   </div>
 </header>
@@ -34,6 +35,7 @@
   </section>
 
   <section class="detail-evidence-summary rise rise-2" aria-label="本站掌握的信息">
+    <div><span>适用 DSH</span><strong id="evidence-dsh">—</strong></div>
     <div><span>来源</span><strong id="evidence-source">—</strong></div>
     <div><span>Manifest</span><strong id="evidence-manifest">—</strong></div>
     <div><span>Patch 文件</span><strong id="evidence-patch">—</strong></div>
@@ -42,14 +44,13 @@
   </section>
 
   <div class="installbox rise rise-2" id="install-box"><span class="dollar">$</span><code id="install-command"></code><button class="copy" id="copy-btn">复制命令</button></div>
+  <ul class="notices" id="install-notices" hidden></ul>
   <p class="install-note" id="install-copy-status" role="status"></p>
 
   <div class="detail-grid">
     <div>
       <div class="tabs"><span class="tab on">插件信息</span></div>
       <div class="tabpane on readme registry-readme">
-        <h3>它能做什么</h3>
-        <p id="readme-desc" data-dyn></p>
         <h3>安装前请确认</h3>
         <ul class="decision-list">
           <li id="manifest-decision"></li>
@@ -70,15 +71,15 @@
       </div>
     </div>
     <aside>
-      <div class="side-card"><h4>社区数据</h4><div class="metric-pair"><div><b id="plugin-stars">—</b><span>Stars</span></div><div><b id="plugin-forks">—</b><span>Forks</span></div></div></div>
-      <div class="side-card"><h4>信息</h4><div class="kv"><span class="k">维护者</span><span class="v" id="maintainer"></span></div><div class="kv"><span class="k">分类</span><span class="v" id="category"></span></div><div class="kv"><span class="k" id="package-label">包名</span><span class="v" id="package-status"></span></div><div class="kv"><span class="k" id="profile-label">Profile</span><span class="v" id="profile-status"></span></div><div class="kv"><span class="k" id="language-label"></span><span class="v" id="language-status"></span></div><div class="kv"><span class="k" id="license-label"></span><span class="v" id="license-status"></span></div><div class="kv"><span class="k" id="release-label"></span><span class="v" id="release-status"></span></div><div class="kv"><span class="k" id="updated-label"></span><time class="v" id="updated-status"></time></div><div class="kv"><span class="k" id="added-label">本站收录</span><time class="v" id="added-status"></time></div><div class="kv"><span class="k">来源</span><span class="v" id="source"></span></div><div class="kv"><span class="k" id="manifest-label"></span><span class="v" id="manifest-status"></span></div><div class="kv"><span class="k" id="patch-label"></span><span class="v" id="patch-status"></span></div><div class="kv" id="commit-row" hidden><span class="k">校验 Commit</span><span class="v"><a id="commit-link" target="_blank" rel="noopener"></a></span></div><div class="kv"><span class="k" id="installation-test-label"></span><span class="v" id="installation-test-status"></span></div><div class="kv"><span class="k">仓库</span><span class="v"><a id="repo-link" target="_blank" rel="noopener">GitHub</a></span></div></div>
+      <div class="side-card"><h4>社区数据</h4><div class="metric-pair"><div><b id="plugin-stars">—</b><span id="stars-label">Stars</span></div><div><b id="plugin-forks">—</b><span>Forks</span></div></div></div>
+      <div class="side-card"><h4>信息</h4><div class="kv"><span class="k">维护者</span><span class="v" id="maintainer"></span></div><div class="kv"><span class="k">分类</span><span class="v" id="category"></span></div><div class="kv"><span class="k">适用 DSH</span><span class="v" id="dsh-range"></span></div><div class="kv"><span class="k">包名</span><span class="v" id="package-status"></span></div><div class="kv"><span class="k">Profile</span><span class="v" id="profile-status"></span></div><div class="kv"><span class="k">开发语言</span><span class="v" id="language-status"></span></div><div class="kv"><span class="k">License</span><span class="v" id="license-status"></span></div><div class="kv"><span class="k">最新版本</span><span class="v" id="release-status"></span></div><div class="kv"><span class="k">最近更新</span><time class="v" id="updated-status"></time></div><div class="kv"><span class="k">本站收录</span><time class="v" id="added-status"></time></div><div class="kv"><span class="k">来源</span><span class="v" id="source"></span></div><div class="kv"><span class="k">Manifest</span><span class="v" id="manifest-status"></span></div><div class="kv"><span class="k">Patch 文件</span><span class="v" id="patch-status"></span></div><div class="kv" id="commit-row" hidden><span class="k">校验 Commit</span><span class="v"><a id="commit-link" target="_blank" rel="noopener"></a></span></div><div class="kv"><span class="k">安装测试</span><span class="v" id="installation-test-status"></span></div><div class="kv"><span class="k">仓库</span><span class="v"><a id="repo-link" target="_blank" rel="noopener">GitHub</a></span></div></div>
       <a class="detail-report" href="https://github.com/majiayu000/dsh-plugin-registry/issues/new?template=registry_correction.yml" target="_blank" rel="noopener">报告条目信息问题 ↗</a>
     </aside>
   </div>
 </div>
 </main>
 
-<footer class="footer"><div class="wrap footer-in"><a href="index.html">浏览插件</a><a href="publish.html">发布你的插件</a><span class="fr">预发布版本</span></div></footer>
+<footer class="footer"><div class="wrap footer-in"><a href="/">浏览插件</a><a href="/publish">发布你的插件</a><span class="fr">预发布版本</span></div></footer>
 
 <script type="module" src="assets/page-detail.js"></script>
 </body>

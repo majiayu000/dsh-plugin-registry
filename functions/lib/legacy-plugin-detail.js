@@ -17,7 +17,8 @@ async function canonicalPluginId(context, requestedId) {
 export async function handleLegacyPluginDetail(context) {
   const requestUrl = new URL(context.request.url)
   const requestedId = requestUrl.searchParams.get('plugin')
-  if (!pluginRouteFromId(requestedId)) return context.next()
+  // The unrendered template has nothing to show without a plugin.
+  if (!pluginRouteFromId(requestedId)) return Response.redirect(new URL('/', requestUrl).href, 302)
 
   const canonicalId = await canonicalPluginId(context, requestedId)
   const route = pluginRouteFromId(canonicalId)

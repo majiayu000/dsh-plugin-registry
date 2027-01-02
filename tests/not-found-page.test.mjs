@@ -26,6 +26,7 @@ test('the custom not-found page resolves assets from nested plugin URLs', async 
     '/assets/registry.css',
     '/assets/dsh-desk-logo.png',
     '/assets/i18n.js',
+    '/assets/page-not-found.js',
   ])
   for (const reference of assetReferences) {
     assert.equal(new URL(reference, nestedPluginUrl).pathname.startsWith('/assets/'), true)

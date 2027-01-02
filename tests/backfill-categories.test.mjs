@@ -15,7 +15,7 @@ const CATEGORIES = {
   memory: { zh: '记忆', en: 'Memory' },
 }
 
-test('backfill keeps declared categories that match no inference rule', async () => {
+test('backfill keeps declared categories and reclassifies discovered rows', async () => {
   const root = await mkdtemp(join(tmpdir(), 'hr-backfill-'))
   const output = join(root, 'plugins.json')
   const auditOutput = join(root, 'registry-audit.json')
@@ -37,6 +37,16 @@ test('backfill keeps declared categories that match no inference rule', async ()
         install: 'dsh plugin --profile web add github:acme/quiet-relay',
         icon: 'https://github.com/acme.png?size=96',
       },
+      // A discovered row never declared its category, so an older rule's result is not kept.
+      {
+        id: 'acme/plain', name: 'plain', owner: 'acme',
+        url: 'https://github.com/acme/plain',
+        description: { zh: '', en: '' }, category: 'notify',
+        stars: 0, forks: 0, source: 'discovered', trustLevel: 'manifest_verified',
+        verification: { manifest: 'shape_validated', patch: 'exists', installation: 'not_tested' },
+        install: 'dsh plugin --profile web add github:acme/plain',
+        icon: 'https://github.com/acme.png?size=96',
+      },
     ],
   }))
   await writeFile(auditOutput, JSON.stringify({ schemaVersion: 1, pendingReview: [], quarantined: [] }))
@@ -46,5 +56,5 @@ test('backfill keeps declared categories that match no inference rule', async ()
     env: { ...process.env, DSH_REGISTRY_OUTPUT: output, DSH_REGISTRY_AUDIT_OUTPUT: auditOutput },
   })
   const updated = JSON.parse(await readFile(output, 'utf8'))
-  assert.equal(updated.plugins[0].category, 'notify')
+  assert.deepEqual(updated.plugins.map(plugin => plugin.category), ['notify', 'tools'])
 })

@@ -6,12 +6,17 @@ import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { pluginRoute, pluginShardFilename } from '../assets/plugin-route.js'
 import { computeRankingScore } from '../assets/registry-ranking.js'
+import { readBlocklist, withoutBlocked } from './blocklist.mjs'
+import { createBrowseSnapshot, createBrowseViews } from './browse-files.mjs'
+import { withDshCompatibility } from './dsh-compatibility.mjs'
 import {
-  createBrowseSnapshot,
   escapeHtml,
   prerenderDashboard,
   prerenderRegistryHome,
 } from './prerender-pages.mjs'
+import { createSitemapFiles } from './sitemap.mjs'
+import { formatSnapshot } from './snapshot-format.mjs'
+import { redirectsWithStaticPrefixes, selectStaticPrefixes, writeStaticPluginPages } from './static-plugin-pages.mjs'
 
 export { pluginRoute } from '../assets/plugin-route.js'
 
@@ -20,9 +25,13 @@ export const PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024
 // An asset with no fallback stops every deployment once it crosses the ceiling.
 // Report it while there is still time to change the format.
 export const PAGES_WARN_FILE_BYTES = Math.floor(PAGES_MAX_FILE_BYTES * 0.85)
+// The Free plan also limits the number of files. Static plugin pages take what the
+// other files leave, minus a reserve, so catalog growth cannot reach the ceiling.
+export const PAGES_MAX_FILES = 20_000
+const PAGES_RESERVED_FILES = 1_000
 
-// The repository checker reads id/source, and public snapshot consumers rely
-// on every required field in the published schema. Richer browse and detail data ship separately in the content-addressed
+// Public snapshot consumers rely on every required field in the published
+// schema; the repository checker reads the detail shards instead. Richer browse and detail data ship separately in the content-addressed
 // browse snapshot and the 256 detail shards, both derived from the complete
 // canonical registry. Deriving the projection from the schema keeps it from
 // drifting away from the published contract.
@@ -45,14 +54,21 @@ export function createDeploymentRegistry(registry) {
   }
 }
 
+async function listFiles(distDir) {
+  return (await readdir(distDir, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())
+}
+
 // wrangler aborts the whole upload when any single file is over the limit, and by
 // then a scheduled sync may already have pushed its snapshot commit. Scan all
 // output files even when a snapshot uses a compact or partitioned representation.
-async function assertPagesFileSizes(distDir) {
+async function assertPagesLimits(distDir) {
   const oversized = []
   const approaching = []
-  for (const entry of await readdir(distDir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile()) continue
+  const files = await listFiles(distDir)
+  if (files.length > PAGES_MAX_FILES) {
+    throw new Error(`The build has ${files.length} files; Cloudflare Pages allows at most ${PAGES_MAX_FILES}.`)
+  }
+  for (const entry of files) {
     const path = join(entry.parentPath, entry.name)
     const { size } = await stat(path)
     const name = relative(distDir, path).split(sep).join('/')
@@ -113,16 +129,14 @@ async function writePublicJson(distDir, name, text) {
   return false
 }
 
-function xmlEscape(value) {
-  return escapeHtml(value).replace(/&#39;/g, '&apos;')
-}
-
 const STATIC_PAGES = [
   { file: 'index.html', path: '' },
   { file: 'publish.html', path: 'publish' },
   { file: 'policy.html', path: 'policy' },
   { file: 'dashboard.html', path: 'dashboard' },
 ]
+
+const SOCIAL_IMAGE = 'og-image.png' // public/og-image.png, 1200 x 630
 
 async function inlinePageStyles(page, distDir) {
   const match = page.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>/)
@@ -132,17 +146,22 @@ async function inlinePageStyles(page, distDir) {
   return page.replace(match[0], `<style data-critical-css>${stylesheet.replace(/<\/style/gi, '<\\/style')}</style>`)
 }
 
-async function deferPageModule(page, distDir) {
+/**
+ * Start the page module from assets/browse-loader.js, which first records early
+ * clicks. Vite lists every module the page imports as a preload; the loader
+ * inserts those after the first paint instead of competing with it.
+ */
+export async function deferPageModule(page, distDir) {
   const match = page.match(/<script type="module"(?:\s+crossorigin)?\s+src="([^"]+)"><\/script>/)
   if (!match) return page
-  const moduleUrl = match[1]
-  const loader = `(function(){var started=false;function start(){if(started)return;started=true;document.documentElement.dataset.enhancementBoot="ready";var script=document.createElement("script");script.type="module";script.src=${JSON.stringify(moduleUrl)};script.onerror=function(){document.documentElement.dataset.registryHydration="failed";var note=document.getElementById("list-note");if(note)note.textContent="插件交互暂时无法加载；当前列表仍可浏览。"};document.head.appendChild(script)}["pointerdown","keydown","focusin"].forEach(function(type){addEventListener(type,start,{once:true,capture:true})});addEventListener("load",function(){setTimeout(start,100)},{once:true})})();`
-  const digest = createHash('sha256').update(loader).digest('hex').slice(0, 12)
-  const filename = `browse-loader-${digest}.js`
+  const preloads = [...page.matchAll(/<link rel="modulepreload"[^>]*\shref="([^"]+)"[^>]*>/g)].map(([, href]) => href)
+  const loader = await readFile(new URL('../assets/browse-loader.js', import.meta.url), 'utf8')
+  const filename = `browse-loader-${createHash('sha256').update(loader).digest('hex').slice(0, 12)}.js`
   await writeFile(join(distDir, 'assets', filename), loader)
   return page
-    .replace(match[0], `<script defer src="/assets/${filename}"></script>`)
-    .replace(/\s*<link rel="modulepreload"[^>]+>\n?/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]+>\n?/g, '\n')
+    .replace(match[0], '')
+    .replace('<title>', `<script async src="/assets/${filename}" data-module="${match[1]}" data-preload="${preloads.join(' ')}"></script>\n<title>`)
 }
 
 export function renderStaticPage(page, path, homepage) {
@@ -150,21 +169,24 @@ export function renderStaticPage(page, path, homepage) {
   const title = page.match(/<title>([^<]*)<\/title>/)?.[1]
   if (!title) throw new Error(`Static page ${canonical} is missing a <title> element for SEO tags.`)
   const description = page.match(/<meta name="description" content="([^"]*)" ?\/>/)?.[1]
-  const icon = page.match(/<link rel="icon" href="([^"]+)"[^>]*>/)?.[1]
+  const image = escapeHtml(new URL(SOCIAL_IMAGE, homepage).href)
   const tags = [
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     '<meta property="og:type" content="website" />',
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     description ? `<meta property="og:description" content="${escapeHtml(description)}" />` : '',
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
-    icon ? `<meta property="og:image" content="${escapeHtml(new URL(icon, canonical).href)}" />` : '',
+    `<meta property="og:image" content="${image}" />`,
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="DeepSeek Harness 插件目录" />',
     '<meta property="og:site_name" content="DeepSeek Harness Plugin Registry" />',
     '<meta property="og:locale" content="zh_CN" />',
     '<meta property="og:locale:alternate" content="en_US" />',
-    '<meta name="twitter:card" content="summary" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     description ? `<meta name="twitter:description" content="${escapeHtml(description)}" />` : '',
-    icon ? `<meta name="twitter:image" content="${escapeHtml(new URL(icon, canonical).href)}" />` : '',
+    `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -177,6 +199,15 @@ export function renderStaticPage(page, path, homepage) {
     }).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean)
   return page.replace('</head>', () => tags.join('\n') + '\n</head>')
+}
+
+/**
+ * Round down to two digits: 23555 → 23000. Thousands of pages name the same related
+ * plugin, and with the exact number each new star would change all of them.
+ */
+function roundedStars(stars) {
+  const unit = 10 ** Math.max(0, String(stars).length - 2)
+  return Math.floor(stars / unit) * unit
 }
 
 /** Group every plugin's detail record into a fixed set of 256 small buckets. */
@@ -195,7 +226,7 @@ export function createDetailShards(registry) {
       .slice(0, limit + 1)
       .filter(peer => peer.id !== plugin.id)
       .slice(0, limit)
-      .map(peer => ({ id: peer.id, name: peer.name, owner: peer.owner, url: peer.url, stars: peer.stars, trustLevel: peer.trustLevel }))
+      .map(peer => ({ id: peer.id, name: peer.name, owner: peer.owner, url: peer.url, stars: roundedStars(peer.stars || 0), trustLevel: peer.trustLevel }))
   }
 
   // Fixed file count; each cold request reads only one small bucket.
@@ -204,6 +235,7 @@ export function createDetailShards(registry) {
     shards.get(pluginShardFilename(plugin.id))[plugin.id.toLowerCase()] = {
       schemaVersion: 1,
       generatedAt: registry.generatedAt ?? null,
+      ...(registry.harness ? { harness: registry.harness } : {}),
       categories: registry.categories || {},
       plugin,
       related: relatedPlugins(plugin),
@@ -212,15 +244,58 @@ export function createDetailShards(registry) {
   return shards
 }
 
+/**
+ * Subdirectory plugins by repository, in the shard of the repository itself.
+ * The publish page can then tell from one small file whether a repository is listed.
+ */
+export function createRepositoryShards(registry) {
+  const shards = new Map()
+  for (const { id, source } of registry.plugins) {
+    if (!id.includes('#')) continue
+    const repository = id.split('#')[0].toLowerCase()
+    const shardId = pluginShardFilename(repository)
+    if (!shards.has(shardId)) shards.set(shardId, {})
+    const repositories = shards.get(shardId)
+    ;(repositories[repository] ||= []).push({ id, source })
+  }
+  return shards
+}
+
+/** Deploy as many plugin pages as files as the Free plan holds; a Function renders the others. */
+async function generateStaticPluginPages(distDir, { plugins, shards, homepage }) {
+  await rm(join(distDir, 'plugins'), { recursive: true, force: true })
+  const template = await readFile(join(distDir, 'plugin-detail.html'), 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  if (template === null) return { prefixes: [], count: 0 }
+  const maxPages = Math.max(0, PAGES_MAX_FILES - PAGES_RESERVED_FILES - (await listFiles(distDir)).length)
+  const prefixes = selectStaticPrefixes(plugins, { maxPages })
+  return writeStaticPluginPages(distDir, { plugins, prefixes, shards, template, homepage })
+}
+
 export async function generateSeoFiles({
   distDir = resolve('dist'),
   registryPath = resolve('public/data/plugins.json'),
+  blocklistPath,
   homepage,
 } = {}) {
-  const [registry, packageDocument] = await Promise.all([
+  // Vite copied the committed index and audit here.
+  const indexPath = join(distDir, 'data', 'plugin-index.json')
+  const auditPath = join(distDir, 'data', 'registry-audit.json')
+  const optional = path => readFile(path, 'utf8').then(JSON.parse).catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  const [committed, committedIndex, committedAudit, blocklist, packageDocument] = await Promise.all([
     readFile(registryPath, 'utf8').then(JSON.parse),
+    optional(indexPath),
+    optional(auditPath),
+    readBlocklist(blocklistPath),
     homepage ? null : readFile(resolve('package.json'), 'utf8').then(JSON.parse),
   ])
+  // The snapshot can be older than the blocklist. Every file below uses the same rows.
+  const { registry, index, audit, blocked } = withoutBlocked({ registry: committed, index: committedIndex, audit: committedAudit }, blocklist)
   homepage ||= packageDocument.homepage
   if (!homepage) throw new Error('package.json homepage is required to generate canonical plugin URLs.')
   // Only change the deployment representation; the committed snapshot stays complete.
@@ -228,23 +303,19 @@ export async function generateSeoFiles({
   if (Buffer.byteLength(registryText) > PAGES_MAX_FILE_BYTES) {
     registryText = JSON.stringify(createDeploymentRegistry(registry))
   }
-  // Vite copies the formatted native index verbatim. As with the registry
-  // snapshot, keep the git copy readable and compact only the deployment copy.
-  const indexPath = join(distDir, 'data', 'plugin-index.json')
-  const indexSource = await readFile(indexPath, 'utf8').catch(error => {
-    if (error.code === 'ENOENT') return null
-    throw error
-  })
-  const indexText = indexSource === null ? null : JSON.stringify(compactPluginIndex(JSON.parse(indexSource)))
-  const urls = STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt }))
-  const browseSnapshot = createBrowseSnapshot(registry, { maxBytes: PAGES_MAX_FILE_BYTES })
+  // As with the registry snapshot, keep the git copy readable and compact only the deployment copy.
+  const indexText = index === null ? null : JSON.stringify(compactPluginIndex(index))
+  // Pages show more than the published snapshot; registryText must not use this copy.
+  const listing = withDshCompatibility(registry, index)
+  const browseSnapshot = createBrowseSnapshot(listing, { maxBytes: PAGES_MAX_FILE_BYTES })
+  const browseViews = createBrowseViews(listing)
   await mkdir(join(distDir, 'data'), { recursive: true })
   const registryGzip = await writePublicJson(distDir, 'plugins', registryText)
+  if (audit !== committedAudit) await writeFile(auditPath, formatSnapshot(audit))
   const pluginIndexGzip = indexText !== null && await writePublicJson(distDir, 'plugin-index', indexText)
-  for (const part of browseSnapshot.parts || []) {
-    await writeFile(join(distDir, 'data', part.filename), part.text)
+  for (const { filename, text } of [...(browseSnapshot.parts || []), ...browseViews.files, browseSnapshot]) {
+    await writeFile(join(distDir, 'data', filename), text)
   }
-  await writeFile(join(distDir, 'data', browseSnapshot.filename), browseSnapshot.text)
 
   let staticPageCount = 0
   for (const { file, path } of STATIC_PAGES) {
@@ -256,7 +327,7 @@ export async function generateSeoFiles({
     if (page === null) continue
     let rendered = renderStaticPage(page, path, homepage)
     if (file === 'index.html') {
-      rendered = prerenderRegistryHome(rendered, registry, `data/${browseSnapshot.filename}`, homepage)
+      rendered = prerenderRegistryHome(rendered, listing, `data/${browseSnapshot.filename}`, homepage, `data/${browseViews.prefix}`)
     } else if (file === 'dashboard.html') {
       rendered = prerenderDashboard(rendered, registry)
     }
@@ -266,29 +337,39 @@ export async function generateSeoFiles({
     staticPageCount += 1
   }
 
-  const shards = createDetailShards(registry)
-  for (const plugin of registry.plugins) {
-    urls.push({ loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt })
-  }
+  const shards = createDetailShards(listing)
+  const repositoryShards = createRepositoryShards(registry)
   const shardDir = join(distDir, 'data', 'plugin-shards')
   await mkdir(shardDir, { recursive: true })
   await Promise.all([...shards].map(([id, documents]) =>
-    writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents }))))
+    writeFile(join(shardDir, `${id}.json`), JSON.stringify({ homepage, documents, repositories: repositoryShards.get(id) }))))
 
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(({ loc, lastmod }) => `  <url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${xmlEscape(String(lastmod).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
+  const pluginUrls = registry.plugins
+    .map(plugin => ({ id: plugin.id, loc: new URL(pluginRoute(plugin), homepage).href, lastmod: plugin.pushedAt || plugin.addedAt || registry.generatedAt }))
+    // Snapshot order follows stars and would reshuffle the sitemap parts on every sync.
+    .sort((a, b) => a.id < b.id ? -1 : 1)
+  const sitemaps = createSitemapFiles([
+    ...STATIC_PAGES.map(({ path }) => ({ loc: new URL(path, homepage).href, lastmod: registry.generatedAt })),
+    ...pluginUrls,
+  ], homepage)
   await Promise.all([
-    writeFile(join(distDir, 'sitemap.xml'), sitemap),
-    writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', homepage).href}\n`),
+    ...sitemaps.map(({ filename, text }) => writeFile(join(distDir, filename), text)),
+    // Crawlers that run scripts would spend a Functions invocation per page on tracking.
+    writeFile(join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${new URL('sitemap.xml', homepage).href}\n`),
   ])
+
+  const staticPlugins = await generateStaticPluginPages(distDir, { plugins: listing.plugins, shards, homepage })
+  const redirects = await readFile(new URL('../public/_redirects', import.meta.url), 'utf8')
+  await writeFile(join(distDir, '_redirects'), redirectsWithStaticPrefixes(redirects, staticPlugins.prefixes, blocked))
   await writeFile(join(distDir, '_routes.json'), JSON.stringify({
     version: 1,
     include: [...FUNCTION_ROUTES, ...(registryGzip ? ['/data/plugins.json'] : []), ...(pluginIndexGzip ? ['/data/plugin-index.json'] : [])],
-    exclude: [],
+    exclude: staticPlugins.prefixes.map(prefix => `${prefix}*`),
   }))
-  await assertPagesFileSizes(distDir)
+  await assertPagesLimits(distDir)
   // Publish the cache version only after all files for this build are ready.
   await writeFile(join(distDir, 'data', 'detail-build.json'), JSON.stringify({ version: randomUUID(), ...(registryGzip && { registryGzip }), ...(pluginIndexGzip && { pluginIndexGzip }) }))
-  console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs, 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and sitemap.xml.`)
+  console.log(`SEO pages generated: ${registry.plugins.length} plugin URLs (${staticPlugins.count} as static files under ${staticPlugins.prefixes.length} prefixes), 256 detail shards, ${staticPageCount} static pages, ${browseSnapshot.filename}, and ${sitemaps.length} sitemap files.`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

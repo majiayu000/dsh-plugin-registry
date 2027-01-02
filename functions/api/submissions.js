@@ -1,5 +1,6 @@
-import { githubContentsUrl, isPinnedCommitSha, unpinnedRefCheck, validateBundleManifest } from '../../assets/bundle-manifest.js'
+import { githubContentsUrl, isCommitSha, isSkippedCheck, unpinnedRefCheck, validateBundleManifest } from '../../assets/bundle-manifest.js'
 import { validateBundlePatch } from '../../assets/bundle-patch.js'
+import { repositoryCheckerCopy } from '../../assets/repository-checker.js'
 
 const DEFAULT_REGISTRY_REPOSITORY = 'majiayu000/dsh-plugin-registry'
 const DEFAULT_REVIEWER = 'majiayu000'
@@ -7,6 +8,7 @@ const GITHUB_API_VERSION = '2026-03-10'
 const GITHUB_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/
 const GITHUB_REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/
+const REASONS = repositoryCheckerCopy('zh-CN')
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -43,8 +45,8 @@ function normalizeLogin(value) {
 }
 
 export function validateSubmissionPayload(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: '提交内容格式不正确。' }
-  if (String(input.website || '').trim()) return { error: '提交未通过验证。' }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: '提交内容格式不正确。', errorEn: 'The submission is not in the expected format.' }
+  if (String(input.website || '').trim()) return { error: '提交未通过验证。', errorEn: 'The submission did not pass verification.' }
 
   const repository = normalizeRepository(input.repository)
   const submitter = normalizeLogin(input.submitter)
@@ -52,12 +54,12 @@ export function validateSubmissionPayload(input) {
   const notes = String(input.notes || '').trim()
   const turnstileToken = String(input.turnstileToken || '').trim()
 
-  if (!repository) return { error: '请输入有效的公开 GitHub 仓库地址。' }
-  if (!submitter) return { error: '请输入有效的 GitHub 用户名。' }
-  if (summary.length < 20 || summary.length > 300) return { error: '插件简介需要保持在 20–300 个字符之间。' }
-  if (notes.length > 2000) return { error: '补充说明不能超过 2000 个字符。' }
-  if (input.ownershipConfirmed !== true || input.publicReviewConfirmed !== true) return { error: '请确认提交授权和公开审核说明。' }
-  if (!turnstileToken || turnstileToken.length > 2048) return { error: '请完成人机验证后再提交。' }
+  if (!repository) return { error: '请输入有效的公开 GitHub 仓库地址。', errorEn: 'Enter a valid public GitHub repository URL.' }
+  if (!submitter) return { error: '请输入有效的 GitHub 用户名。', errorEn: 'Enter a valid GitHub username.' }
+  if (summary.length < 20 || summary.length > 300) return { error: '插件简介需要保持在 20–300 个字符之间。', errorEn: 'The plugin summary must be 20 to 300 characters long.' }
+  if (notes.length > 2000) return { error: '补充说明不能超过 2000 个字符。', errorEn: 'Additional notes cannot exceed 2,000 characters.' }
+  if (input.ownershipConfirmed !== true || input.publicReviewConfirmed !== true) return { error: '请确认提交授权和公开审核说明。', errorEn: 'Confirm that you may submit this repository and that the review is public.' }
+  if (!turnstileToken || turnstileToken.length > 2048) return { error: '请完成人机验证后再提交。', errorEn: 'Complete the human verification before submitting.' }
 
   return { value: { repository, submitter, summary, notes, turnstileToken } }
 }
@@ -101,8 +103,10 @@ async function verifyTurnstile({ fetcher, secret, token, remoteIp, expectedHostn
   }
 }
 
+// GitHub decodes entities before it looks for mentions, so `&#64;name` notifies people like `@name`.
 function safeIssueText(value) {
   return String(value || '')
+    .replace(/&(?=#?\w+;)/g, '&amp;')
     .replaceAll('@', '@\u200b')
     .replaceAll('<!--', '&lt;!--')
     .replaceAll('-->', '--&gt;')
@@ -120,7 +124,7 @@ async function resolveDefaultBranchSha(fetcher, token, repository, branch) {
     )
     const payload = await response.json()
     const sha = payload?.commit?.sha
-    return isPinnedCommitSha(sha) ? sha : null
+    return isCommitSha(sha) ? sha : null
   } catch (error) {
     if (error.status === 404) return null
     throw error
@@ -132,13 +136,11 @@ async function inspectRepository(fetcher, token, repository) {
   const repositoryResponse = await githubRequest(fetcher, token, `/repos/${encodedRepository}`, { method: 'GET' })
   const metadata = await repositoryResponse.json()
   const sha = await resolveDefaultBranchSha(fetcher, token, repository, metadata?.default_branch)
-  let bundleCheck = { valid: false, reason_code: 'package_missing', reason: '根目录中没有 package.json。' }
-  let patchCheck = { valid: false, reason: '引用的 Patch 文件在仓库中不存在。' }
+  let bundleCheck = { valid: false, reason_code: 'package_missing' }
+  let patchCheck = null
 
-  if (!sha) {
-    bundleCheck = unpinnedRefCheck()
-    patchCheck = unpinnedRefCheck()
-  } else {
+  if (!sha) bundleCheck = unpinnedRefCheck()
+  else {
     const packageResponse = await fetcher(githubContentsUrl(repository, 'package.json', sha), {
       method: 'GET',
       headers: githubHeaders(token, 'application/vnd.github.raw+json'),
@@ -161,7 +163,7 @@ async function inspectRepository(fetcher, token, repository) {
           const error = new Error(`GitHub patch request failed with ${patchResponse.status}`)
           error.status = patchResponse.status
           throw error
-        } else patchCheck = { valid: false, reason: '引用的 Patch 文件在仓库中不存在。' }
+        } else patchCheck = { valid: false, reason_code: 'patch_file_missing' }
         if (!patchCheck.valid) break
       }
     }
@@ -171,11 +173,12 @@ async function inspectRepository(fetcher, token, repository) {
   return {
     repositoryPublic: metadata.visibility === 'public' || metadata.private === false,
     discoveryTopic: topics.includes('dsh-plugin'),
-    bundleManifest: Boolean(bundleCheck.valid),
-    bundlePatch: Boolean(patchCheck.valid),
+    // null: not checked, which is not the author's mistake.
+    bundleManifest: isSkippedCheck(bundleCheck) ? null : bundleCheck.valid,
+    bundlePatch: patchCheck ? patchCheck.valid : null,
     repositoryStatus: !metadata.archived && !metadata.fork,
-    bundleReason: bundleCheck.reason || '',
-    patchReason: patchCheck.reason || '',
+    bundleReason: REASONS[bundleCheck.reason_code] || '',
+    patchReason: REASONS[patchCheck?.reason_code] || '',
   }
 }
 
@@ -186,14 +189,15 @@ export function buildIssueBody(submission, checks) {
     ['声明有效的 dsh.bundle', checks.bundleManifest],
     ['Patch 文件是顶层 YAML 数组', checks.bundlePatch],
     ['仓库未归档且不是 Fork', checks.repositoryStatus],
-  ].map(([label, passed]) => `- [${passed ? 'x' : ' '}] ${label}`).join('\n')
+  ].map(([label, passed]) => `- [${passed ? 'x' : ' '}] ${label}${passed === null ? '（未检查）' : ''}`).join('\n')
 
   return [
     '## 插件仓库',
     `https://github.com/${submission.repository}`,
     '',
     '## 提交人',
-    `@${submission.submitter}`,
+    // The name is unverified. A code span shows it without notifying whoever owns it.
+    `\`${submission.submitter}\`（提交时自行填写，未核实）`,
     '',
     '## 插件简介',
     safeIssueText(submission.summary),
@@ -237,27 +241,27 @@ async function findExistingSubmission(fetcher, token, registryRepository, reposi
 export async function handleSubmission(context, fetcher = fetch) {
   const requestUrl = new URL(context.request.url)
   const origin = context.request.headers.get('origin')
-  if (!origin || origin !== requestUrl.origin) return json({ error: '请求来源无效。' }, 403)
+  if (!origin || origin !== requestUrl.origin) return json({ error: '请求来源无效。', errorEn: 'The request came from an unexpected origin.' }, 403)
 
   const contentLength = Number(context.request.headers.get('content-length') || 0)
-  if (contentLength > 12_000) return json({ error: '提交内容过大。' }, 413)
+  if (contentLength > 12_000) return json({ error: '提交内容过大。', errorEn: 'The submission is too large.' }, 413)
   if (!String(context.request.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
-    return json({ error: '提交格式不受支持。' }, 415)
+    return json({ error: '提交格式不受支持。', errorEn: 'The submission format is not supported.' }, 415)
   }
 
   const githubToken = context.env.GITHUB_SUBMISSIONS_TOKEN
   const turnstileSecret = context.env.TURNSTILE_SECRET_KEY
-  if (!githubToken || !turnstileSecret) return json({ error: '站内审核通道尚未完成配置，请暂时使用 GitHub 提交通道。' }, 503)
+  if (!githubToken || !turnstileSecret) return json({ error: '站内审核通道尚未完成配置，请暂时使用 GitHub 提交通道。', errorEn: 'On-site review is not configured yet. Use the GitHub submission link for now.' }, 503)
 
   let payload
   try {
     payload = await context.request.json()
   } catch {
-    return json({ error: '无法读取提交内容。' }, 400)
+    return json({ error: '无法读取提交内容。', errorEn: 'The submission could not be read.' }, 400)
   }
-  if (JSON.stringify(payload).length > 12_000) return json({ error: '提交内容过大。' }, 413)
+  if (JSON.stringify(payload).length > 12_000) return json({ error: '提交内容过大。', errorEn: 'The submission is too large.' }, 413)
   const validation = validateSubmissionPayload(payload)
-  if (validation.error) return json({ error: validation.error }, 422)
+  if (validation.error) return json(validation, 422)
 
   const turnstileValid = await verifyTurnstile({
     fetcher,
@@ -266,7 +270,7 @@ export async function handleSubmission(context, fetcher = fetch) {
     remoteIp: context.request.headers.get('CF-Connecting-IP') || undefined,
     expectedHostname: requestUrl.hostname,
   })
-  if (!turnstileValid) return json({ error: '人机验证已失效，请刷新验证后重试。', code: 'turnstile_failed' }, 422)
+  if (!turnstileValid) return json({ error: '人机验证已失效，请刷新验证后重试。', errorEn: 'The human verification expired. Complete it again and retry.', code: 'turnstile_failed' }, 422)
 
   const registryRepository = context.env.GITHUB_REGISTRY_REPOSITORY || DEFAULT_REGISTRY_REPOSITORY
   const reviewer = context.env.GITHUB_REVIEWER || DEFAULT_REVIEWER
@@ -293,6 +297,10 @@ export async function handleSubmission(context, fetcher = fetch) {
         labels: ['plugin-submission'],
         assignees: [reviewer],
       }),
+    }).catch(error => {
+      // The submitted repository was read successfully by now, so do not blame it.
+      error.issueFailed = true
+      throw error
     })
     const issue = await issueResponse.json()
     return json({
@@ -303,10 +311,10 @@ export async function handleSubmission(context, fetcher = fetch) {
       message: '已进入公开审核队列。',
     }, 201)
   } catch (error) {
-    if (error.status === 404) return json({ error: '找不到这个公开仓库，请确认地址和可见性。' }, 422)
-    if (error.status === 403 || error.status === 429) return json({ error: 'GitHub 暂时限制了请求，请稍后再试。' }, 503)
-    if (error.status === 422) return json({ error: 'GitHub 拒绝了这次提交，请检查是否已经存在相同审核。' }, 422)
-    return json({ error: '审核通道暂时不可用，请稍后重试。' }, 502)
+    if (error.issueFailed && error.status !== 403 && error.status !== 429) return json({ error: '仓库检查已完成，但审核 Issue 没有创建成功。', errorEn: 'The repository was checked, but the review issue could not be created.' }, 502)
+    if (error.status === 404) return json({ error: '找不到这个公开仓库，请确认地址和可见性。', errorEn: 'This public repository was not found. Check its address and visibility.' }, 422)
+    if (error.status === 403 || error.status === 429) return json({ error: 'GitHub 暂时限制了请求，请稍后再试。', errorEn: 'GitHub is limiting requests right now. Try again later.' }, 503)
+    return json({ error: '审核通道暂时不可用，请稍后重试。', errorEn: 'The review channel is temporarily unavailable. Try again later.' }, 502)
   }
 }
 

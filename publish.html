@@ -13,8 +13,8 @@
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html"><img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" /><span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span></a>
-    <nav class="nav" aria-label="主要导航"><a href="index.html">浏览插件</a><a href="publish.html" class="on" aria-current="page">发布</a><a href="dashboard.html">统计</a></nav>
+    <a class="brand" href="/"><img class="brand-logo" src="assets/dsh-desk-logo.png" width="34" height="34" alt="" /><span class="brand-word"><strong>DeepSeek Harness</strong><em>Community Registry</em></span></a>
+    <nav class="nav" aria-label="主要导航"><a href="/">浏览插件</a><a href="/publish" class="on" aria-current="page">发布</a><a href="/dashboard">统计</a></nav>
     <div class="topbar-r"><span class="cli-tag">AUTO DISCOVERY</span></div>
   </div>
 </header>
@@ -22,8 +22,8 @@
 <main class="wrap" id="main-content">
   <section class="page-head">
     <p class="eyebrow rise">Publish · Review desk</p>
-    <h1 class="page-title rise rise-1">把仓库交给审核队列。</h1>
-    <p class="page-sub rise rise-2">检查仓库、补充审核资料、站内提交。你不需要离开页面；提交记录会公开进入 GitHub 队列，方便维护者反馈和持续跟进。</p>
+    <h1 class="page-title rise rise-1">让你的插件被收录。</h1>
+    <p class="page-sub rise rise-2">符合条件的公开仓库会自动收录，不需要提交。先在这里检查；想让维护者看一眼时，再补充资料并提交审核。</p>
   </section>
 
   <ol class="stepper rise rise-3" id="submission-stepper" aria-label="站内审核提交流程">
@@ -40,10 +40,10 @@
         <div><strong>站内提交，GitHub 留痕</strong><p>表单会把预检和作者资料整理成公开审核工单，并自动通知维护者。</p></div>
         <a href="https://github.com/majiayu000/dsh-plugin-registry/issues?q=is%3Aissue+label%3Aplugin-submission" target="_blank" rel="noopener">查看提交队列</a>
       </div>
-      <h2 class="panel-title" id="repo-checker-title">提交插件仓库</h2>
-      <p class="psub">先确认仓库状态，再补充两项审核资料。整个过程大约需要一分钟。</p>
+      <h2 class="panel-title" id="repo-checker-title">检查插件仓库</h2>
+      <p class="psub">先看仓库是否符合收录条件、是否已经收录。没通过的项目会说明原因；提交审核是可选的。</p>
       <form id="repo-checker-form" novalidate>
-        <label class="field" for="repo-input"><span class="field-label">GitHub 仓库</span><input type="text" id="repo-input" placeholder="owner/repo 或 GitHub URL" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="repo-help check-message"></label>
+        <label class="field" for="repo-input"><span class="field-label">GitHub 仓库</span><input type="text" id="repo-input" name="repo" placeholder="owner/repo 或 GitHub URL" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="repo-help check-message"></label>
         <p class="field-help" id="repo-help">例如：owner/repo</p>
         <button class="btn repo-check-button" id="check-button" type="submit">检查仓库</button>
         <ul class="check-list" id="check-results" hidden aria-label="自动发现检查结果">
@@ -54,10 +54,16 @@
           <li class="check-row" data-check="status"><span class="check-ic" aria-hidden="true">—</span><span class="check-label">仓库未归档且不是 Fork</span><span class="check-state">待检查</span></li>
         </ul>
         <p class="form-hint" id="check-message" role="status" aria-live="polite" tabindex="-1"></p>
+        <section class="listed-panel" id="listed-panel" hidden aria-labelledby="listed-title">
+          <h3 id="listed-title">这个仓库里已收录的插件</h3>
+          <ul id="listed-links"></ul>
+          <p>条目信息有误？<a href="https://github.com/majiayu000/dsh-plugin-registry/issues/new?template=registry_correction.yml" target="_blank" rel="noopener">在 GitHub 报告 ↗</a></p>
+          <p>想收录同一仓库里的其他子包？<a href="https://github.com/majiayu000/dsh-plugin-registry/issues/new?template=plugin_submission.yml" target="_blank" rel="noopener">用 GitHub 提交 ↗</a></p>
+        </section>
         <fieldset class="review-fields" id="review-fields" hidden>
-          <legend><span>02</span> 补充审核资料</legend>
+          <legend><span>02</span> 补充审核资料 <em>可选</em></legend>
           <div class="review-fields-grid">
-            <label class="field" for="submitter-input"><span class="field-label">GitHub 用户名</span><input type="text" id="submitter-input" placeholder="例如：octocat" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="39" required><span class="field-help">用于在公开审核记录中联系你。</span></label>
+            <label class="field" for="submitter-input"><span class="field-label">GitHub 用户名</span><input type="text" id="submitter-input" placeholder="例如：octocat" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="39" required><span class="field-help">会公开写在审核记录里，方便维护者联系你。</span></label>
             <label class="field review-summary" for="summary-input"><span class="field-label">插件简介</span><textarea id="summary-input" rows="3" placeholder="用一两句话说明插件解决什么问题、提供什么能力。" maxlength="300" required></textarea><span class="field-help"><span id="summary-count">0</span>/300 · 至少 20 个字符</span></label>
             <label class="field review-notes" for="notes-input"><span class="field-label">补充说明 <em>可选</em></span><textarea id="notes-input" rows="4" placeholder="可以补充已知限制、迁移说明或希望审核者重点关注的内容。" maxlength="2000"></textarea></label>
           </div>
@@ -106,10 +112,10 @@
       <p class="psub">网页读的是 GitHub 已推送的文件，不是磁盘上的改动。先确认 owner/repo 和提交。网页检查器检查根包；子包用下面的本地命令指向实际声明 bundle 的包目录。浏览器使用匿名 GitHub API，限流时可稍后重试。本地通过不等于新快照已发布。</p>
       <pre class="codeblock"><code>npm run check:plugin -- /path/to/your-plugin-package</code></pre>
       <p class="psub"><strong>所有条件满足，列表仍没更新</strong></p>
-      <p class="psub">等待下一轮计划同步，并在插件库首页核对快照时间。页面报告过期时，不要把旧列表当作最新结果。可在现有同步 Issue 中查看故障或提交脱敏的仓库地址与检查结果。</p>
+      <p class="psub">数据每天自动同步数次，两次之间通常隔几个小时，偶尔更久。请在插件库首页核对上次更新时间；页面提示数据过期时，不要把旧列表当作最新结果。可在现有同步 Issue 中查看故障，或提交脱敏的仓库地址与检查结果。</p>
       <p class="psub"><strong>已确认 Manifest，就是安全插件吗？</strong></p>
       <p class="psub">不是。本目录不运行插件代码，也不验证安装后的行为。安装前仍需检查源码、依赖和权限。DSH Desk 用户通过 Plugins… 进入桌面审查流程；目录验证不等于进入桌面的可信目录。</p>
-      <p class="psub"><a href="policy.html#manifest">Manifest 最低契约</a> · <a href="index.html">返回插件库</a> · <a href="https://github.com/majiayu000/dsh-plugin-registry/issues" target="_blank" rel="noopener">同步故障与支持</a> · <a href="https://www.dshdesk.com/#getting-started" target="_blank" rel="noopener">DSH Desk 安装与常见问题</a></p>
+      <p class="psub"><a href="/policy#manifest">Manifest 最低契约</a> · <a href="/">返回插件库</a> · <a href="https://github.com/majiayu000/dsh-plugin-registry/issues" target="_blank" rel="noopener">同步故障与支持</a> · <a href="https://www.dshdesk.com/#getting-started" target="_blank" rel="noopener">DSH Desk 安装与常见问题</a></p>
       <h2 class="panel-title">审核会怎样进行</h2>
       <ol class="publish-list">
         <li>系统创建公开审核 Issue，并指派维护者。</li>
@@ -118,14 +124,14 @@
         <li>符合收录契约后，由目录同步任务更新列表。</li>
       </ol>
       <div class="publish-guide-links">
-        <a class="btn" href="policy.html">查看完整收录规范</a>
+        <a class="btn" href="/policy">查看完整收录规范</a>
         <a href="https://github.com/majiayu000/dsh-plugin-registry/issues/new?template=plugin_submission.yml" target="_blank" rel="noopener">备用 GitHub 提交通道</a>
       </div>
     </aside>
   </div>
 </main>
 
-<footer class="footer"><div class="wrap footer-in"><a href="index.html">返回插件库</a><a href="https://github.com/topics/dsh-plugin" target="_blank" rel="noopener">浏览 GitHub Topic</a><span class="fr">每 2 小时自动同步</span></div></footer>
+<footer class="footer"><div class="wrap footer-in"><a href="/">返回插件库</a><a href="https://github.com/topics/dsh-plugin" target="_blank" rel="noopener">浏览 GitHub Topic</a><span class="fr">每天自动同步数次</span></div></footer>
 
 <script type="module" src="assets/page-publish.js"></script>
 </body>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { applyGovernance, bundleDirectoryFromUrl, canonicalGithubHtmlUrl, hasBundleManifest, hasPublishableGithubIdentity, inferCategory, mergePlugins, mergeRegistryCategories, normalizeCurated, normalizeDiscovered, parseGithubRepositoryUrl, repositoryKey, toPublicPlugin, validateHealth } from '../scripts/registry-core.mjs'
+import { applyGovernance, bundleDirectoryFromUrl, canonicalGithubHtmlUrl, hasBundleManifest, hasPublishableGithubIdentity, inferCategory, mergePlugins, mergeRegistryCategories, normalizeCurated, normalizeDiscovered, parseGithubRepositoryUrl, readableDescription, repositoryKey, toPublicPlugin, validateHealth } from '../scripts/registry-core.mjs'
 
 test('only a dsh.bundle with a safe relative patch passes manifest validation', () => {
   assert.equal(hasBundleManifest('{"dsh":{"bundle":{"patch":"./cordis.patch.yml"}}}'), true)
@@ -231,6 +231,31 @@ test('verified commit pins record the checked HEAD and rewrite the github instal
   assert.equal(unpinned.install, 'dsh plugin --profile web add github:acme/plugin')
 })
 
+test('only a name or the start of a description marks a plugin market', () => {
+  const category = (name, description = '', topics = []) => inferCategory({ name, description, topics })
+  assert.equal(category('dshmarket', 'Browse community plugins'), 'market')
+  assert.equal(category('dsh-m', 'DSH 插件市场：浏览并安装社区插件'), 'market')
+  assert.equal(category('dsh-crate', 'Visual plugin marketplace for DeepSeek Harness'), 'market')
+  // Topics and install hints name the market a plugin is listed in.
+  assert.equal(category('dsh-quote', 'Quote a message', ['dsh-plugin-market', 'plugin-manager']), 'tools')
+  assert.equal(category('dsh-whale', 'An animated companion that lives above the composer and reacts to every reply. Install it from the plugin market.'), 'tools')
+  assert.equal(category('dsh-supermarketing', 'Write campaign copy'), 'tools')
+  assert.equal(category('dsh-crosstalk', 'Messages between sessions through a local registry'), 'tools')
+  assert.equal(category('dsh-stock-market', '股票行情助手'), 'tools')
+})
+
+test('category keywords match whole words and ignore statements that no model is used', () => {
+  const category = (name, description = '', topics = []) => inferCategory({ name, description, topics })
+  assert.equal(category('dsh-news', 'The latest AI news'), 'tools')
+  assert.equal(category('dsh-check', 'Runs your tests'), 'dev')
+  assert.equal(category('dsh-csv-shield', 'Zero-token spreadsheet formula auditor'), 'tools')
+  assert.equal(category('dsh-remote', 'Opens the page with its launch token'), 'tools')
+  assert.equal(category('dsh-meter', 'Shows token usage for every reply'), 'model')
+  assert.equal(category('dsh-meter', '显示每轮 token 用量'), 'model')
+  assert.equal(category('dsh-side', 'Asks through a side channel'), 'tools')
+  assert.equal(category('dsh-channel-wechat', 'Talk to the agent from a phone'), 'notify')
+})
+
 test('an invalid patch is not installable', () => {
   const plugin = normalizeDiscovered({
     full_name: 'acme/empty-patch',
@@ -302,4 +327,29 @@ test('verified sibling curated bundles keep distinct install targets through pub
     const path = bundleDirectoryFromUrl(row.url)
     assert.equal(row.install, `dsh plugin --profile web add "github:acme/suite#${commit}&path:/${path}"`)
   }
+})
+
+test('descriptions that lost their text to question marks count as missing', () => {
+  assert.equal(readableDescription('DeepSeek Harness ??:????? + ???????,???????'), '')
+  assert.equal(readableDescription('\uFFFD\uFFFD\uFFFD\uFFFD DSH plugin'), '')
+  for (const text of ['', 'My tasks, where to GO?????', 'Is it done?', 'Encrypted local credential vault for DeepSeek Harness (??????)', '终端插件？？？']) {
+    assert.equal(readableDescription(text), text)
+  }
+  const plugin = toPublicPlugin(normalizeDiscovered({
+    full_name: 'acme/plugin', html_url: 'https://github.com/acme/plugin', description: 'DSH ????:?????',
+  }, true, true))
+  assert.deepEqual(plugin.description, { zh: '', en: '' })
+})
+
+test('names that could not be deployed or that exceed every real limit stay out of the registry', () => {
+  const plugin = id => ({ id, url: `https://github.com/${id.split('#')[0]}` })
+  for (const id of ['acme/node_modules', 'acme/INDEX.html', 'acme/tool#index.html', 'acme/tool#packages/.git', 'acme/tool#.DS_Store', `acme/tool#${'x'.repeat(101)}`]) {
+    assert.equal(hasPublishableGithubIdentity(plugin(id)), false, id)
+  }
+  for (const id of ['acme/.github', 'acme/functions', 'acme/tool#packages/index', 'acme/_worker.js']) assert.equal(hasPublishableGithubIdentity(plugin(id)), true, id)
+
+  const repo = { full_name: 'acme/tool', html_url: 'https://github.com/acme/tool', owner: {} }
+  const discovered = packageName => normalizeDiscovered(repo, true, true, 'a'.repeat(40), { packageName }).packageName
+  assert.equal(discovered('@acme/tool'), '@acme/tool')
+  assert.notEqual(discovered('x'.repeat(215)), 'x'.repeat(215))
 })

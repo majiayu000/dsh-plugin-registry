@@ -1,31 +1,96 @@
+import { pluginPathSegmentsFromId } from '../../assets/plugin-route.js'
+
 /*
- * /api/track — 插件行为打点（view / copy / outbound）。
- * 数据写入 Cloudflare Workers Analytics Engine：运行时只发数据点、无服务器存储，
- * 聚合在 sync 时通过 SQL API 查询。每个数据点只含插件 ID、事件类型和
- * 加盐 SHA-256 的访问者摘要（查询侧 COUNT DISTINCT 去重用）；不设 Cookie，不存明文 IP。
+ * /api/track — anonymous usage events from assets/track.js, written to Workers
+ * Analytics Engine. docs/analytics.md documents the columns and the queries.
+ * Accepts one batch per page visit, { events: [...] }, and the single event
+ * { pluginId, event } that pages cached before batching still send.
+ * No cookies, IP addresses, or search text are stored.
  */
 
-const EVENTS = new Set(['view', 'copy', 'outbound'])
-const PLUGIN_ID_PATTERN = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+(?:#[A-Za-z0-9._-]+)?$/
-const MAX_BODY_BYTES = 512
+const PLUGIN_EVENTS = new Set(['view', 'copy', 'outbound'])
+const SEARCH_EVENTS = new Set(['search', 'filter'])
+const SURFACES = new Set(['home', 'detail'])
+const ORIGINS = new Set(['search', 'category', 'list', 'site', 'external'])
+const SCRIPTS = new Set(['han', 'latin', 'mixed', 'other'])
+const CATEGORY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/
+// Suggested searches are short words written by this site. Anything longer or
+// punctuated is not one, and free text must never reach the dataset.
+const PRESET_PATTERN = /^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)?$/u
+const MAX_PRESET_LENGTH = 16
+const MAX_PLUGIN_ID_LENGTH = 200
+const MAX_BODY_BYTES = 8192
+const MAX_EVENTS = 20
+const MAX_INDEX_BYTES = 96
 
 function noContent(headers = {}) {
   return new Response(null, { status: 204, headers })
 }
 
+function isObject(input) {
+  return Boolean(input) && typeof input === 'object' && !Array.isArray(input)
+}
+
+function count(value, limit) {
+  return Number.isInteger(value) && value >= 0 ? Math.min(value, limit) : 0
+}
+
 export function validateTrackPayload(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: 'invalid payload' }
-  const pluginId = String(input.pluginId || '').trim()
+  if (!isObject(input)) return { error: 'invalid payload' }
   const event = String(input.event || '').trim()
-  if (!EVENTS.has(event)) return { error: 'unknown event' }
-  if (pluginId.length > 200 || !PLUGIN_ID_PATTERN.test(pluginId)) return { error: 'invalid plugin id' }
-  return { value: { pluginId, event } }
+  if (PLUGIN_EVENTS.has(event)) {
+    const pluginId = String(input.pluginId || '').trim()
+    if (pluginId.length > MAX_PLUGIN_ID_LENGTH || !pluginPathSegmentsFromId(pluginId)) return { error: 'invalid plugin id' }
+    return {
+      value: {
+        pluginId,
+        event,
+        ...(SURFACES.has(input.surface) && { surface: input.surface }),
+        ...(ORIGINS.has(input.origin) && { origin: input.origin }),
+      },
+    }
+  }
+  if (!SEARCH_EVENTS.has(event)) return { error: 'unknown event' }
+  const category = CATEGORY_PATTERN.test(input.category) ? input.category : 'all'
+  if (event === 'filter' && category === 'all') return { error: 'missing category' }
+  const preset = typeof input.preset === 'string' && input.preset.length <= MAX_PRESET_LENGTH && PRESET_PATTERN.test(input.preset) ? input.preset : ''
+  return {
+    value: {
+      event,
+      surface: 'home',
+      category,
+      results: count(input.results, 1e6),
+      narrowed: input.narrowed === true,
+      ...(event === 'search' && { length: count(input.length, 100), script: SCRIPTS.has(input.script) ? input.script : 'other', preset }),
+    },
+  }
+}
+
+function readEvents(payload) {
+  const inputs = Array.isArray(payload?.events) ? payload.events.slice(0, MAX_EVENTS) : [payload]
+  return inputs.map(validateTrackPayload).filter(({ value }) => value).map(({ value }) => value)
 }
 
 export async function visitorDigest(ip, salt) {
   const address = String(ip || 'unknown')
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${address}`))
   return [...new Uint8Array(digest)].slice(0, 8).map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function indexKey(value) {
+  const bytes = new TextEncoder().encode(value)
+  if (bytes.length <= MAX_INDEX_BYTES) return value
+  // Analytics Engine drops a data point with a longer index. The full ID stays in blob2.
+  return new TextDecoder().decode(bytes.slice(0, MAX_INDEX_BYTES)).replace(/\uFFFD+$/, '')
+}
+
+function dataPoint(event, visitor) {
+  return {
+    // Columns are positional and shared with rows written before batching: append, never reorder.
+    blobs: [event.event, event.pluginId || '', visitor, event.surface || '', event.origin || '', event.category || '', event.preset || '', event.script || ''],
+    doubles: [event.results || 0, event.length || 0, event.narrowed ? 1 : 0],
+    indexes: [indexKey(event.pluginId || event.event)],
+  }
 }
 
 export async function handleTrack(context) {
@@ -44,9 +109,9 @@ export async function handleTrack(context) {
   } catch {
     return noContent({ 'x-track': 'unreadable' })
   }
-  if (JSON.stringify(payload).length > MAX_BODY_BYTES) return noContent({ 'x-track': 'too-large' })
-  const validation = validateTrackPayload(payload)
-  if (validation.error) return noContent({ 'x-track': 'invalid' })
+  if (new TextEncoder().encode(JSON.stringify(payload)).length > MAX_BODY_BYTES) return noContent({ 'x-track': 'too-large' })
+  const events = readEvents(payload)
+  if (!events.length) return noContent({ 'x-track': 'invalid' })
 
   const dataset = context.env?.TRACKING
   if (!dataset?.writeDataPoint) return noContent({ 'x-track': 'skipped' })
@@ -59,11 +124,10 @@ export async function handleTrack(context) {
     return noContent({ 'x-track': 'skipped' })
   }
 
-  const visitor = await visitorDigest(context.request.headers.get('CF-Connecting-IP'), salt)
-  dataset.writeDataPoint({
-    blobs: [validation.value.event, validation.value.pluginId, visitor],
-    indexes: [validation.value.pluginId],
-  })
+  // The digest changes every UTC day, so visits on different days cannot be linked.
+  const day = new Date().toISOString().slice(0, 10)
+  const visitor = await visitorDigest(context.request.headers.get('CF-Connecting-IP'), `${salt}:${day}`)
+  for (const event of events) dataset.writeDataPoint(dataPoint(event, visitor))
   return noContent({ 'x-track': 'recorded' })
 }
 

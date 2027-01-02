@@ -26,8 +26,9 @@ export const RANKING_CONFIG = {
   polish: { license: 0.04, release: 0.04, description: 0.04, icon: 0.03 },
   // 新收录（含 issue 审核通过）14 天线性退火助推
   boost: { amount: 0.35, days: 14 },
-  // 搜索融合：文本相关分 × 质量包络，0.6 保底防止长尾质量分让精准匹配消失
-  search: { qualityFloor: 0.6, qualityWeight: 0.4 },
+  // 搜索融合：文本相关分 × 质量包络。同名同类的插件有几十上百个，质量必须拉得开差距；
+  // 输入插件全名时另有“全名优先”，不靠保底分。调整后跑 npm run check:search
+  search: { qualityFloor: 0.15, qualityWeight: 0.85 },
   // score 的理论近似上限（trust 1.35 × 全因子满分 1.37），用于归一展示
   scoreCeiling: 1.85,
   // 多样性：前 24 席每 owner 最多 4 席（2 段×2 席），且任何 owner 不连续占 3 席
@@ -36,14 +37,17 @@ export const RANKING_CONFIG = {
 
 function daysSince(value, now) {
   if (!value) return null
-  const time = Date.parse(value)
+  // 浏览数据的时间只到分钟，构建时也按分钟算，两边的分数才一样。
+  const time = Math.floor(Date.parse(value) / 60_000) * 60_000
   if (Number.isNaN(time)) return null
   return Math.max(0, (now - time) / 86_400_000)
 }
 
 function trustMultiplier(plugin, trust) {
   let multiplier = 1
-  if (plugin.verification?.patch === 'exists' && typeof plugin.verifiedCommit === 'string' && /^[0-9a-f]{40}$/.test(plugin.verifiedCommit)) {
+  // The browse snapshot replaces the commit itself with commitVerified.
+  const commitVerified = plugin.commitVerified ?? (typeof plugin.verifiedCommit === 'string' && /^[0-9a-f]{40}$/.test(plugin.verifiedCommit))
+  if (plugin.verification?.patch === 'exists' && commitVerified) {
     multiplier *= trust.verifiedChain
   }
   if (plugin.source === 'curated' && plugin.verification?.manifest === 'shape_validated' && plugin.verification?.patch === 'exists') {

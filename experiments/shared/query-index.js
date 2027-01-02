@@ -1,5 +1,5 @@
-import { applyDiversity, blendSearchQuality } from '../../assets/registry-ranking.js'
-import { relevanceScore } from '../../assets/registry-search.js'
+import { applyDiversity } from '../../assets/registry-ranking.js'
+import { blendSearchQuality, relevanceScore } from './literal-search.js'
 
 // Fixed tuple layout shared with the builder; no field-name repetition per row.
 export const QUERY_COLUMN = Object.freeze({
@@ -89,7 +89,7 @@ function firstRows(rows, limit, compare) {
   return heap.sort(compare)
 }
 
-/** Preserve the browser's full filter/sort order, then return one page of ids. */
+/** Preserve the literal search's full filter/sort order, then return one page of ids. */
 export function queryIndex(index, options = {}) {
   const query = String(options.q || '')
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
